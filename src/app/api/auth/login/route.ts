@@ -1,0 +1,45 @@
+import { NextRequest } from "next/server";
+import {
+  apiOk,
+  getClientIp,
+  handleApiError,
+  PRIVATE_NO_STORE_HEADERS,
+} from "@/lib/http";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { buildSessionCookieOptions } from "@/lib/auth/session";
+import { loginSchema, sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
+import { loginWithPassword } from "@/modules/auth/auth.service";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest) {
+  const requestId = req.headers.get("x-request-id") ?? undefined;
+  try {
+    const ip = getClientIp(req);
+    const body = await req.json();
+    const input = loginSchema.parse(body);
+
+    enforceRateLimit({
+      key: `auth:login:${ip}:${input.email}`,
+      limit: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    const { user, rawToken, expiresAt } = await loginWithPassword(input, {
+      ipAddress: ip,
+      userAgent: req.headers.get("user-agent"),
+    });
+
+    const defaultTarget = user.role === "ADMIN" ? "/admin" : "/academy/dashboard";
+    const redirectTo = sanitizeCallbackUrl(input.callbackUrl, defaultTarget);
+
+    const response = apiOk(
+      { user, redirectTo },
+      { status: 200, headers: PRIVATE_NO_STORE_HEADERS },
+    );
+    response.cookies.set(buildSessionCookieOptions(expiresAt).name, rawToken, buildSessionCookieOptions(expiresAt));
+    return response;
+  } catch (err) {
+    return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);
+  }
+}

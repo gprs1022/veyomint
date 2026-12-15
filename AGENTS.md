@@ -1,0 +1,31 @@
+# Veyomint Engineering Standards (`AGENTS.md`)
+
+This repository (`d:\veyomint`) is the full-stack web platform for **Veyomint** (`veyomint.com`) — a **Technology Company & Creator Studio** with an integrated **Veyomint Academy** portal and **Admin Panel**.
+
+## Locked Technology Stack
+
+- **Framework:** Next.js (App Router, TypeScript strict mode)
+- **Database:** PostgreSQL
+- **ORM & Migrations:** Prisma (with explicit migrations; never `db push` in production)
+- **Validation:** Zod at every API, Server Action, and environment boundary
+- **Styling:** Tailwind CSS with centralized design tokens and accessible UI primitives
+- **Testing:** Vitest (unit/integration) + Playwright (critical E2E flows)
+
+## Non-Negotiable Architecture Rules
+
+1. **No Hardcoded Content for Dynamic Entities:** Services, projects, products, blog posts, FAQs, team members, jobs, courses, class schedules, and community links live in PostgreSQL and are managed via `/admin`.
+2. **Server-Side Authorization Everywhere:** Never rely on hidden UI routes. Every `/admin` action/endpoint must call `requireAdmin()`, and every paid Academy resource (WhatsApp invite, Telegram invite, class links) must call `requireEnrolledStudent(courseId)` on the server.
+3. **Payment Integrity:** Course enrollments are granted **only** after server-side payment signature verification and idempotent webhook processing inside a PostgreSQL transaction. Never trust client-side payment success redirects alone.
+4. **Honest Attribution & Zero Slop:** Never invent fake team members, fake client logos, fake testimonials, or unverified metrics. Follow `docs/05-CLEAN-SEED-DATA.md`.
+5. **Modular Boundaries:** Keep route handlers and pages thin. Domain logic belongs in `src/modules/<domain>/`, database queries in `src/modules/<domain>/*.repo.ts`, and validation in `src/modules/<domain>/*.schema.ts`.
+
+## Documentation Index
+
+- [README.md](./README.md) — Setup, environment, and project structure
+- [docs/01-PRODUCT-AND-DOMAIN-SPEC.md](./docs/01-PRODUCT-AND-DOMAIN-SPEC.md) — Business positioning, sitemap, Academy flow, Admin scope
+- [docs/02-SYSTEM-ARCHITECTURE.md](./docs/02-SYSTEM-ARCHITECTURE.md) — Full-stack Next.js + PostgreSQL architecture & state machines
+- [docs/03-POSTGRES-SCHEMA.md](./docs/03-POSTGRES-SCHEMA.md) — Relational schema, indexes, constraints, and Prisma conventions
+- [docs/04-API-AND-SECURITY-CONTRACTS.md](./docs/04-API-AND-SECURITY-CONTRACTS.md) — Route contracts, Zod schemas, webhook & OWASP controls
+- [docs/05-CLEAN-SEED-DATA.md](./docs/05-CLEAN-SEED-DATA.md) — Audited canonical brand, product, project, and Academy seed data
+- [docs/06-IMPLEMENTATION-PLAN.md](./docs/06-IMPLEMENTATION-PLAN.md) — Phased build roadmap and verification gates
+- [docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md](./docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md) — Visual tokens, header/drawer UX, RSC/client boundaries, and UI state checklists

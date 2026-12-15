@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Mail, MessageSquare } from "lucide-react";
+import { getBrandAndContactSettings } from "@/modules/cms/cms.repo";
+import { ContactForm } from "@/components/cms/ContactForm";
+
+export const metadata: Metadata = {
+  title: "Start a Project",
+  description:
+    "Contact Veyomint for mobile apps, Next.js + PostgreSQL platforms, 2D/3D animation, or Academy questions.",
+};
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ studio?: string; service?: string; inquiryType?: string }>;
+}) {
+  const [params, { contact }] = await Promise.all([
+    searchParams,
+    getBrandAndContactSettings(),
+  ]);
+
+  const defaultType =
+    params.inquiryType ??
+    (params.studio === "creative" ? "animation" : "web");
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+          Start a Project
+        </p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+          Tell us what you&apos;re building
+        </h1>
+        <p className="mt-3 text-base text-[var(--text-secondary)]">
+          Share your app, web platform, or animation requirements. We reply within 24–48 business hours.
+        </p>
+      </div>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-12">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7">
+          <ContactForm
+            defaultInquiryType={defaultType}
+            metadata={{
+              studio: params.studio,
+              serviceSlug: params.service,
+              sourcePath: "/contact",
+            }}
+          />
+        </section>
+
+        <aside className="space-y-4 lg:col-span-5">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 className="text-lg font-bold">Direct Channels</h2>
+            <div className="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
+              <a
+                href={`mailto:${contact.businessEmail}`}
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-cyan-400/40"
+              >
+                <Mail className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+                <span>{contact.businessEmail}</span>
+              </a>
+              <a
+                href={`https://wa.me/${contact.whatsappNumberInternational}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-emerald-400/40"
+              >
+                <MessageSquare className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <span>WhatsApp: {contact.whatsappDisplayNumber}</span>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

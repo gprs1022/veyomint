@@ -1,0 +1,123 @@
+import { Prisma, PublishStatus } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import { ConflictError, NotFoundError } from "@/lib/http";
+import { tryDispatchOutboxJobNow } from "@/modules/cms/outbox.service";
+import type {
+  CreateInquiryInput,
+  CreateJobApplicationInput,
+} from "@/modules/cms/inquiries.schema";
+
+/**
+ * Persists a contact or product support inquiry and enqueues an async admin alert in `outbox_jobs`.
+ * Silently discards honeypot bot submissions while returning a clean synthetic receipt.
+ */
+export async function submitContactInquiry(input: CreateInquiryInput) {
+  if (input.website && input.website.trim().length > 0) {
+    return {
+      inquiryId: "accepted",
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  const created = await prisma.$transaction(async (tx) => {
+    const inquiry = await tx.contactInquiry.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone ? input.phone : null,
+        inquiryType: input.inquiryType,
+        budgetTier: input.budgetTier ? input.budgetTier : null,
+        message: input.message,
+        metadata: input.metadata ?? {},
+      },
+      select: {
+        id: true,
+        createdAt: true,
+      },
+    });
+
+    const outboxJob = await tx.outboxJob.create({
+      data: {
+        jobType: "SEND_INQUIRY_ALERT",
+        payload: {
+          inquiryId: inquiry.id,
+          name: input.name,
+          email: input.email,
+          inquiryType: input.inquiryType,
+          budgetTier: input.budgetTier ?? null,
+          metadata: input.metadata ?? {},
+        },
+      },
+      select: { id: true },
+    });
+
+    return { inquiry, outboxJobId: outboxJob.id };
+  });
+
+  await tryDispatchOutboxJobNow(created.outboxJobId);
+
+  return {
+    inquiryId: created.inquiry.id,
+    createdAt: created.inquiry.createdAt.toISOString(),
+  };
+}
+
+/**
+ * Submits a job application for a PUBLISHED job posting, enforcing duplicate email protection.
+ */
+export async function submitJobApplication(
+  jobSlug: string,
+  input: CreateJobApplicationInput,
+) {
+  if (input.website && input.website.trim().length > 0) {
+    return { applicationId: "accepted" };
+  }
+
+  const job = await prisma.jobPosting.findFirst({
+    where: { slug: jobSlug, status: PublishStatus.PUBLISHED },
+    select: { id: true, title: true },
+  });
+
+  if (!job) {
+    throw new NotFoundError("This role is no longer accepting applications.");
+  }
+
+  try {
+    const application = await prisma.$transaction(async (tx) => {
+      const record = await tx.jobApplication.create({
+        data: {
+          jobId: job.id,
+          applicantName: input.applicantName,
+          applicantEmail: input.applicantEmail,
+          portfolioUrl: input.portfolioUrl,
+          message: input.message ? input.message : null,
+        },
+        select: { id: true },
+      });
+
+      const outboxJob = await tx.outboxJob.create({
+        data: {
+          jobType: "SEND_JOB_APPLICATION_ALERT",
+          payload: {
+            applicationId: record.id,
+            jobTitle: job.title,
+            applicantName: input.applicantName,
+            applicantEmail: input.applicantEmail,
+          },
+        },
+        select: { id: true },
+      });
+
+      return { record, outboxJobId: outboxJob.id };
+    });
+
+    await tryDispatchOutboxJobNow(application.outboxJobId);
+
+    return { applicationId: application.record.id };
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw new ConflictError("You have already applied for this role.");
+    }
+    throw err;
+  }
+}

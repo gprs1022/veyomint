@@ -1,0 +1,576 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum TokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+
+  @@map("token_purpose")
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("publish_status")
+}
+
+enum StudioType {
+  TECHNOLOGY
+  CREATIVE
+
+  @@map("studio_type")
+}
+
+enum InquiryStatus {
+  NEW
+  IN_REVIEW
+  REPLIED
+  ARCHIVED
+
+  @@map("inquiry_status")
+}
+
+enum JobApplicationStatus {
+  SUBMITTED
+  SHORTLISTED
+  REJECTED
+  HIRED
+
+  @@map("job_application_status")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+
+  @@map("order_status")
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  REVOKED
+
+  @@map("enrollment_status")
+}
+
+enum EnrollmentSource {
+  PAYMENT
+  ADMIN_GRANT
+
+  @@map("enrollment_source")
+}
+
+enum SessionPlatform {
+  ZOOM
+  GOOGLE_MEET
+  YOUTUBE_UNLISTED
+  CUSTOM
+
+  @@map("session_platform")
+}
+
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("session_status")
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DONE
+  DEAD
+
+  @@map("outbox_status")
+}
+
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  email           String    @unique @db.Citext
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  passwordHash    String?   @map("password_hash")
+  phone           String?
+  role            UserRole  @default(STUDENT)
+  isActive        Boolean   @default(true) @map("is_active")
+  tokenVersion    Int       @default(1) @map("token_version")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  sessions            Session[]
+  oauthAccounts       OAuthAccount[]
+  verificationTokens  VerificationToken[]
+  blogPosts           BlogPost[]
+  orders              Order[]
+  enrollments         Enrollment[]          @relation("StudentEnrollments")
+  grantedEnrollments  Enrollment[]          @relation("AdminGrantedEnrollments")
+  rotatedCommunities  CourseCommunityLink[] @relation("CommunityRotations")
+  updatedSiteSettings SiteSetting[]
+  auditLogs           AdminAuditLog[]
+
+  @@index([role, isActive], map: "idx_users_role_active")
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  userAgent String?   @map("user_agent")
+  ipAddress String?   @map("ip_address") @db.Inet
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt], map: "idx_sessions_user_active")
+  @@map("sessions")
+}
+
+model OAuthAccount {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("oauth_accounts")
+}
+
+model VerificationToken {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  purpose    TokenPurpose
+  tokenHash  String       @unique @map("token_hash")
+  expiresAt  DateTime     @map("expires_at") @db.Timestamptz
+  consumedAt DateTime?    @map("consumed_at") @db.Timestamptz
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose], map: "idx_verification_tokens_user")
+  @@map("verification_tokens")
+}
+
+model SiteSetting {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String   @unique
+  value       Json
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("site_settings")
+}
+
+model Service {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String        @unique
+  studio         StudioType
+  title          String
+  shortDesc      String        @map("short_desc")
+  fullDesc       String        @map("full_desc")
+  targetAudience String        @map("target_audience")
+  typicalProblem String        @map("typical_problem")
+  deliverables   Json          @default("[]")
+  toolsAndTech   Json          @default("[]") @map("tools_and_tech")
+  iconName       String        @map("icon_name")
+  badge          String?
+  sortOrder      Int           @default(0) @map("sort_order")
+  status         PublishStatus @default(DRAFT)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([studio, status, sortOrder], map: "idx_services_studio_status")
+  @@map("services")
+}
+
+model Product {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String        @unique
+  name             String
+  packageName      String?       @map("package_name")
+  tagline          String
+  shortDescription String        @map("short_description")
+  description      String
+  category         String
+  productStatus    String        @map("product_status")
+  platforms        Json          @default("[]")
+  iconUrl          String        @map("icon_url")
+  screenshots      Json          @default("[]")
+  featureGraphic   String?       @map("feature_graphic")
+  playStoreUrl     String?       @map("play_store_url")
+  appStoreUrl      String?       @map("app_store_url")
+  webAppUrl        String?       @map("web_app_url")
+  version          String?
+  features         Json          @default("[]")
+  privacyPolicy    Json          @map("privacy_policy")
+  faqs             Json          @default("[]")
+  supportEmail     String        @map("support_email")
+  status           PublishStatus @default(DRAFT)
+  sortOrder        Int           @default(0) @map("sort_order")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, sortOrder], map: "idx_products_status")
+  @@map("products")
+}
+
+model Project {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String        @unique
+  title         String
+  category      String
+  studio        StudioType
+  attribution   String
+  headline      String
+  summary       String
+  featured      Boolean       @default(false)
+  platforms     Json          @default("[]")
+  technologies  Json          @default("[]")
+  year          String
+  coverImageUrl String        @map("cover_image_url")
+  caseStudy     Json          @default("{}") @map("case_study")
+  publicUrl     String?       @map("public_url")
+  demoVideoUrl  String?       @map("demo_video_url")
+  status        PublishStatus @default(DRAFT)
+  sortOrder     Int           @default(0) @map("sort_order")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([category, status, featured, sortOrder], map: "idx_projects_category_status")
+  @@map("projects")
+}
+
+model BlogPost {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String        @unique
+  title              String
+  category           String
+  tags               Json          @default("[]")
+  excerpt            String
+  contentMarkdown    String        @map("content_markdown")
+  readingTimeMinutes Int           @default(3) @map("reading_time_minutes")
+  coverImageUrl      String?       @map("cover_image_url")
+  authorId           String?       @map("author_id") @db.Uuid
+  status             PublishStatus @default(DRAFT)
+  publishedAt        DateTime?     @map("published_at") @db.Timestamptz
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt(sort: Desc)], map: "idx_blog_posts_status_pub")
+  @@map("blog_posts")
+}
+
+model TeamMember {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String        @unique
+  name         String
+  role         String
+  department   String
+  bio          String
+  avatarUrl    String?       @map("avatar_url")
+  capabilities Json          @default("[]")
+  socialLinks  Json          @default("[]") @map("social_links")
+  sortOrder    Int           @default(0) @map("sort_order")
+  status       PublishStatus @default(PUBLISHED)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("team_members")
+}
+
+model JobPosting {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String        @unique
+  title          String
+  department     String
+  locationType   String        @map("location_type")
+  employmentType String        @map("employment_type")
+  descriptionMd  String        @map("description_md")
+  status         PublishStatus @default(DRAFT)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  applications JobApplication[]
+
+  @@map("job_postings")
+}
+
+model JobApplication {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId          String               @map("job_id") @db.Uuid
+  applicantName  String               @map("applicant_name")
+  applicantEmail String               @map("applicant_email") @db.Citext
+  portfolioUrl   String               @map("portfolio_url")
+  message        String?
+  status         JobApplicationStatus @default(SUBMITTED)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+
+  job JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, applicantEmail])
+  @@map("job_applications")
+}
+
+model Faq {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope     String        @default("general")
+  question  String
+  answer    String
+  sortOrder Int           @default(0) @map("sort_order")
+  status    PublishStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("faqs")
+}
+
+model ContactInquiry {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  email       String        @db.Citext
+  phone       String?
+  inquiryType String        @map("inquiry_type")
+  budgetTier  String?       @map("budget_tier")
+  message     String
+  metadata    Json          @default("{}")
+  status      InquiryStatus @default(NEW)
+  adminNotes  String?       @map("admin_notes")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "idx_inquiries_status_created")
+  @@map("contact_inquiries")
+}
+
+model Course {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String        @unique
+  title            String
+  subtitle         String
+  descriptionMd    String        @map("description_md")
+  category         String        @default("animation")
+  level            String        @default("Beginner to Intermediate")
+  thumbnailUrl     String        @map("thumbnail_url")
+  previewVideoUrl  String?       @map("preview_video_url")
+  priceMinor       Int           @map("price_minor")
+  currency         String        @default("INR") @db.Char(3)
+  durationLabel    String        @map("duration_label")
+  scheduleSummary  String        @map("schedule_summary")
+  instructorName   String        @map("instructor_name")
+  isEnrollmentOpen Boolean       @default(true) @map("is_enrollment_open")
+  maxSeats         Int?          @map("max_seats")
+  status           PublishStatus @default(DRAFT)
+  sortOrder        Int           @default(0) @map("sort_order")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  modules       CourseModule[]
+  communityLink CourseCommunityLink?
+  classSessions ClassSession[]
+  orders        Order[]
+  enrollments   Enrollment[]
+
+  @@index([status, sortOrder], map: "idx_courses_status_order")
+  @@map("courses")
+}
+
+model CourseModule {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId  String @map("course_id") @db.Uuid
+  title     String
+  sortOrder Int    @default(0) @map("sort_order")
+
+  course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons CourseLesson[]
+
+  @@index([courseId, sortOrder], map: "idx_modules_course")
+  @@map("course_modules")
+}
+
+model CourseLesson {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  moduleId        String  @map("module_id") @db.Uuid
+  title           String
+  summary         String?
+  durationMinutes Int?    @map("duration_minutes")
+  isFreePreview   Boolean @default(false) @map("is_free_preview")
+  sortOrder       Int     @default(0) @map("sort_order")
+
+  module CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId, sortOrder], map: "idx_lessons_module")
+  @@map("course_lessons")
+}
+
+model CourseCommunityLink {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId          String    @unique @map("course_id") @db.Uuid
+  whatsappInviteUrl String?   @map("whatsapp_invite_url")
+  telegramInviteUrl String?   @map("telegram_invite_url")
+  communityNotes    String?   @map("community_notes")
+  rotatedAt         DateTime? @map("rotated_at") @db.Timestamptz
+  rotatedById       String?   @map("rotated_by_id") @db.Uuid
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  rotatedBy User?  @relation("CommunityRotations", fields: [rotatedById], references: [id], onDelete: SetNull)
+
+  @@map("course_community_links")
+}
+
+model ClassSession {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId        String          @map("course_id") @db.Uuid
+  title           String
+  description     String?
+  startsAt        DateTime        @map("starts_at") @db.Timestamptz
+  durationMinutes Int             @default(60) @map("duration_minutes")
+  platform        SessionPlatform @default(GOOGLE_MEET)
+  meetingUrl      String?         @map("meeting_url")
+  passcode        String?
+  recordingUrl    String?         @map("recording_url")
+  resourcesUrl    String?         @map("resources_url")
+  isPublished     Boolean         @default(true) @map("is_published")
+  status          SessionStatus   @default(SCHEDULED)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, isPublished, startsAt], map: "idx_class_sessions_course_start")
+  @@map("class_sessions")
+}
+
+model Order {
+  id                  String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  receiptNumber       String      @unique @default(dbgenerated("('VEY-' || TO_CHAR(NOW(), 'YYYY') || '-' || LPAD(nextval('order_receipt_seq')::TEXT, 5, '0'))")) @map("receipt_number")
+  idempotencyKey      String      @unique @map("idempotency_key")
+  userId              String      @map("user_id") @db.Uuid
+  courseId            String      @map("course_id") @db.Uuid
+  courseTitleSnapshot String      @map("course_title_snapshot")
+  provider            String
+  providerOrderId     String?     @unique @map("provider_order_id")
+  providerPaymentId   String?     @map("provider_payment_id")
+  unitPriceMinor      Int         @map("unit_price_minor")
+  discountMinor       Int         @default(0) @map("discount_minor")
+  taxMinor            Int         @default(0) @map("tax_minor")
+  totalAmountMinor    Int         @map("total_amount_minor")
+  currency            String      @default("INR") @db.Char(3)
+  status              OrderStatus @default(PENDING)
+  failureReason       String?     @map("failure_reason")
+  expiresAt           DateTime    @map("expires_at") @db.Timestamptz
+  paidAt              DateTime?   @map("paid_at") @db.Timestamptz
+  refundedAt          DateTime?   @map("refunded_at") @db.Timestamptz
+  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  paymentEvents PaymentEvent[]
+  enrollments   Enrollment[]
+
+  @@index([userId, status, createdAt(sort: Desc)], map: "idx_orders_user_status")
+  @@map("orders")
+}
+
+model PaymentEvent {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId         String?  @map("order_id") @db.Uuid
+  provider        String
+  providerEventId String   @unique @map("provider_event_id")
+  eventType       String   @map("event_type")
+  payload         Json
+  processedAt     DateTime @default(now()) @map("processed_at") @db.Timestamptz
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId], map: "idx_payment_events_order")
+  @@map("payment_events")
+}
+
+model Enrollment {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  courseId      String           @map("course_id") @db.Uuid
+  orderId       String?          @map("order_id") @db.Uuid
+  source        EnrollmentSource @default(PAYMENT)
+  grantedById   String?          @map("granted_by_id") @db.Uuid
+  status        EnrollmentStatus @default(ACTIVE)
+  revokedReason String?          @map("revoked_reason")
+  enrolledAt    DateTime         @default(now()) @map("enrolled_at") @db.Timestamptz
+  revokedAt     DateTime?        @map("revoked_at") @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  user      User   @relation("StudentEnrollments", fields: [userId], references: [id], onDelete: Cascade)
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  order     Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  grantedBy User?  @relation("AdminGrantedEnrollments", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@unique([userId, courseId])
+  @@index([userId, status], map: "idx_enrollments_user_status")
+  @@map("enrollments")
+}
+
+model OutboxJob {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobType     String       @map("job_type")
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  maxAttempts Int          @default(5) @map("max_attempts")
+  nextRunAt   DateTime     @default(now()) @map("next_run_at") @db.Timestamptz
+  lastError   String?      @map("last_error")
+  processedAt DateTime?    @map("processed_at") @db.Timestamptz
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([status, nextRunAt], map: "idx_outbox_poll")
+  @@map("outbox_jobs")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  metadata   Json     @default("{}")
+  ipAddress  String?  @map("ip_address") @db.Inet
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "idx_audit_logs_created")
+  @@map("admin_audit_logs")
+}

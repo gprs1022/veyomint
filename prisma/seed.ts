@@ -1,0 +1,944 @@
+import {
+  PrismaClient,
+  PublishStatus,
+  SessionPlatform,
+  SessionStatus,
+  StudioType,
+  UserRole,
+} from "@prisma/client";
+import { hashPassword } from "../src/lib/crypto";
+
+const prisma = new PrismaClient();
+
+async function seedAdminUser() {
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@veyomint.com").toLowerCase();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "ChangeMeImmediately!2026";
+  const passwordHash = await hashPassword(adminPassword);
+
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: {
+      name: "Pradeep Singh",
+      role: UserRole.ADMIN,
+      isActive: true,
+      emailVerifiedAt: new Date(),
+    },
+    create: {
+      name: "Pradeep Singh",
+      email: adminEmail,
+      emailVerifiedAt: new Date(),
+      passwordHash,
+      role: UserRole.ADMIN,
+      isActive: true,
+    },
+  });
+}
+
+async function seedSiteSettings() {
+  await prisma.siteSetting.upsert({
+    where: { key: "brand" },
+    update: {},
+    create: {
+      key: "brand",
+      value: {
+        name: "Veyomint",
+        domain: "https://veyomint.com",
+        positioning: "Technology Company & Creator Studio",
+        tagline: "Technology × Creativity × Growth",
+        supportingLine: "From Idea to Impact",
+        story: "Idea -> Product -> Story -> Growth",
+        founder: {
+          name: "Pradeep Singh",
+          handle: "gprspradeep",
+          title: "Founder, Software Engineer & Creative Director",
+          portfolioUrl: "https://gprspradeep.netlify.app",
+        },
+        socials: {
+          youtubeCreative: "https://www.youtube.com/@ToonAcharya",
+          youtubeTech: "https://www.youtube.com/channel/UC5hKj1j7CC6n9o6O9BVeGZw",
+          linkedin: "https://www.linkedin.com/company/gprstech",
+          x: "https://x.com/gprstech",
+          founderPortfolio: "https://gprspradeep.netlify.app",
+        },
+      },
+    },
+  });
+
+  await prisma.siteSetting.upsert({
+    where: { key: "contact" },
+    update: {},
+    create: {
+      key: "contact",
+      value: {
+        businessEmail: "gprspradeep@gmail.com",
+        whatsappNumberInternational: "917471178742",
+        whatsappDisplayNumber: "+91 74711 78742",
+      },
+    },
+  });
+}
+
+async function seedServices() {
+  const services = [
+    {
+      slug: "mobile-app-development",
+      studio: StudioType.TECHNOLOGY,
+      title: "Mobile App Development",
+      shortDesc:
+        "Native and cross-platform Flutter and Android applications engineered for fluid performance.",
+      fullDesc:
+        "We design and build dependable mobile apps for Android and iOS using Flutter and native Kotlin. From offline SQLite resilience to push notifications and clean API integrations, every build ships store-ready.",
+      targetAudience: "Founders building an MVP and businesses expanding to mobile.",
+      typicalProblem: "Sluggish, hard-to-maintain apps or inconsistent experiences across OEM devices.",
+      deliverables: [
+        "Cross-platform Flutter or native Android codebase",
+        "Secure authentication and predictable state management",
+        "REST API and local offline storage integration",
+        "Store-ready release builds (APK/AAB/IPA) with documentation",
+      ],
+      toolsAndTech: ["Flutter", "Dart", "Android / Kotlin", "PostgreSQL", "SQLite", "REST APIs"],
+      iconName: "Smartphone",
+      badge: "Core Studio",
+      sortOrder: 1,
+    },
+    {
+      slug: "websites-and-web-apps",
+      studio: StudioType.TECHNOLOGY,
+      title: "Websites & Web Applications",
+      shortDesc:
+        "Full-stack Next.js and PostgreSQL web platforms engineered for speed, SEO, and conversion.",
+      fullDesc:
+        "We engineer modern web applications, SaaS portals, and high-converting company platforms with Next.js App Router, strict TypeScript, and PostgreSQL.",
+      targetAudience: "Businesses launching a digital brand or replacing legacy static websites.",
+      typicalProblem: "Slow, unmaintainable sites with zero backend persistence or clear lead capture.",
+      deliverables: [
+        "Production Next.js + TypeScript + PostgreSQL application",
+        "Mobile-first accessible UI tested from 360px to desktop",
+        "Technical SEO metadata, Open Graph cards, and sitemaps",
+        "Automated deployment pipeline and contact workflows",
+      ],
+      toolsAndTech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS"],
+      iconName: "Globe",
+      badge: null,
+      sortOrder: 2,
+    },
+    {
+      slug: "custom-software",
+      studio: StudioType.TECHNOLOGY,
+      title: "Custom Software & Internal Tools",
+      shortDesc:
+        "Role-based admin portals, workflow automation, and custom business utilities.",
+      fullDesc:
+        "We build bespoke administrative portals, payment-integrated student/client platforms, and backend APIs designed specifically around your operational workflows.",
+      targetAudience: "Growing teams replacing manual spreadsheets and disconnected tools.",
+      typicalProblem: "Manual data entry, fragmented workflows, and lack of operational visibility.",
+      deliverables: [
+        "Role-based admin dashboard and audit logs",
+        "Normalized PostgreSQL schema and validated APIs",
+        "Third-party webhook and payment integrations",
+      ],
+      toolsAndTech: ["Next.js", "Node.js", "PostgreSQL", "Zod", "Docker"],
+      iconName: "Cpu",
+      badge: null,
+      sortOrder: 3,
+    },
+    {
+      slug: "ui-ux-product-design",
+      studio: StudioType.TECHNOLOGY,
+      title: "UI/UX & Product Design",
+      shortDesc:
+        "User journey mapping, wireframing, interactive prototypes, and accessible design systems.",
+      fullDesc:
+        "Great software starts with clarity. We design intuitive user flows, Figma prototypes, and WCAG-compliant design tokens that translate cleanly into code.",
+      targetAudience: "Startups planning a new product or refreshing existing apps.",
+      typicalProblem: "Confusing navigation, high drop-off, and inconsistent visual execution.",
+      deliverables: [
+        "Interactive Figma prototypes and user flow specs",
+        "Accessible design token system and component guidelines",
+        "Developer-ready responsive screen kits",
+      ],
+      toolsAndTech: ["Figma", "Design Systems", "WCAG Accessibility"],
+      iconName: "Layout",
+      badge: null,
+      sortOrder: 4,
+    },
+    {
+      slug: "practical-ai-automation",
+      studio: StudioType.TECHNOLOGY,
+      title: "Practical AI & Automation",
+      shortDesc:
+        "LLM integrations, intelligent search, and practical business process automation.",
+      fullDesc:
+        "We integrate reliable AI workflows where they create measurable leverage—automated document pipelines, inquiry routing, and structured LLM tooling.",
+      targetAudience: "Teams looking to automate repetitive workflows safely.",
+      typicalProblem: "Manual operational bottlenecks and unreliable ad-hoc AI scripts.",
+      deliverables: [
+        "Structured LLM API integration with schema validation",
+        "Background webhook and retry pipelines",
+        "Usage guardrails and fallback handling",
+      ],
+      toolsAndTech: ["Gemini API", "OpenAI API", "TypeScript", "PostgreSQL"],
+      iconName: "Sparkles",
+      badge: null,
+      sortOrder: 5,
+    },
+    {
+      slug: "maintenance-and-improvements",
+      studio: StudioType.TECHNOLOGY,
+      title: "Maintenance & Code Improvements",
+      shortDesc:
+        "Code refactoring, performance audits, SDK upgrades, and technical debt cleanup.",
+      fullDesc:
+        "We audit messy codebases, resolve critical bugs, upgrade frameworks, and establish strict TypeScript, linting, and database hygiene.",
+      targetAudience: "Teams with existing apps needing stability, speed, or refactoring.",
+      typicalProblem: "Accumulated tech debt, broken dependencies, and regression-prone code.",
+      deliverables: [
+        "Codebase health, security, and performance audit",
+        "Framework and dependency migrations",
+        "Automated test coverage for critical user journeys",
+      ],
+      toolsAndTech: ["TypeScript", "Vitest", "Playwright", "CI/CD"],
+      iconName: "Wrench",
+      badge: null,
+      sortOrder: 6,
+    },
+    {
+      slug: "2d-animation",
+      studio: StudioType.CREATIVE,
+      title: "2D Animation & Storytelling",
+      shortDesc:
+        "Character-driven 2D animation, narrative shorts, and expressive motion storytelling.",
+      fullDesc:
+        "We craft engaging 2D character animations, narrative episodes, and visual stories with crisp timing, custom rigging, and synchronized sound design.",
+      targetAudience: "Creators, brands, and educational channels building loyal audiences.",
+      typicalProblem: "Static visuals failing to hold viewer retention in competitive feeds.",
+      deliverables: [
+        "Storyboards and character turnaround sheets",
+        "1080p/4K animated scenes with sound design",
+        "Multi-ratio exports for YouTube, Shorts, and Reels",
+      ],
+      toolsAndTech: ["Adobe Animate", "After Effects", "Photoshop", "Illustrator"],
+      iconName: "Film",
+      badge: "Creator Studio",
+      sortOrder: 7,
+    },
+    {
+      slug: "3d-animation",
+      studio: StudioType.CREATIVE,
+      title: "3D Animation & Modeling",
+      shortDesc:
+        "Stylized 3D character staging, environments, and product animation in Blender.",
+      fullDesc:
+        "We produce 3D character animations, custom Blender scenes, and tactile visual product showcases built for cinematic clarity.",
+      targetAudience: "Brands and creators seeking standout 3D storytelling.",
+      typicalProblem: "Generic templates that fail to differentiate a product or channel.",
+      deliverables: [
+        "Custom 3D models, rigs, and environment staging",
+        "Lit and composited 3D animation sequences",
+        "Master video renders and project source assets",
+      ],
+      toolsAndTech: ["Blender", "After Effects", "Premiere Pro"],
+      iconName: "Box",
+      badge: null,
+      sortOrder: 8,
+    },
+    {
+      slug: "motion-graphics",
+      studio: StudioType.CREATIVE,
+      title: "Motion Graphics & Explainers",
+      shortDesc:
+        "Product demos, UI motion explainers, and high-retention launch videos.",
+      fullDesc:
+        "We translate complex software products into crisp animated explainers and launch trailers that drive conversions.",
+      targetAudience: "SaaS founders, app makers, and digital product teams.",
+      typicalProblem: "Prospects bouncing because they do not immediately understand the product.",
+      deliverables: [
+        "Script, storyboard, and style frames",
+        "Animated UI and typography explainer video",
+        "Social cutdowns for launches and ads",
+      ],
+      toolsAndTech: ["After Effects", "Figma", "Premiere Pro"],
+      iconName: "Clapperboard",
+      badge: null,
+      sortOrder: 9,
+    },
+    {
+      slug: "video-editing",
+      studio: StudioType.CREATIVE,
+      title: "Video Editing & Channel Production",
+      shortDesc:
+        "Retention-focused YouTube editing, Shorts/Reels pacing, and sound design.",
+      fullDesc:
+        "From long-form storytelling to punchy vertical shorts, we handle pacing, motion callouts, audio mixing, and thumbnail packaging.",
+      targetAudience: "Creators, educators, and founders growing video channels.",
+      typicalProblem: "Low average view duration caused by flat pacing and weak hooks.",
+      deliverables: [
+        "Edited long-form or vertical short masters",
+        "Sound effects, music pacing, and color polish",
+        "High-contrast clickable thumbnails",
+      ],
+      toolsAndTech: ["Premiere Pro", "After Effects", "Audition", "Photoshop"],
+      iconName: "Video",
+      badge: null,
+      sortOrder: 10,
+    },
+  ];
+
+  for (const service of services) {
+    await prisma.service.upsert({
+      where: { slug: service.slug },
+      update: { ...service, status: PublishStatus.PUBLISHED },
+      create: { ...service, status: PublishStatus.PUBLISHED },
+    });
+  }
+}
+
+async function seedProducts() {
+  const products = [
+    {
+      slug: "balloon-kingdom",
+      name: "Balloon Kingdom: Pop & Learn",
+      packageName: "com.gprstech.ballonpop",
+      tagline: "Where Little Fingers Pop, Learn & Smile!",
+      shortDescription:
+        "Safe, COPPA-compliant educational balloon-popping game for toddlers and preschoolers — 100% offline, zero personal data collected.",
+      description:
+        "Balloon Kingdom is a sensory-friendly educational adventure designed for toddlers and preschoolers. Pop colorful balloons to learn ABCs, 123s, colors, and phonics completely offline, with gentle chimes and a puppy companion named Barnaby.",
+      category: "game",
+      productStatus: "live",
+      platforms: ["android"],
+      iconUrl: "/products/balloon-kingdom/icon.png",
+      screenshots: [
+        "/products/balloon-kingdom/screenshot-1.png",
+        "/products/balloon-kingdom/screenshot-2.png",
+        "/products/balloon-kingdom/screenshot-3.png",
+        "/products/balloon-kingdom/screenshot-4.png",
+      ],
+      featureGraphic: null,
+      playStoreUrl:
+        "https://play.google.com/store/apps/details?id=com.gprstech.ballonpop",
+      version: "1.0.0",
+      features: [
+        "100% Kid Safe — COPPA & Google Play Families compliant",
+        "Zero personal data collection — nothing leaves the device",
+        "100% Offline — works in Airplane Mode",
+        "ABCs, Phonics, 123s, Colors & Shapes across 120+ levels",
+        "Sensory & Calm Mode — no timers or game-over pressure",
+        "Math-gated parental controls",
+      ],
+      privacyPolicy: {
+        effectiveDate: "2026-09-11",
+        lastReviewed: "2026-09-11",
+        dataCollected: [],
+        thirdParties: [],
+        retentionPolicy:
+          "All game progress is stored exclusively on-device using Android SharedPreferences. No data is transmitted to any server or cloud service.",
+        deletionInstructions:
+          "Open the app -> Parent Shield -> solve the math gate -> Reset Progress, or clear storage in Android Settings -> Apps -> Balloon Kingdom.",
+        contactEmail: "gprspradeep@gmail.com",
+        coppaCompliant: true,
+        gdprCompliant: true,
+      },
+      faqs: [
+        {
+          question: "Is Balloon Kingdom safe for toddlers?",
+          answer:
+            "Yes. Built under Google Play Designed for Families and COPPA guidelines with zero personal data collection and math-gated external links.",
+        },
+        {
+          question: "Does the game work offline?",
+          answer: "Yes. All game content is bundled locally and works in Airplane Mode.",
+        },
+      ],
+      supportEmail: "gprspradeep@gmail.com",
+      sortOrder: 1,
+    },
+    {
+      slug: "block-puzzle",
+      name: "Block Puzzle: Grow Trees",
+      packageName: "com.gprstech.blockpuzzle",
+      tagline: "Small Moves. Big Fun. Clear Lines & Grow Your Garden!",
+      shortDescription:
+        "Relaxing wooden block puzzle game. Clear lines, earn seeds, and grow your dream garden 100% offline.",
+      description:
+        "Block Puzzle: Grow Trees pairs classic grid block-fitting mechanics with a calming garden progression system. Clear rows and columns to harvest Garden Seeds and bloom flowers and trees at your own pace with zero timers.",
+      category: "game",
+      productStatus: "live",
+      platforms: ["android"],
+      iconUrl: "/products/block-puzzle/icon.png",
+      screenshots: [
+        "/products/block-puzzle/screenshot-1.png",
+        "/products/block-puzzle/screenshot-2.png",
+        "/products/block-puzzle/screenshot-3.png",
+        "/products/block-puzzle/screenshot-4.png",
+      ],
+      featureGraphic: "/products/block-puzzle/feature-graphic.png",
+      playStoreUrl:
+        "https://play.google.com/store/apps/details?id=com.gprstech.blockpuzzle",
+      version: "1.0.0",
+      features: [
+        "Garden Bloom Mode — harvest seeds to grow flowers and trees",
+        "No timers, zero pressure zen gameplay",
+        "Combo multipliers for multi-line clears",
+        "100% Offline playable",
+      ],
+      privacyPolicy: {
+        effectiveDate: "2026-09-20",
+        lastReviewed: "2026-09-27",
+        dataCollected: [],
+        thirdParties: [
+          {
+            name: "Google Mobile Ads (AdMob)",
+            purpose: "Banner and optional rewarded ads",
+            privacyUrl: "https://policies.google.com/technologies/ads",
+          },
+          {
+            name: "Google Play Services",
+            purpose: "Optional achievements and core Android runtime services",
+            privacyUrl: "https://policies.google.com/privacy",
+          },
+        ],
+        retentionPolicy:
+          "All scores and garden progress are stored locally on your device via Android SharedPreferences.",
+        deletionInstructions:
+          "Clear storage in Android Settings -> Apps -> Block Puzzle: Grow Trees -> Storage -> Clear Data.",
+        contactEmail: "gprspradeep@gmail.com",
+        coppaCompliant: false,
+        gdprCompliant: true,
+      },
+      faqs: [
+        {
+          question: "Can I play Block Puzzle offline?",
+          answer: "Yes, all puzzle grids and garden progression work completely offline.",
+        },
+      ],
+      supportEmail: "gprspradeep@gmail.com",
+      sortOrder: 2,
+    },
+    {
+      slug: "road-rush",
+      name: "Road Rush: Ride Delhi NCR",
+      packageName: "com.gprstech.roadrush",
+      tagline: "Explore • Race • Compete • Upgrade across Delhi, Noida & Gurugram!",
+      shortDescription:
+        "Highway racing game through iconic Delhi NCR landmarks with 20 challenges, rival duels, and endless traffic mode.",
+      description:
+        "Road Rush: Ride Delhi NCR puts you on high-speed highways across Delhi, Noida, and Gurugram. Conquer 20 challenge missions, race CPU rivals, or weave through endless expressway traffic while upgrading superbikes and supercars.",
+      category: "game",
+      productStatus: "live",
+      platforms: ["android"],
+      iconUrl: "/products/road-rush/icon.png",
+      screenshots: [
+        "/products/road-rush/screenshot-1.png",
+        "/products/road-rush/screenshot-2.png",
+        "/products/road-rush/screenshot-3.png",
+        "/products/road-rush/screenshot-4.png",
+        "/products/road-rush/screenshot-5.png",
+      ],
+      featureGraphic: "/products/road-rush/feature-graphic.png",
+      playStoreUrl:
+        "https://play.google.com/store/apps/details?id=com.gprstech.roadrush",
+      version: "1.0.0",
+      features: [
+        "Iconic Delhi NCR landmarks and expressways",
+        "3 modes: 20 Mission Challenges, CPU Duels, and Endless Highway",
+        "Upgradeable superbikes and supercars",
+        "100% Offline single-player modes",
+      ],
+      privacyPolicy: {
+        effectiveDate: "2026-09-20",
+        lastReviewed: "2026-09-27",
+        dataCollected: [],
+        thirdParties: [
+          {
+            name: "Google Mobile Ads (AdMob)",
+            purpose: "Banner and optional rewarded video ads",
+            privacyUrl: "https://policies.google.com/technologies/ads",
+          },
+          {
+            name: "Google Play Games Services",
+            purpose: "Optional leaderboard achievements",
+            privacyUrl: "https://policies.google.com/privacy",
+          },
+        ],
+        retentionPolicy:
+          "Garage unlocks and progress are stored locally on your device.",
+        deletionInstructions:
+          "Clear storage in Android Settings -> Apps -> Road Rush: Ride Delhi NCR -> Storage -> Clear Data.",
+        contactEmail: "gprspradeep@gmail.com",
+        coppaCompliant: false,
+        gdprCompliant: true,
+      },
+      faqs: [
+        {
+          question: "Can I play Road Rush without internet?",
+          answer: "Yes, all challenge missions, CPU duels, and endless mode work offline.",
+        },
+      ],
+      supportEmail: "gprspradeep@gmail.com",
+      sortOrder: 3,
+    },
+    {
+      slug: "kagazgo",
+      name: "KagazGo: PDF Scanner & Tools",
+      packageName: "com.gprstech.kagazgo",
+      tagline: "Scan. Save. Share. — Smart On-Device PDF Scanner & Tools",
+      shortDescription:
+        "Fast, 100% on-device document scanner and PDF utility with auto-edge detection, ID Card mode, KYC watermarks, and Exact-KB compression.",
+      description:
+        "KagazGo turns your smartphone into a privacy-first pocket scanner powered by on-device Google ML Kit computer vision. Digitize documents, combine front-and-back ID cards onto one page, stamp KYC anti-fraud watermarks, merge PDFs, and compress PDFs to exact KB limits without ever uploading files to a server.",
+      category: "utility",
+      productStatus: "live",
+      platforms: ["android"],
+      iconUrl: "/products/kagazgo/icon.png",
+      screenshots: [
+        "/products/kagazgo/screenshot-1.png",
+        "/products/kagazgo/screenshot-2.png",
+        "/products/kagazgo/screenshot-3.png",
+      ],
+      featureGraphic: "/products/kagazgo/feature-graphic.png",
+      playStoreUrl:
+        "https://play.google.com/store/apps/details?id=com.gprstech.kagazgo",
+      version: "1.0.0",
+      features: [
+        "100% On-device privacy — zero cloud document uploads",
+        "Google ML Kit auto-edge detection & perspective crop",
+        "ID Card Mode (front & back on a single A4 page)",
+        "Exact-KB PDF Compress (<100 KB / <200 KB targets)",
+        "KYC anti-fraud watermarking & PDF merge",
+      ],
+      privacyPolicy: {
+        effectiveDate: "2026-11-04",
+        lastReviewed: "2026-11-04",
+        dataCollected: [],
+        thirdParties: [
+          {
+            name: "Google Mobile Ads (AdMob)",
+            purpose: "Banner and interstitial ads",
+            privacyUrl: "https://policies.google.com/technologies/ads",
+          },
+          {
+            name: "Google ML Kit",
+            purpose: "100% on-device document edge detection",
+            privacyUrl: "https://policies.google.com/privacy",
+          },
+        ],
+        retentionPolicy:
+          "All scanned documents and generated PDFs remain strictly inside private app storage on your device.",
+        deletionInstructions:
+          "Delete documents directly in KagazGo or clear app storage in Android Settings -> Apps -> KagazGo.",
+        contactEmail: "gprspradeep@gmail.com",
+        coppaCompliant: false,
+        gdprCompliant: true,
+      },
+      faqs: [
+        {
+          question: "Are my scanned documents uploaded to any server?",
+          answer:
+            "No. All scanning, cropping, watermarking, and PDF compression run 100% on your device.",
+        },
+      ],
+      supportEmail: "gprspradeep@gmail.com",
+      sortOrder: 4,
+    },
+  ];
+
+  for (const product of products) {
+    await prisma.product.upsert({
+      where: { slug: product.slug },
+      update: { ...product, status: PublishStatus.PUBLISHED },
+      create: { ...product, status: PublishStatus.PUBLISHED },
+    });
+  }
+}
+
+async function seedProjects() {
+  const projects = [
+    {
+      slug: "veyomint-digital-platform",
+      title: "Veyomint Digital Platform",
+      category: "websites",
+      studio: StudioType.TECHNOLOGY,
+      attribution: "Internal Project",
+      headline: "Full-stack Next.js & PostgreSQL platform uniting Studio, Academy, and Admin CMS.",
+      summary:
+        "Official web platform for Veyomint (veyomint.com), built with Next.js App Router, PostgreSQL, Prisma, transactional payment enrollment, and dynamic CMS management.",
+      featured: true,
+      platforms: ["Web", "Responsive Desktop & Mobile"],
+      technologies: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS"],
+      year: "2026",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief:
+          "Replace static hardcoded pages with a database-driven company platform, admin CMS, and Academy checkout portal.",
+        outcome: "Unified Technology Company, Creator Studio, and Academy portal under veyomint.com.",
+      },
+      publicUrl: "https://veyomint.com",
+      demoVideoUrl: null,
+      sortOrder: 1,
+    },
+    {
+      slug: "the-sprs-mobile-platform",
+      title: "THE SPRS Mobile Application",
+      category: "apps",
+      studio: StudioType.TECHNOLOGY,
+      attribution: "Founder Project",
+      headline: "Native Android utility engineered with offline SQLite resilience and fast local indexing.",
+      summary:
+        "Streamlined Android utility built by Pradeep Singh focusing on reliable offline workflows and clean layout hierarchy.",
+      featured: true,
+      platforms: ["Android"],
+      technologies: ["Android SDK", "Kotlin / Java", "SQLite", "REST APIs"],
+      year: "2024",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief: "Deliver instant offline search and smooth UI in low-connectivity environments.",
+        outcome: "Consistent sub-50ms local query performance in offline testing.",
+      },
+      publicUrl: null,
+      demoVideoUrl: null,
+      sortOrder: 2,
+    },
+    {
+      slug: "mobimist-mobile-suite",
+      title: "Mobimist Mobile Experience",
+      category: "apps",
+      studio: StudioType.TECHNOLOGY,
+      attribution: "Founder Project",
+      headline: "Cross-platform mobile application built with Flutter and Firebase real-time sync.",
+      summary:
+        "Cross-platform Flutter mobile experience featuring authentication, cloud document sync, and responsive state handling.",
+      featured: true,
+      platforms: ["Android", "iOS", "Flutter"],
+      technologies: ["Flutter", "Dart", "Firebase Auth", "Cloud Firestore"],
+      year: "2024",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief: "Ship a unified iOS and Android experience from a single modular Dart codebase.",
+        outcome: "Shared cross-platform architecture with offline-resilient state sync.",
+      },
+      publicUrl: null,
+      demoVideoUrl: null,
+      sortOrder: 3,
+    },
+    {
+      slug: "career-charm-learning-platform",
+      title: "Career Charm Mobile App",
+      category: "apps",
+      studio: StudioType.TECHNOLOGY,
+      attribution: "Founder Project",
+      headline: "Student career roadmap and milestone tracking Android companion.",
+      summary:
+        "Educational mobile app designed to help students organize learning paths and interview milestones.",
+      featured: false,
+      platforms: ["Android"],
+      technologies: ["Flutter", "REST API", "Firebase"],
+      year: "2023",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief: "Give students structured mobile roadmaps and progress checklists.",
+        outcome: "Clean card-based learning tracker with fast API sync.",
+      },
+      publicUrl: null,
+      demoVideoUrl: null,
+      sortOrder: 4,
+    },
+    {
+      slug: "coffee-buz-cafe-experience",
+      title: "Coffee Buz Mobile Concept",
+      category: "apps",
+      studio: StudioType.TECHNOLOGY,
+      attribution: "Concept or Experiment",
+      headline: "Artisanal coffee ordering UI/UX prototype and Flutter micro-interaction exploration.",
+      summary:
+        "Interactive UI/UX exploration testing progressive beverage modifier sheets and dark-surface checkout choreography.",
+      featured: false,
+      platforms: ["Figma", "Flutter Prototype"],
+      technologies: ["Figma", "Flutter UI", "Micro-interactions"],
+      year: "2024",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief: "Simplify multi-option drink customization without cluttered forms.",
+        outcome: "Reusable progressive-disclosure bottom-sheet interaction pattern.",
+      },
+      publicUrl: null,
+      demoVideoUrl: null,
+      sortOrder: 5,
+    },
+    {
+      slug: "toonacharya-creative-animation-showcase",
+      title: "ToonAcharya 2D & 3D Animation Showcase",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Founder Project",
+      headline: "Character-driven 2D/3D animation and retention-focused YouTube storytelling.",
+      summary:
+        "Original animation episodes and shorts produced under ToonAcharya, demonstrating Blender staging, compositing, sound design, and pacing.",
+      featured: true,
+      platforms: ["YouTube", "Video", "Animation"],
+      technologies: ["Blender", "After Effects", "Premiere Pro", "Audition"],
+      year: "2024 - 2026",
+      coverImageUrl: "/banner.png",
+      caseStudy: {
+        problemOrBrief:
+          "Create memorable character animation that maintains high viewer retention across long-form and short-form video.",
+        outcome: "Built an active animation channel and production pipeline powering Veyomint Academy.",
+      },
+      publicUrl: "https://www.youtube.com/@ToonAcharya",
+      demoVideoUrl: "https://www.youtube.com/@ToonAcharya",
+      sortOrder: 6,
+    },
+  ];
+
+  for (const project of projects) {
+    await prisma.project.upsert({
+      where: { slug: project.slug },
+      update: { ...project, status: PublishStatus.PUBLISHED },
+      create: { ...project, status: PublishStatus.PUBLISHED },
+    });
+  }
+}
+
+async function seedTeamAndFaqs() {
+  await prisma.teamMember.upsert({
+    where: { slug: "pradeep-singh" },
+    update: {
+      name: "Pradeep Singh",
+      role: "Founder, Software Engineer & Creative Director",
+      department: "Leadership",
+      bio: "Full-stack software engineer and 2D/3D animation creator leading Veyomint across mobile/web engineering and ToonAcharya creative storytelling.",
+      avatarUrl: "/logo.png",
+      capabilities: [
+        "Next.js, TypeScript & PostgreSQL Architecture",
+        "Flutter & Native Android Engineering",
+        "2D & 3D Character Animation (Blender / After Effects)",
+        "Retention-Focused Video Storytelling",
+      ],
+      socialLinks: [
+        { label: "Portfolio", url: "https://gprspradeep.netlify.app" },
+        { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
+        { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
+        { label: "X", url: "https://x.com/gprstech" },
+      ],
+      sortOrder: 1,
+      status: PublishStatus.PUBLISHED,
+    },
+    create: {
+      slug: "pradeep-singh",
+      name: "Pradeep Singh",
+      role: "Founder, Software Engineer & Creative Director",
+      department: "Leadership",
+      bio: "Full-stack software engineer and 2D/3D animation creator leading Veyomint across mobile/web engineering and ToonAcharya creative storytelling.",
+      avatarUrl: "/logo.png",
+      capabilities: [
+        "Next.js, TypeScript & PostgreSQL Architecture",
+        "Flutter & Native Android Engineering",
+        "2D & 3D Character Animation (Blender / After Effects)",
+        "Retention-Focused Video Storytelling",
+      ],
+      socialLinks: [
+        { label: "Portfolio", url: "https://gprspradeep.netlify.app" },
+        { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
+        { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
+        { label: "X", url: "https://x.com/gprstech" },
+      ],
+      sortOrder: 1,
+      status: PublishStatus.PUBLISHED,
+    },
+  });
+
+  const faqs = [
+    {
+      scope: "studio",
+      question: "What does Veyomint build in Technology Studio vs Creator Studio?",
+      answer:
+        "Technology Studio builds mobile apps (Flutter/Android), full-stack web platforms (Next.js/PostgreSQL), custom admin software, and practical AI automations. Creator Studio produces 2D/3D animations, motion graphics, explainers, and YouTube/short-form edits.",
+      sortOrder: 1,
+    },
+    {
+      scope: "academy",
+      question: "What do I get after enrolling in a Veyomint Academy course?",
+      answer:
+        "Immediately after payment verification, your Student Dashboard unlocks your batch WhatsApp Community invite, Telegram Community invite, and the regular live class schedule with meeting links and session recordings.",
+      sortOrder: 2,
+    },
+  ];
+
+  for (const faq of faqs) {
+    const existing = await prisma.faq.findFirst({
+      where: { question: faq.question },
+      select: { id: true },
+    });
+    if (!existing) {
+      await prisma.faq.create({
+        data: { ...faq, status: PublishStatus.PUBLISHED },
+      });
+    }
+  }
+}
+
+async function seedStarterCourses() {
+  const courses = [
+    {
+      slug: "2d-character-animation-fundamentals",
+      title: "2D Character Animation & Storytelling Mastery",
+      subtitle:
+        "Learn storyboarding, rigging, expressive timing, lip-sync, and sound design from scratch.",
+      descriptionMd:
+        "A practical, production-focused cohort designed for aspiring creators and animators. Build real animated scenes end-to-end with live mentor feedback, community critique, and recorded replays.",
+      category: "animation",
+      level: "Beginner to Intermediate",
+      thumbnailUrl: "/banner.png",
+      priceMinor: 299900,
+      currency: "INR",
+      durationLabel: "8 Weeks • Live + Recorded",
+      scheduleSummary: "Mon, Wed, Fri • 8:00 PM IST",
+      instructorName: "Pradeep Singh (ToonAcharya)",
+      sortOrder: 1,
+      modules: [
+        {
+          title: "Module 1: Storyboarding, Framing & Timing",
+          lessons: [
+            { title: "Visual storytelling & beat boards", durationMinutes: 45, isFreePreview: true },
+            { title: "Animation timing, spacing & anticipation", durationMinutes: 60, isFreePreview: false },
+          ],
+        },
+        {
+          title: "Module 2: Character Rigging, Acting & Lip Sync",
+          lessons: [
+            { title: "Clean vector character setup & layering", durationMinutes: 60, isFreePreview: false },
+            { title: "Expressive lip sync & facial acting", durationMinutes: 75, isFreePreview: false },
+          ],
+        },
+        {
+          title: "Module 3: Compositing, Sound Design & Publishing",
+          lessons: [
+            { title: "After Effects lighting & camera polish", durationMinutes: 60, isFreePreview: false },
+            { title: "Audio mixing & YouTube retention packaging", durationMinutes: 50, isFreePreview: false },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "3d-blender-creator-studio",
+      title: "3D Animation Pipeline with Blender for Creators",
+      subtitle:
+        "Master 3D staging, character animation, lighting, and rendering for high-retention stories.",
+      descriptionMd:
+        "Go from Blender fundamentals to complete 3D animated shots ready for YouTube and client production. Includes regular live classes, project files, and private WhatsApp/Telegram creator groups.",
+      category: "animation",
+      level: "Beginner to Intermediate",
+      thumbnailUrl: "/banner.png",
+      priceMinor: 499900,
+      currency: "INR",
+      durationLabel: "10 Weeks • Live + Recorded",
+      scheduleSummary: "Tue, Thu, Sat • 8:00 PM IST",
+      instructorName: "Pradeep Singh (ToonAcharya)",
+      sortOrder: 2,
+      modules: [
+        {
+          title: "Module 1: Blender Modeling & Scene Staging",
+          lessons: [
+            { title: "Blender workspace & clean topology basics", durationMinutes: 50, isFreePreview: true },
+            { title: "Staging environments and camera lenses", durationMinutes: 60, isFreePreview: false },
+          ],
+        },
+        {
+          title: "Module 2: Rigging, Keyframing & Lighting",
+          lessons: [
+            { title: "Character posing & graph editor polish", durationMinutes: 75, isFreePreview: false },
+            { title: "Cinematic lighting & render optimization", durationMinutes: 65, isFreePreview: false },
+          ],
+        },
+      ],
+    },
+  ];
+
+  for (const item of courses) {
+    const existing = await prisma.course.findUnique({
+      where: { slug: item.slug },
+      select: { id: true },
+    });
+
+    if (existing) {
+      continue;
+    }
+
+    const nextClassDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    nextClassDate.setUTCHours(14, 30, 0, 0); // 8:00 PM IST
+
+    await prisma.course.create({
+      data: {
+        slug: item.slug,
+        title: item.title,
+        subtitle: item.subtitle,
+        descriptionMd: item.descriptionMd,
+        category: item.category,
+        level: item.level,
+        thumbnailUrl: item.thumbnailUrl,
+        priceMinor: item.priceMinor,
+        currency: item.currency,
+        durationLabel: item.durationLabel,
+        scheduleSummary: item.scheduleSummary,
+        instructorName: item.instructorName,
+        isEnrollmentOpen: true,
+        status: PublishStatus.PUBLISHED,
+        sortOrder: item.sortOrder,
+        modules: {
+          create: item.modules.map((mod, modIdx) => ({
+            title: mod.title,
+            sortOrder: modIdx + 1,
+            lessons: {
+              create: mod.lessons.map((lesson, lessonIdx) => ({
+                title: lesson.title,
+                durationMinutes: lesson.durationMinutes,
+                isFreePreview: lesson.isFreePreview,
+                sortOrder: lessonIdx + 1,
+              })),
+            },
+          })),
+        },
+        communityLink: {
+          create: {
+            communityNotes:
+              "Set your live WhatsApp and Telegram invite URLs from /admin/academy before opening enrollment.",
+          },
+        },
+        classSessions: {
+          create: [
+            {
+              title: "Orientation & Studio Pipeline Setup",
+              description:
+                "Live onboarding session covering tools, community guidelines, and project milestones.",
+              startsAt: nextClassDate,
+              durationMinutes: 60,
+              platform: SessionPlatform.GOOGLE_MEET,
+              isPublished: true,
+              status: SessionStatus.SCHEDULED,
+            },
+          ],
+        },
+      },
+    });
+  }
+}
+
+async function main() {
+  await seedAdminUser();
+  await seedSiteSettings();
+  await seedServices();
+  await seedProducts();
+  await seedProjects();
+  await seedTeamAndFaqs();
+  await seedStarterCourses();
+  console.log("Veyomint PostgreSQL seed completed.");
+}
+
+main()
+  .catch((err) => {
+    console.error("Seed failed:", err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

@@ -1,0 +1,285 @@
+import { OutboxStatus, Prisma } from "@prisma/client";
+import { Resend } from "resend";
+import { prisma } from "@/lib/db";
+import { constantTimeStringEqual } from "@/lib/crypto";
+import { logger } from "@/lib/logger";
+import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
+
+const BATCH_LIMIT = 25;
+
+export function verifyCronBearerHeader(
+  authHeader: string | null,
+  expectedSecret: string | undefined,
+): boolean {
+  if (!expectedSecret || !authHeader) {
+    return false;
+  }
+  const prefix = "Bearer ";
+  if (!authHeader.startsWith(prefix)) {
+    return false;
+  }
+  const token = authHeader.slice(prefix.length).trim();
+  return constantTimeStringEqual(token, expectedSecret);
+}
+
+export function calculateBackoffSeconds(attemptNumber: number): number {
+  const clamped = Math.min(Math.max(1, attemptNumber), 6);
+  return Math.pow(2, clamped) * 15; // 30s, 60s, 120s, 240s, 480s, 960s
+}
+
+function buildVerificationUrl(appUrl: string, verifyToken: string, rawCallbackUrl: unknown): string {
+  const safeCallback =
+    typeof rawCallbackUrl === "string" && rawCallbackUrl.trim()
+      ? sanitizeCallbackUrl(rawCallbackUrl, "")
+      : "";
+  const base = `${appUrl}/verify-email?token=${encodeURIComponent(verifyToken)}`;
+  return safeCallback ? `${base}&callbackUrl=${encodeURIComponent(safeCallback)}` : base;
+}
+
+async function sendResendEmail(
+  resend: Resend,
+  email: {
+    from: string;
+    to: string;
+    replyTo?: string;
+    subject: string;
+    text: string;
+  },
+): Promise<void> {
+  const result = await resend.emails.send(email);
+  if (result.error) {
+    throw new Error(`Resend API error (${result.error.name}): ${result.error.message}`);
+  }
+}
+
+async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM ?? "Veyomint <noreply@veyomint.com>";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://veyomint.com";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "gprspradeep@gmail.com";
+  const replyTo = process.env.EMAIL_REPLY_TO ?? "gprspradeep@gmail.com";
+
+  const data = (typeof payload === "object" && payload !== null ? payload : {}) as Record<
+    string,
+    unknown
+  >;
+
+  if (!apiKey) {
+    if (process.env.NODE_ENV === "development" && jobType === "SEND_EMAIL_VERIFICATION") {
+      const verifyToken = String(data.verifyToken ?? "");
+      if (verifyToken) {
+        logger.info(
+          {
+            jobType,
+            email: data.email,
+            verifyUrl: buildVerificationUrl(appUrl, verifyToken, data.callbackUrl),
+          },
+          "RESEND_API_KEY not set; verification email logged in development mode",
+        );
+        return;
+      }
+    }
+    logger.info({ jobType }, "RESEND_API_KEY not set; outbox job acknowledged in log-only mode");
+    return;
+  }
+
+  const resend = new Resend(apiKey);
+
+  switch (jobType) {
+    case "SEND_INQUIRY_ALERT": {
+      await sendResendEmail(resend, {
+        from,
+        to: adminEmail,
+        replyTo: typeof data.email === "string" && data.email ? data.email : undefined,
+        subject: `[Veyomint Lead] ${String(data.inquiryType ?? "Inquiry")} from ${String(data.name ?? "Visitor")}`,
+        text: `New inquiry (${String(data.inquiryId ?? "")}) from ${String(data.name ?? "")} <${String(data.email ?? "")}>.\nReview in Admin: ${appUrl}/admin`,
+      });
+      break;
+    }
+    case "SEND_JOB_APPLICATION_ALERT": {
+      await sendResendEmail(resend, {
+        from,
+        to: adminEmail,
+        replyTo:
+          typeof data.applicantEmail === "string" && data.applicantEmail
+            ? data.applicantEmail
+            : undefined,
+        subject: `[Veyomint Careers] Application for ${String(data.jobTitle ?? "Role")}`,
+        text: `${String(data.applicantName ?? "")} <${String(data.applicantEmail ?? "")}> applied.\nReview in Admin: ${appUrl}/admin`,
+      });
+      break;
+    }
+    case "SEND_PASSWORD_RESET": {
+      const to = String(data.email ?? "");
+      const token = String(data.resetToken ?? "");
+      if (!to || !token) return;
+      await sendResendEmail(resend, {
+        from,
+        to,
+        replyTo,
+        subject: "Reset your Veyomint password",
+        text: `Use this single-use link (valid for 1 hour) to reset your password:\n${appUrl}/reset-password?token=${encodeURIComponent(token)}`,
+      });
+      break;
+    }
+    case "SEND_EMAIL_VERIFICATION": {
+      const to = String(data.email ?? "");
+      const verifyToken = String(data.verifyToken ?? "");
+      if (!to || !verifyToken) return;
+      const verifyUrl = buildVerificationUrl(appUrl, verifyToken, data.callbackUrl);
+      const recipientName = String(data.name ?? "Student");
+      await sendResendEmail(resend, {
+        from,
+        to,
+        replyTo,
+        subject: "Verify your Veyomint email address",
+        text: `Hi ${recipientName},\n\nVerify your email address (valid for 24 hours) to activate your Veyomint account and sign in:\n${verifyUrl}\n\nIf you did not create this account, you can ignore this email.`,
+      });
+      break;
+    }
+    case "SEND_ENROLLMENT_EMAIL": {
+      const to = String(data.email ?? "");
+      if (!to) return;
+      await sendResendEmail(resend, {
+        from,
+        to,
+        replyTo,
+        subject: `Enrollment Confirmed: ${String(data.courseTitle ?? "Veyomint Academy")}`,
+        text: `Receipt: ${String(data.receiptNumber ?? "")}\nYour WhatsApp Community, Telegram Community, and Regular Class schedule are now unlocked at ${appUrl}/academy/dashboard`,
+      });
+      break;
+    }
+    default: {
+      logger.warn({ jobType }, "Unknown outbox job type skipped");
+    }
+  }
+}
+
+interface ClaimedOutboxRow {
+  id: string;
+  job_type: string;
+  payload: Prisma.JsonValue;
+  attempts: number;
+  max_attempts: number;
+}
+
+async function executeClaimedOutboxJob(
+  job: ClaimedOutboxRow,
+): Promise<"succeeded" | "retried" | "dead"> {
+  try {
+    await dispatchOutboxJob(job.job_type, job.payload);
+    await prisma.outboxJob.update({
+      where: { id: job.id },
+      data: {
+        status: OutboxStatus.DONE,
+        processedAt: new Date(),
+        lastError: null,
+      },
+    });
+    return "succeeded";
+  } catch (err) {
+    const message = err instanceof Error ? err.message.slice(0, 500) : "Unknown dispatch error";
+    const exhausted = job.attempts >= job.max_attempts;
+
+    if (exhausted) {
+      await prisma.outboxJob.update({
+        where: { id: job.id },
+        data: {
+          status: OutboxStatus.DEAD,
+          lastError: message,
+        },
+      });
+      logger.error({ err, jobId: job.id, jobType: job.job_type }, "Outbox job failed permanently");
+      return "dead";
+    }
+
+    const nextRunAt = new Date(
+      Date.now() + calculateBackoffSeconds(job.attempts) * 1000,
+    );
+    await prisma.outboxJob.update({
+      where: { id: job.id },
+      data: {
+        status: OutboxStatus.PENDING,
+        nextRunAt,
+        lastError: message,
+      },
+    });
+    logger.error({ err, jobId: job.id, jobType: job.job_type }, "Outbox job scheduled for retry");
+    return "retried";
+  }
+}
+
+/**
+ * Best-effort immediate dispatch for newly created auth/notification outbox jobs.
+ * Never throws so database transactions remain decoupled from transient email outages.
+ */
+export async function tryDispatchOutboxJobNow(jobId: string): Promise<void> {
+  try {
+    const claimed = await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<ClaimedOutboxRow[]>`
+        UPDATE outbox_jobs
+        SET status = 'PROCESSING'::outbox_status,
+            attempts = attempts + 1
+        WHERE id = ${jobId}::uuid
+          AND status = 'PENDING'::outbox_status
+        RETURNING id, job_type, payload, attempts, max_attempts
+      `;
+      return rows[0] ?? null;
+    });
+
+    if (claimed) {
+      await executeClaimedOutboxJob(claimed);
+    }
+  } catch (err) {
+    logger.error({ err, jobId }, "Unable to trigger immediate outbox dispatch");
+  }
+}
+
+/**
+ * Claims due PENDING outbox jobs with `FOR UPDATE SKIP LOCKED` and dispatches them safely.
+ */
+export async function processOutboxBatch(): Promise<{
+  claimed: number;
+  succeeded: number;
+  retried: number;
+  dead: number;
+}> {
+  const claimedJobs = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<ClaimedOutboxRow[]>`
+      WITH due AS (
+        SELECT id
+        FROM outbox_jobs
+        WHERE status = 'PENDING'::outbox_status
+          AND next_run_at <= NOW()
+        ORDER BY next_run_at ASC
+        LIMIT ${BATCH_LIMIT}
+        FOR UPDATE SKIP LOCKED
+      )
+      UPDATE outbox_jobs AS j
+      SET status = 'PROCESSING'::outbox_status,
+          attempts = j.attempts + 1
+      FROM due
+      WHERE j.id = due.id
+      RETURNING j.id, j.job_type, j.payload, j.attempts, j.max_attempts
+    `;
+    return rows;
+  });
+
+  let succeeded = 0;
+  let retried = 0;
+  let dead = 0;
+
+  for (const job of claimedJobs) {
+    const outcome = await executeClaimedOutboxJob(job);
+    if (outcome === "succeeded") succeeded += 1;
+    else if (outcome === "retried") retried += 1;
+    else dead += 1;
+  }
+
+  return {
+    claimed: claimedJobs.length,
+    succeeded,
+    retried,
+    dead,
+  };
+}
