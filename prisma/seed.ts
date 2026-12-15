@@ -924,6 +924,14 @@ async function seedStarterCourses() {
 }
 
 async function main() {
+  if (process.argv.includes("--if-empty")) {
+    const existingUsers = await prisma.user.count();
+    if (existingUsers > 0) {
+      console.log("Veyomint PostgreSQL database already seeded; skipping --if-empty seed.");
+      return;
+    }
+  }
+
   await seedAdminUser();
   await seedSiteSettings();
   await seedServices();
