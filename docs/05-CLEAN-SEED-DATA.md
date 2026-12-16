@@ -19,7 +19,7 @@ This document defines the **verified, de-duplicated, anti-slop seed dataset** to
 - **Core Story:** `Idea -> Product -> Story -> Growth`
 - **Founder:** Pradeep Singh (`gprspradeep`) — Founder, Software Engineer & Creative Director
 - **Primary Contact:**
-  - Email: `gprspradeep@gmail.com` (and `contact@veyomint.com` once MX routing is configured)
+  - Email: `veyomint@gmail.com`
   - WhatsApp Display: `+91 74711 78742` (`917471178742`)
 - **Verified Social / Reference Links:**
   - Founder Portfolio: `https://gprspradeep.netlify.app`

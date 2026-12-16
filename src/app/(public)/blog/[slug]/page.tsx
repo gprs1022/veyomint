@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedBlogPostBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBlogPostingJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
 
 export async function generateMetadata({
@@ -12,10 +16,17 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPublishedBlogPostBySlug(slug);
   if (!post) return { title: "Article Not Found" };
-  return {
-    title: post.title,
-    description: post.excerpt,
-  };
+  return buildPageMetadata({
+    title: post.seoTitle ?? post.title,
+    description: post.metaDescription ?? post.excerpt,
+    path: `/blog/${post.slug}`,
+    canonicalUrl: post.canonicalUrl,
+    ogImageUrl: post.ogImageUrl ?? post.coverImageUrl,
+    type: "article",
+    noIndex: post.noIndex,
+    publishedTime: post.publishedAt ? post.publishedAt.toISOString() : undefined,
+    modifiedTime: post.updatedAt ? post.updatedAt.toISOString() : undefined,
+  });
 }
 
 export default async function BlogPostPage({
@@ -29,6 +40,25 @@ export default async function BlogPostPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <JsonLd
+        data={buildBlogPostingJsonLd({
+          headline: post.title,
+          description: post.excerpt,
+          path: `/blog/${post.slug}`,
+          imageUrl: post.coverImageUrl,
+          authorName: post.author?.name ?? "Veyomint Editorial Team",
+          publishedAt: post.publishedAt,
+          updatedAt: post.updatedAt,
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Blog", href: "/blog" },
+          { label: post.title },
+        ]}
+        className="mb-4"
+      />
       <Link href="/blog" className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
         ← Back to Blog
       </Link>

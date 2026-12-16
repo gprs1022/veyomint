@@ -1,10 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Building2, ExternalLink, FileText, GraduationCap, ShieldAlert } from "lucide-react";
+import {
+  Building2,
+  ExternalLink,
+  FileText,
+  Globe2,
+  GraduationCap,
+  ShieldAlert,
+} from "lucide-react";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
+};
 
 export default async function SuperAdminLayout({
   children,
@@ -63,6 +76,13 @@ export default async function SuperAdminLayout({
           >
             <FileText className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
             Website &amp; Team CMS
+          </Link>
+          <Link
+            href="/super-admin/seo"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            <Globe2 className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+            SEO &amp; Local Search
           </Link>
           <Link
             href="/"

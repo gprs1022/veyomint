@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 import { CreditCard, Receipt } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Fees & Receipts — Veyomint Academy",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function StudentBillingPage() {

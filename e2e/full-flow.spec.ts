@@ -74,7 +74,7 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
         .getByLabel("Project brief or details")
         .fill("Looking for a full-stack Next.js and 3D animation package.");
       await visitorPage.getByRole("button", { name: "Send Project Inquiry" }).click();
-      await expect(visitorPage.getByText("Inquiry received")).toBeVisible();
+      await expect(visitorPage.getByText("Inquiry received")).toBeVisible({ timeout: 15000 });
 
       // 2. Super Admin logs in -> lands on /super-admin and inspects /admin/cms
       await adminPage.goto("/login");

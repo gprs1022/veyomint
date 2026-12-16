@@ -9,12 +9,17 @@ import {
   getPublishedServices,
 } from "@/modules/cms/cms.repo";
 import { CreativeCharacterVault } from "@/components/cms/CreativeCharacterVault";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Creator Studio — 2D/3D Animation & Character Production",
   description:
-    "Original 2D narrative films, character rigging, storyboarding, and retention-driven animation pipelines by Veyomint Creator Studio.",
-};
+    "Original 2D narrative films, character rigging, storyboarding, motion graphics, and commercial animation pipelines by Veyomint Creator Studio.",
+  path: "/services/creative",
+});
 
 export default async function CreativeStudioPage() {
   const [showcase, creativeProjects, services] = await Promise.all([
@@ -25,9 +30,26 @@ export default async function CreativeStudioPage() {
 
   return (
     <main>
+      <JsonLd
+        data={buildServiceJsonLd({
+          title: "Veyomint Creator Studio",
+          description:
+            "2D and 3D character animation, rigging pipelines, storyboarding, and retention-ready creative video production.",
+          path: "/services/creative",
+          serviceType: "2D/3D Animation & Creative Studio",
+        })}
+      />
       {/* Hero Banner */}
       <section className="border-b border-[var(--border-subtle)] py-14 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Services", href: "/services" },
+              { label: "Creator Studio" },
+            ]}
+            className="mb-6"
+          />
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--accent-creative-ink)]">

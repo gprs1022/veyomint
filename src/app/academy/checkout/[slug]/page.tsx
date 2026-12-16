@@ -7,6 +7,7 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { getPublishedCourseBySlug } from "@/modules/academy/academy.repo";
 import { getRazorpayKeyMode, isRazorpayConfigured } from "@/modules/billing/payment-provider";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { LoginForm, RegisterForm } from "@/components/auth/AuthForms";
 import { CheckoutClient } from "@/components/academy/CheckoutClient";
 
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Course Checkout — Veyomint Academy",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function CourseCheckoutPage({

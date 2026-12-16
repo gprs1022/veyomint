@@ -78,6 +78,11 @@ export const getPublishedServices = unstable_cache(
         toolsAndTech: true,
         iconName: true,
         badge: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
 
@@ -109,6 +114,11 @@ export const getPublishedServiceBySlug = unstable_cache(
         toolsAndTech: true,
         iconName: true,
         badge: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
     if (!row) return null;
@@ -190,6 +200,11 @@ export const getPublishedProductBySlug = unstable_cache(
         faqs: true,
         supportEmail: true,
         updatedAt: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
     if (!row) return null;
@@ -235,6 +250,11 @@ export const getPublishedProjects = unstable_cache(
         caseStudy: true,
         publicUrl: true,
         demoVideoUrl: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
 
@@ -270,6 +290,11 @@ export const getPublishedProjectBySlug = unstable_cache(
         caseStudy: true,
         publicUrl: true,
         demoVideoUrl: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
     if (!row) return null;
@@ -306,6 +331,11 @@ export const getPublishedTeamMembers = unstable_cache(
         socialLinks: true,
         experience: true,
         achievements: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
 
@@ -340,6 +370,11 @@ export const getPublishedTeamMemberBySlug = unstable_cache(
         socialLinks: true,
         experience: true,
         achievements: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
     if (!row) return null;
@@ -407,6 +442,11 @@ export const getPublishedBlogPostBySlug = unstable_cache(
         publishedAt: true,
         updatedAt: true,
         author: { select: { name: true } },
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
       },
     });
     if (!row) return null;
@@ -519,37 +559,43 @@ export async function getPublishedSitemapSlugs() {
       blogPosts: [] as string[],
       teamMembers: [] as string[],
       courses: [] as string[],
+      locations: [] as string[],
     };
   }
 
-  const [services, products, projects, blogPosts, teamMembers, courses] = await Promise.all([
+  const [services, products, projects, blogPosts, teamMembers, courses, locations] = await Promise.all([
     prisma.service.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
     prisma.product.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
     prisma.project.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
     prisma.blogPost.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
     prisma.teamMember.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
     prisma.course.findMany({
-      where: { status: PublishStatus.PUBLISHED },
+      where: { status: PublishStatus.PUBLISHED, noIndex: false },
+      select: { slug: true },
+      take: 100,
+    }),
+    prisma.locationPage.findMany({
+      where: { isPublished: true, noIndex: false },
       select: { slug: true },
       take: 100,
     }),
@@ -562,5 +608,6 @@ export async function getPublishedSitemapSlugs() {
     blogPosts: blogPosts.map((b) => b.slug),
     teamMembers: teamMembers.map((t) => t.slug),
     courses: courses.map((c) => c.slug),
+    locations: locations.map((l) => l.slug),
   };
 }

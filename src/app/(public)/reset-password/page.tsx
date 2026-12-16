@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ResetPasswordForm } from "@/components/auth/AuthForms";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
   title: "Choose New Password",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function ResetPasswordPage({

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bell, Building2, CreditCard, GraduationCap, UserCog } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { getStudentPortalOverview } from "@/modules/academy/academy.repo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "My Courses — Veyomint Academy",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function AcademyDashboardPage() {

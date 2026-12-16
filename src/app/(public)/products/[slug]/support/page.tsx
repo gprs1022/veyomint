@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedProductBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ContactForm } from "@/components/cms/ContactForm";
 
 export async function generateMetadata({
@@ -12,10 +14,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getPublishedProductBySlug(slug);
   if (!product) return { title: "Product Support" };
-  return {
+  return buildPageMetadata({
     title: `${product.name} — Support`,
     description: `FAQs, data deletion guide, and direct support for ${product.name}.`,
-  };
+    path: `/products/${product.slug}/support`,
+  });
 }
 
 export default async function ProductSupportPage({
@@ -29,6 +32,15 @@ export default async function ProductSupportPage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Products", href: "/products" },
+          { label: product.name, href: `/products/${product.slug}` },
+          { label: "Support" },
+        ]}
+        className="mb-4"
+      />
       <Link
         href={`/products/${product.slug}`}
         className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"

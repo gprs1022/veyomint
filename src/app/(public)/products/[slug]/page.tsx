@@ -4,6 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, ExternalLink, LifeBuoy, ShieldCheck } from "lucide-react";
 import { getPublishedProductBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaqPageJsonLd, buildSoftwareApplicationJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -13,10 +17,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getPublishedProductBySlug(slug);
   if (!product) return { title: "Product Not Found" };
-  return {
-    title: product.name,
-    description: product.shortDescription,
-  };
+  return buildPageMetadata({
+    title: product.seoTitle ?? product.name,
+    description: product.metaDescription ?? product.shortDescription,
+    path: `/products/${product.slug}`,
+    canonicalUrl: product.canonicalUrl,
+    ogImageUrl: product.ogImageUrl ?? product.iconUrl,
+    noIndex: product.noIndex,
+  });
 }
 
 export default async function ProductDetailPage({
@@ -28,8 +36,33 @@ export default async function ProductDetailPage({
   const product = await getPublishedProductBySlug(slug);
   if (!product) notFound();
 
+  const faqSchema = buildFaqPageJsonLd(product.faqs);
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={[
+          buildSoftwareApplicationJsonLd({
+            name: product.name,
+            description: product.shortDescription,
+            path: `/products/${product.slug}`,
+            applicationCategory:
+              product.category.toLowerCase() === "game"
+                ? "GameApplication"
+                : "UtilitiesApplication",
+            imageUrl: product.iconUrl,
+          }),
+          ...(faqSchema ? [faqSchema] : []),
+        ]}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Products", href: "/products" },
+          { label: product.name },
+        ]}
+        className="mb-6"
+      />
       <div className="flex flex-col justify-between gap-6 border-b border-[var(--border-subtle)] pb-8 md:flex-row md:items-center">
         <div className="flex items-start gap-5">
           <Image

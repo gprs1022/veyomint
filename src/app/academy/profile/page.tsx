@@ -3,12 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { StudentProfileClient } from "@/components/academy/StudentProfileClient";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Profile & Security — Veyomint Academy",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function StudentProfilePage() {

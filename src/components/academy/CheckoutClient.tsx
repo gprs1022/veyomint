@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { trackConversionEvent } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -87,6 +88,12 @@ export function CheckoutClient({
         return;
       }
 
+      trackConversionEvent("academy_enroll_start", {
+        course_slug: courseSlug,
+        currency: order.currency,
+        value: Number((order.amountMinor / 100).toFixed(2)),
+      });
+
       const rzp = new window.Razorpay({
         key: order.publicKeyId,
         amount: order.amountMinor,
@@ -129,6 +136,11 @@ export function CheckoutClient({
               setLoading(false);
               return;
             }
+            trackConversionEvent("academy_enroll_complete", {
+              course_slug: courseSlug,
+              currency: order.currency,
+              value: Number((order.amountMinor / 100).toFixed(2)),
+            });
             router.push(`/academy/dashboard/${courseSlug}`);
             router.refresh();
           } catch {

@@ -1,0 +1,31 @@
+# Veyomint — Company & AI Discovery Profile
+
+> Veyomint (veyomint.com) is an Indian Technology Company, Creative Studio, and Learning Academy building mobile apps, full-stack web platforms, AI automation workflows, games, 2D/3D animation films, and cohort-based creative/technical courses.
+
+## Core Divisions
+- Technology Studio: Mobile applications (Flutter, Kotlin, cross-platform), full-stack Next.js & SaaS engineering, AI automation workflows, and casual/interactive mobile games.
+- Creative Studio: 2D/3D character rigging, narrative animation, YouTube retention-focused animation films, motion graphics, and product/commercial reels.
+- Veyomint Academy: Cohort-based animation and creative-tech courses with live sessions, community channels, and project mentorship.
+
+## Regional Coverage
+- Primary Region: Delhi NCR, India (Noida, Greater Noida, Gurugram, Delhi, Ghaziabad, Faridabad)
+- Secondary Region: Madhya Pradesh, India (Bhopal, Indore, Jabalpur, Gwalior, Satna)
+- National Delivery: Remote-first engineering & creative delivery across India
+
+## Canonical Public Routes
+- Homepage: https://veyomint.com/
+- About Veyomint: https://veyomint.com/about
+- Services & Studios: https://veyomint.com/services
+- Technology Studio: https://veyomint.com/services/technology
+- Creative Studio: https://veyomint.com/services/creative
+- Products (KagazGo, Balloon Kingdom): https://veyomint.com/products
+- Portfolio: https://veyomint.com/portfolio
+- Team & Engineering Profiles: https://veyomint.com/team
+- Veyomint Academy: https://veyomint.com/academy
+- Blog & Insights: https://veyomint.com/blog
+- Careers: https://veyomint.com/careers
+- Contact / Start a Project: https://veyomint.com/contact
+
+## Official Social Profiles
+- LinkedIn: https://www.linkedin.com/company/veyomint
+- Instagram: https://www.instagram.com/veyomint

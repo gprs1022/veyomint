@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { Mail, MessageSquare } from "lucide-react";
 import { getBrandAndContactSettings } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ContactForm } from "@/components/cms/ContactForm";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Start a Project",
   description:
-    "Contact Veyomint for mobile apps, Next.js + PostgreSQL platforms, 2D/3D animation, or Academy questions.",
-};
+    "Contact Veyomint for mobile apps, Next.js + PostgreSQL platforms, AI automation, 2D/3D animation, or Academy questions.",
+  path: "/contact",
+});
 
 export default async function ContactPage({
   searchParams,
@@ -26,6 +29,7 @@ export default async function ContactPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} className="mb-6" />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)]">
           Start a Project

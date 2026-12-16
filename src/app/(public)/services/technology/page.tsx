@@ -2,18 +2,40 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioType } from "@prisma/client";
 import { getPublishedServices } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Technology Studio",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Technology Studio — Web, Mobile, Flutter & AI Engineering",
   description:
-    "Mobile apps (Flutter & Kotlin), full-stack Next.js & PostgreSQL platforms, custom tools, UI/UX, and AI automation.",
-};
+    "Mobile apps (Flutter & Kotlin), full-stack Next.js & PostgreSQL platforms, custom enterprise software, UI/UX, and AI automation in Noida, Delhi NCR & India.",
+  path: "/services/technology",
+});
 
 export default async function TechnologyStudioPage() {
   const services = await getPublishedServices(StudioType.TECHNOLOGY);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildServiceJsonLd({
+          title: "Veyomint Technology Studio",
+          description:
+            "Full-stack web engineering, Flutter & Kotlin mobile app development, AI automation, and game development.",
+          path: "/services/technology",
+          serviceType: "Software Engineering & AI Development",
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Services", href: "/services" },
+          { label: "Technology Studio" },
+        ]}
+        className="mb-6"
+      />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
           Technology Studio

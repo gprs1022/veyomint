@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getBrandAndContactSettings } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About Veyomint",
   description:
     "Veyomint is a Technology Company and Creator Studio founded by Pradeep Singh uniting software engineering, 2D/3D animation, and Veyomint Academy.",
-};
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const { brand } = await getBrandAndContactSettings();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} className="mb-6" />
       <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)]">
         About {brand.name}
       </p>

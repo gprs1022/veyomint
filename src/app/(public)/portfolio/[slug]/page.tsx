@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { Clapperboard, ExternalLink, Film } from "lucide-react";
 import { getPublishedProjectBySlug } from "@/modules/cms/cms.repo";
 import { extractYouTubeVideoId, toSafeExternalUrl } from "@/lib/url";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildCreativeWorkJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -14,10 +18,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getPublishedProjectBySlug(slug);
   if (!project) return { title: "Project Not Found" };
-  return {
-    title: project.title,
-    description: project.headline,
-  };
+  return buildPageMetadata({
+    title: project.seoTitle ?? project.title,
+    description: project.metaDescription ?? project.headline,
+    path: `/portfolio/${project.slug}`,
+    canonicalUrl: project.canonicalUrl,
+    ogImageUrl: project.ogImageUrl ?? project.coverImageUrl,
+    noIndex: project.noIndex,
+  });
 }
 
 export default async function ProjectDetailPage({
@@ -37,6 +45,24 @@ export default async function ProjectDetailPage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildCreativeWorkJsonLd({
+          name: project.title,
+          description: project.headline,
+          path: `/portfolio/${project.slug}`,
+          imageUrl: project.coverImageUrl,
+          category: project.category,
+          youtubeEmbedId: youtubeId,
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Portfolio", href: "/portfolio" },
+          { label: project.title },
+        ]}
+        className="mb-4"
+      />
       <Link
         href={project.category === "animation" ? "/portfolio/animation" : "/portfolio"}
         className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:underline"

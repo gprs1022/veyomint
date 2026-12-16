@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioType } from "@prisma/client";
 import { getPublishedServices } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
-export const metadata: Metadata = {
-  title: "Studios & Services",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Studios & Services — Software, AI, Mobile & Animation",
   description:
-    "Explore Veyomint Technology Studio (mobile, Next.js, AI, custom software) and Creator Studio (2D/3D animation, motion graphics, video editing).",
-};
+    "Explore Veyomint Technology Studio (mobile apps, Next.js, AI automation, custom software) and Creator Studio (2D/3D animation, motion graphics, video editing).",
+  path: "/services",
+});
 
 export default async function ServicesHubPage() {
   const services = await getPublishedServices();
@@ -16,6 +19,7 @@ export default async function ServicesHubPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} className="mb-6" />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
           Veyomint Studios

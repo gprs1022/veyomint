@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedProductBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export async function generateMetadata({
   params,
@@ -11,10 +13,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getPublishedProductBySlug(slug);
   if (!product) return { title: "Privacy Policy" };
-  return {
+  return buildPageMetadata({
     title: `${product.name} — Privacy Policy`,
     description: `Official privacy policy and data disclosure for ${product.name}.`,
-  };
+    path: `/products/${product.slug}/privacy`,
+  });
 }
 
 export default async function ProductPrivacyPage({
@@ -30,6 +33,15 @@ export default async function ProductPrivacyPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Products", href: "/products" },
+          { label: product.name, href: `/products/${product.slug}` },
+          { label: "Privacy Policy" },
+        ]}
+        className="mb-4"
+      />
       <Link
         href={`/products/${product.slug}`}
         className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"

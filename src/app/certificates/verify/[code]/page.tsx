@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award, CheckCircle2 } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function generateMetadata({
   return {
     title: `Certificate ${code} — Veyomint`,
     description: "Official Veyomint Academy certificate verification record.",
+    robots: NOINDEX_ROBOTS,
   };
 }
 

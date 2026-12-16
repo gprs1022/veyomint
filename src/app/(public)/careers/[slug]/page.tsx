@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedJobBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildJobPostingJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
 import { JobApplicationForm } from "@/components/cms/JobApplicationForm";
 
@@ -13,9 +17,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const job = await getPublishedJobBySlug(slug);
   if (!job) return { title: "Role Not Found" };
-  return {
+  return buildPageMetadata({
     title: `${job.title} — Careers`,
-  };
+    description: `${job.department} (${job.locationType}, ${job.employmentType}) at Veyomint.`,
+    path: `/careers/${job.slug}`,
+  });
 }
 
 export default async function JobDetailPage({
@@ -29,6 +35,24 @@ export default async function JobDetailPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildJobPostingJsonLd({
+          title: job.title,
+          description: job.descriptionMd,
+          path: `/careers/${job.slug}`,
+          employmentType: job.employmentType,
+          location: job.locationType,
+          datePosted: job.createdAt,
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Careers", href: "/careers" },
+          { label: job.title },
+        ]}
+        className="mb-4"
+      />
       <Link href="/careers" className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
         ← All Open Roles
       </Link>

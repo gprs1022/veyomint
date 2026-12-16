@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedBlogPosts } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
-export const metadata: Metadata = {
-  title: "Blog & Insights",
-  description: "Engineering notes, animation breakdowns, and tutorials from Veyomint.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Blog & Engineering Insights",
+  description:
+    "Engineering notes, Flutter & Next.js architecture guides, AI automation insights, and 2D/3D animation breakdowns from Veyomint.",
+  path: "/blog",
+});
 
 const BLOG_FILTERS = [
   { key: "all", label: "All Posts" },
@@ -25,6 +29,7 @@ export default async function BlogListPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog" }]} className="mb-6" />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
           Veyomint Journal

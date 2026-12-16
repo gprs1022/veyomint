@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaqPageJsonLd } from "@/lib/seo/schema";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ArrowRight,
   Bot,
@@ -109,6 +113,14 @@ const COMPANY_VALUES = [
   },
 ];
 
+export const metadata: Metadata = buildPageMetadata({
+  absoluteTitle: true,
+  title: "Veyomint — Technology Company, Creative Studio & Academy",
+  description:
+    "Veyomint builds mobile apps, full-stack web platforms, AI automation, 2D/3D animation films, and industry training through Veyomint Academy across Delhi NCR, Madhya Pradesh, and India.",
+  path: "/",
+});
+
 export default async function HomePage() {
   const [settings, services, products, projects, teamMembers, courses, faqs] =
     await Promise.all([
@@ -144,6 +156,7 @@ export default async function HomePage() {
 
   return (
     <main>
+      <JsonLd data={buildFaqPageJsonLd(faqs)} />
       <GsapScrollOrchestrator />
 
       {/* Section 2: Immersive Interactive 3D Hero */}

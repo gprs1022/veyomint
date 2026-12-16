@@ -1,13 +1,17 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo/metadata";
 import { getPublishedSitemapSlugs } from "@/modules/cms/cms.repo";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://veyomint.com";
+  const baseUrl = getSiteUrl();
   const staticPaths = [
     "",
     "/services",
     "/services/technology",
     "/services/creative",
+    "/locations",
     "/products",
     "/portfolio",
     "/portfolio/apps",
@@ -20,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faqs",
     "/academy",
     "/contact",
+    "/privacy",
+    "/terms",
   ];
 
   let dynamicPaths: string[] = [];
@@ -27,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slugs = await getPublishedSitemapSlugs();
     dynamicPaths = [
       ...slugs.services.map((s) => `/services/${s}`),
+      ...slugs.locations.map((l) => `/locations/${l}`),
       ...slugs.products.flatMap((p) => [
         `/products/${p}`,
         `/products/${p}/privacy`,
@@ -44,6 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [...staticPaths, ...dynamicPaths].map((route) => ({
     url: `${baseUrl}${route}`,
     changeFrequency: "weekly",
-    priority: route === "" ? 1 : 0.7,
+    priority: route === "" ? 1 : route.startsWith("/services") || route.startsWith("/locations") ? 0.85 : 0.7,
   }));
 }

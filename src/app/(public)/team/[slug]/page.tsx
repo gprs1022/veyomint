@@ -6,6 +6,10 @@ import { Award, Briefcase, ExternalLink, MapPin, Wrench } from "lucide-react";
 import { getPublishedTeamMemberBySlug } from "@/modules/cms/cms.repo";
 import { getNameInitials } from "@/modules/cms/cms.types";
 import { toSafeAssetUrl, toSafeExternalUrl } from "@/lib/url";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildProfilePageJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -15,10 +19,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const member = await getPublishedTeamMemberBySlug(slug);
   if (!member) return { title: "Team Member Not Found" };
-  return {
-    title: `${member.name} — ${member.role}`,
-    description: member.bio.slice(0, 160),
-  };
+  return buildPageMetadata({
+    title: member.seoTitle ?? `${member.name} — ${member.role}`,
+    description: member.metaDescription ?? member.bio.slice(0, 160),
+    path: `/team/${member.slug}`,
+    canonicalUrl: member.canonicalUrl,
+    ogImageUrl: member.ogImageUrl ?? member.avatarUrl,
+    type: "profile",
+    noIndex: member.noIndex,
+  });
 }
 
 export default async function TeamMemberProfilePage({
@@ -37,6 +46,24 @@ export default async function TeamMemberProfilePage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildProfilePageJsonLd({
+          name: member.name,
+          jobTitle: member.role,
+          description: member.bio,
+          path: `/team/${member.slug}`,
+          imageUrl: safeAvatar,
+          sameAs: safeLinks.map((l) => l.safeUrl),
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Team", href: "/team" },
+          { label: member.name },
+        ]}
+        className="mb-4"
+      />
       <Link
         href="/team"
         className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:underline"

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { VerifyEmailView } from "@/components/auth/AuthForms";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Verify Email",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function VerifyEmailPage({

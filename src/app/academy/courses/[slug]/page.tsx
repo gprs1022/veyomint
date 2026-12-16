@@ -8,6 +8,10 @@ import { prisma } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth/session";
 import { getPublishedCourseBySlug } from "@/modules/academy/academy.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildCourseJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
 
 export async function generateMetadata({
@@ -18,10 +22,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const course = await getPublishedCourseBySlug(slug);
   if (!course) return { title: "Course Not Found" };
-  return {
-    title: `${course.title} — Veyomint Academy`,
-    description: course.subtitle,
-  };
+  return buildPageMetadata({
+    title: course.seoTitle ?? `${course.title} — Veyomint Academy`,
+    description: course.metaDescription ?? course.subtitle,
+    path: `/academy/courses/${course.slug}`,
+    canonicalUrl: course.canonicalUrl,
+    ogImageUrl: course.ogImageUrl ?? course.thumbnailUrl,
+    noIndex: course.noIndex,
+  });
 }
 
 export default async function CourseDetailPage({
@@ -60,6 +68,25 @@ export default async function CourseDetailPage({
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildCourseJsonLd({
+          name: course.title,
+          description: course.subtitle,
+          path: `/academy/courses/${course.slug}`,
+          priceMinor: course.priceMinor,
+          currency: course.currency,
+          instructorName: course.instructorName,
+          imageUrl: course.thumbnailUrl,
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Academy", href: "/academy" },
+          { label: course.title },
+        ]}
+        className="mb-4"
+      />
       <Link href="/academy" className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
         ← All Academy Courses
       </Link>

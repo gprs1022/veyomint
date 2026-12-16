@@ -1,17 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedJobPostings } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildJobPostingJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description: "Open engineering and animation opportunities at Veyomint.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Careers at Veyomint",
+  description:
+    "Open software engineering, AI automation, and 2D/3D animation opportunities at Veyomint.",
+  path: "/careers",
+});
 
 export default async function CareersPage() {
   const jobs = await getPublishedJobPostings();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      {jobs.length > 0 && (
+        <JsonLd
+          data={jobs.map((job) =>
+            buildJobPostingJsonLd({
+              title: job.title,
+              description: `${job.department} — ${job.locationType} (${job.employmentType})`,
+              path: `/careers/${job.slug}`,
+              employmentType: job.employmentType,
+              location: job.locationType,
+              datePosted: job.createdAt,
+            }),
+          )}
+        />
+      )}
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Careers" }]} className="mb-6" />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
           Careers at Veyomint

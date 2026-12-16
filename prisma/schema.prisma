@@ -307,8 +307,14 @@ model Service {
   deliverables   Json          @default("[]")
   toolsAndTech   Json          @default("[]") @map("tools_and_tech")
   iconName       String        @map("icon_name")
-  badge          String?
-  sortOrder      Int           @default(0) @map("sort_order")
+  badge           String?
+  seoTitle        String?       @map("seo_title")
+  metaDescription String?       @map("meta_description")
+  canonicalUrl    String?       @map("canonical_url")
+  ogImageUrl      String?       @map("og_image_url")
+  focusKeyword    String?       @map("focus_keyword")
+  noIndex         Boolean       @default(false) @map("no_index")
+  sortOrder       Int           @default(0) @map("sort_order")
   status         PublishStatus @default(DRAFT)
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -339,6 +345,12 @@ model Product {
   privacyPolicy    Json          @map("privacy_policy")
   faqs             Json          @default("[]")
   supportEmail     String        @map("support_email")
+  seoTitle         String?       @map("seo_title")
+  metaDescription  String?       @map("meta_description")
+  canonicalUrl     String?       @map("canonical_url")
+  ogImageUrl       String?       @map("og_image_url")
+  focusKeyword     String?       @map("focus_keyword")
+  noIndex          Boolean       @default(false) @map("no_index")
   status           PublishStatus @default(DRAFT)
   sortOrder        Int           @default(0) @map("sort_order")
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -364,8 +376,14 @@ model Project {
   coverImageUrl String        @map("cover_image_url")
   caseStudy     Json          @default("{}") @map("case_study")
   publicUrl     String?       @map("public_url")
-  demoVideoUrl  String?       @map("demo_video_url")
-  status        PublishStatus @default(DRAFT)
+  demoVideoUrl    String?       @map("demo_video_url")
+  seoTitle        String?       @map("seo_title")
+  metaDescription String?       @map("meta_description")
+  canonicalUrl    String?       @map("canonical_url")
+  ogImageUrl      String?       @map("og_image_url")
+  focusKeyword    String?       @map("focus_keyword")
+  noIndex         Boolean       @default(false) @map("no_index")
+  status          PublishStatus @default(DRAFT)
   sortOrder     Int           @default(0) @map("sort_order")
   createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -385,6 +403,12 @@ model BlogPost {
   readingTimeMinutes Int           @default(3) @map("reading_time_minutes")
   coverImageUrl      String?       @map("cover_image_url")
   authorId           String?       @map("author_id") @db.Uuid
+  seoTitle           String?       @map("seo_title")
+  metaDescription    String?       @map("meta_description")
+  canonicalUrl       String?       @map("canonical_url")
+  ogImageUrl         String?       @map("og_image_url")
+  focusKeyword       String?       @map("focus_keyword")
+  noIndex            Boolean       @default(false) @map("no_index")
   status             PublishStatus @default(DRAFT)
   publishedAt        DateTime?     @map("published_at") @db.Timestamptz
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -409,8 +433,14 @@ model TeamMember {
   capabilities   Json          @default("[]")
   socialLinks    Json          @default("[]") @map("social_links")
   experience     Json          @default("[]")
-  achievements   Json          @default("[]")
-  sortOrder      Int           @default(0) @map("sort_order")
+  achievements    Json          @default("[]")
+  seoTitle        String?       @map("seo_title")
+  metaDescription String?       @map("meta_description")
+  canonicalUrl    String?       @map("canonical_url")
+  ogImageUrl      String?       @map("og_image_url")
+  focusKeyword    String?       @map("focus_keyword")
+  noIndex         Boolean       @default(false) @map("no_index")
+  sortOrder       Int           @default(0) @map("sort_order")
   status         PublishStatus @default(PUBLISHED)
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -537,6 +567,12 @@ model Course {
   instructorName   String        @map("instructor_name")
   isEnrollmentOpen Boolean       @default(true) @map("is_enrollment_open")
   maxSeats         Int?          @map("max_seats")
+  seoTitle         String?       @map("seo_title")
+  metaDescription  String?       @map("meta_description")
+  canonicalUrl     String?       @map("canonical_url")
+  ogImageUrl       String?       @map("og_image_url")
+  focusKeyword     String?       @map("focus_keyword")
+  noIndex          Boolean       @default(false) @map("no_index")
   status           PublishStatus @default(DRAFT)
   sortOrder        Int           @default(0) @map("sort_order")
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -1022,4 +1058,42 @@ model AdminAuditLog {
   @@index([academyId, createdAt(sort: Desc)], map: "idx_audit_logs_academy_created")
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "idx_audit_logs_created")
   @@map("admin_audit_logs")
+}
+
+model LocationPage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String   @unique
+  city            String
+  region          String
+  seoTitle        String   @map("seo_title")
+  metaDescription String   @map("meta_description")
+  h1              String
+  heroSummary     String   @map("hero_summary")
+  bodyMarkdown    String   @map("body_markdown")
+  serviceSlugs    Json     @default("[]") @map("service_slugs")
+  faqsJson        Json     @default("[]") @map("faqs_json")
+  canonicalUrl    String?  @map("canonical_url")
+  ogImageUrl      String?  @map("og_image_url")
+  focusKeyword    String?  @map("focus_keyword")
+  noIndex         Boolean  @default(false) @map("no_index")
+  isPublished     Boolean  @default(true) @map("is_published")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, sortOrder], map: "idx_location_pages_published")
+  @@map("location_pages")
+}
+
+model RedirectRule {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromPath   String   @unique @map("from_path")
+  toPath     String   @map("to_path")
+  statusCode Int      @default(308) @map("status_code")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isActive, fromPath], map: "idx_redirect_rules_active")
+  @@map("redirect_rules")
 }

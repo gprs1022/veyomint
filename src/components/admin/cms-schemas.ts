@@ -1,3 +1,5 @@
+import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+
 export type CmsFieldKind =
   | "text"
   | "textarea"
@@ -104,7 +106,7 @@ export const CMS_COLLECTIONS: Record<CmsCollectionConfig["id"], CmsCollectionCon
         defaultValue: "live",
       },
       { key: "status", label: "Publish Status", kind: "select", options: PUBLISH_STATUS_OPTIONS, defaultValue: "DRAFT" },
-      { key: "supportEmail", label: "Support Email", kind: "text", required: true, defaultValue: "gprspradeep@gmail.com" },
+      { key: "supportEmail", label: "Support Email", kind: "text", required: true, defaultValue: VEYOMINT_CONTACT_EMAIL },
       { key: "shortDescription", label: "Short Description", kind: "text", required: true, defaultValue: "", fullWidth: true },
       { key: "description", label: "Full Description", kind: "textarea", required: true, defaultValue: "", fullWidth: true },
       { key: "iconUrl", label: "Icon Path / URL", kind: "text", required: true, defaultValue: "/logo.png" },
@@ -127,7 +129,7 @@ export const CMS_COLLECTIONS: Record<CmsCollectionConfig["id"], CmsCollectionCon
           thirdParties: [],
           retentionPolicy: "",
           deletionInstructions: "",
-          contactEmail: "gprspradeep@gmail.com",
+          contactEmail: VEYOMINT_CONTACT_EMAIL,
           coppaCompliant: false,
           gdprCompliant: true,
         },

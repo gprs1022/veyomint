@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
 
 export const stringArraySchema = z.array(z.string()).catch([]);
 
@@ -15,7 +16,7 @@ export const privacyPolicySchema = z.object({
   thirdParties: z.array(thirdPartySchema).default([]),
   retentionPolicy: z.string().default(""),
   deletionInstructions: z.string().default(""),
-  contactEmail: z.string().default("gprspradeep@gmail.com"),
+  contactEmail: z.string().default(VEYOMINT_CONTACT_EMAIL),
   coppaCompliant: z.boolean().default(false),
   gdprCompliant: z.boolean().default(true),
 });
@@ -152,11 +153,11 @@ export const brandSettingsSchema = z.object({
 });
 
 export const contactSettingsSchema = z.object({
-  businessEmail: z.string().default("gprspradeep@gmail.com"),
+  businessEmail: z.string().default(VEYOMINT_CONTACT_EMAIL),
   whatsappNumberInternational: z.string().default("917471178742"),
   whatsappDisplayNumber: z.string().default("+91 74711 78742"),
 }).catch({
-  businessEmail: "gprspradeep@gmail.com",
+  businessEmail: VEYOMINT_CONTACT_EMAIL,
   whatsappNumberInternational: "917471178742",
   whatsappDisplayNumber: "+91 74711 78742",
 });

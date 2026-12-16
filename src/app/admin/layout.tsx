@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ExternalLink, FileText, GraduationCap, LayoutDashboard } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
+};
 
 export default async function AdminLayout({
   children,

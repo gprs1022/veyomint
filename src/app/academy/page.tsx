@@ -4,18 +4,32 @@ import Link from "next/link";
 import { CalendarClock, MessageCircle, Send, Video } from "lucide-react";
 import { getPublishedCourses } from "@/modules/academy/academy.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildOrganizationGraphJsonLd } from "@/lib/seo/schema";
+import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Veyomint Academy — Animation Courses",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Veyomint Academy — 2D/3D Animation & Tech Courses",
   description:
-    "Enroll in 2D and 3D animation courses with live regular classes, WhatsApp community, and Telegram community access.",
-};
+    "Enroll in 2D and 3D animation courses with live regular classes, WhatsApp community, and Telegram community access through Veyomint Academy.",
+  path: "/academy",
+});
 
 export default async function AcademyCatalogPage() {
   const courses = await getPublishedCourses();
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildOrganizationGraphJsonLd({
+          email: VEYOMINT_CONTACT_EMAIL,
+          telephone: "+91 74711 78742",
+          locality: "Noida, Uttar Pradesh",
+        })}
+      />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Academy" }]} className="mb-5" />
       <div className="max-w-3xl">
         <span className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
           Veyomint Academy

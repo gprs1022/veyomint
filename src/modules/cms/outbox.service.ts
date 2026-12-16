@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { prisma } from "@/lib/db";
 import { constantTimeStringEqual } from "@/lib/crypto";
 import { logger } from "@/lib/logger";
+import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
 import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
 
 const BATCH_LIMIT = 25;
@@ -56,8 +57,8 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Veyomint <noreply@veyomint.com>";
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://veyomint.com";
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "gprspradeep@gmail.com";
-  const replyTo = process.env.EMAIL_REPLY_TO ?? "gprspradeep@gmail.com";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? VEYOMINT_CONTACT_EMAIL;
+  const replyTo = process.env.EMAIL_REPLY_TO ?? VEYOMINT_CONTACT_EMAIL;
 
   const data = (typeof payload === "object" && payload !== null ? payload : {}) as Record<
     string,

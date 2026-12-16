@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedFaqs } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaqPageJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "FAQs",
-  description: "Frequently asked questions about Veyomint Studios and Veyomint Academy.",
-};
+  description:
+    "Frequently asked questions about Veyomint Technology Studio, Creator Studio, and Veyomint Academy.",
+  path: "/faqs",
+});
 
 export default async function FaqsPage({
   searchParams,
@@ -18,6 +24,8 @@ export default async function FaqsPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd data={buildFaqPageJsonLd(faqs)} />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "FAQs" }]} className="mb-6" />
       <h1 className="text-3xl font-bold sm:text-4xl">Frequently Asked Questions</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {[

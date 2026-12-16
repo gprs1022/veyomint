@@ -5,12 +5,14 @@ import { Calendar, ExternalLink, FileDown, MessageCircle, PlayCircle, Send, Vide
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/http";
 import { toSafeExternalUrl } from "@/lib/url";
 import { getEnrolledCourseWorkspace } from "@/modules/academy/academy.repo";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { StudentWorkspaceInteractive } from "@/components/academy/StudentWorkspaceInteractive";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Course Workspace — Veyomint Academy",
+  robots: NOINDEX_ROBOTS,
 };
 
 function formatSessionDate(date: Date): string {

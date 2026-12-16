@@ -35,6 +35,11 @@ export const getPublishedCourses = unstable_cache(
         instructorName: true,
         isEnrollmentOpen: true,
         maxSeats: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
         academy: {
           select: {
             id: true,
@@ -78,6 +83,11 @@ export const getPublishedCourseBySlug = unstable_cache(
         instructorName: true,
         isEnrollmentOpen: true,
         maxSeats: true,
+        seoTitle: true,
+        metaDescription: true,
+        canonicalUrl: true,
+        ogImageUrl: true,
+        noIndex: true,
         academy: {
           select: {
             id: true,

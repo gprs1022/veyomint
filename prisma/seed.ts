@@ -8,6 +8,7 @@ import {
   SubscriptionStatus,
   UserRole,
 } from "@prisma/client";
+import { VEYOMINT_CONTACT_EMAIL } from "../src/lib/contact-email";
 import { hashPassword } from "../src/lib/crypto";
 
 const prisma = new PrismaClient();
@@ -68,11 +69,17 @@ async function seedSiteSettings() {
 
   await prisma.siteSetting.upsert({
     where: { key: "contact" },
-    update: {},
+    update: {
+      value: {
+        businessEmail: VEYOMINT_CONTACT_EMAIL,
+        whatsappNumberInternational: "917471178742",
+        whatsappDisplayNumber: "+91 74711 78742",
+      },
+    },
     create: {
       key: "contact",
       value: {
-        businessEmail: "gprspradeep@gmail.com",
+        businessEmail: VEYOMINT_CONTACT_EMAIL,
         whatsappNumberInternational: "917471178742",
         whatsappDisplayNumber: "+91 74711 78742",
       },
@@ -508,7 +515,7 @@ async function seedProducts() {
           "All game progress is stored exclusively on-device using Android SharedPreferences. No data is transmitted to any server or cloud service.",
         deletionInstructions:
           "Open the app -> Parent Shield -> solve the math gate -> Reset Progress, or clear storage in Android Settings -> Apps -> Balloon Kingdom.",
-        contactEmail: "gprspradeep@gmail.com",
+        contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: true,
         gdprCompliant: true,
       },
@@ -523,7 +530,7 @@ async function seedProducts() {
           answer: "Yes. All game content is bundled locally and works in Airplane Mode.",
         },
       ],
-      supportEmail: "gprspradeep@gmail.com",
+      supportEmail: VEYOMINT_CONTACT_EMAIL,
       sortOrder: 1,
     },
     {
@@ -575,7 +582,7 @@ async function seedProducts() {
           "All scores and garden progress are stored locally on your device via Android SharedPreferences.",
         deletionInstructions:
           "Clear storage in Android Settings -> Apps -> Block Puzzle: Grow Trees -> Storage -> Clear Data.",
-        contactEmail: "gprspradeep@gmail.com",
+        contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
         gdprCompliant: true,
       },
@@ -585,7 +592,7 @@ async function seedProducts() {
           answer: "Yes, all puzzle grids and garden progression work completely offline.",
         },
       ],
-      supportEmail: "gprspradeep@gmail.com",
+      supportEmail: VEYOMINT_CONTACT_EMAIL,
       sortOrder: 2,
     },
     {
@@ -638,7 +645,7 @@ async function seedProducts() {
           "Garage unlocks and progress are stored locally on your device.",
         deletionInstructions:
           "Clear storage in Android Settings -> Apps -> Road Rush: Ride Delhi NCR -> Storage -> Clear Data.",
-        contactEmail: "gprspradeep@gmail.com",
+        contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
         gdprCompliant: true,
       },
@@ -648,7 +655,7 @@ async function seedProducts() {
           answer: "Yes, all challenge missions, CPU duels, and endless mode work offline.",
         },
       ],
-      supportEmail: "gprspradeep@gmail.com",
+      supportEmail: VEYOMINT_CONTACT_EMAIL,
       sortOrder: 3,
     },
     {
@@ -700,7 +707,7 @@ async function seedProducts() {
           "All scanned documents and generated PDFs remain strictly inside private app storage on your device.",
         deletionInstructions:
           "Delete documents directly in KagazGo or clear app storage in Android Settings -> Apps -> KagazGo.",
-        contactEmail: "gprspradeep@gmail.com",
+        contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
         gdprCompliant: true,
       },
@@ -711,7 +718,7 @@ async function seedProducts() {
             "No. All scanning, cropping, watermarking, and PDF compression run 100% on your device.",
         },
       ],
-      supportEmail: "gprspradeep@gmail.com",
+      supportEmail: VEYOMINT_CONTACT_EMAIL,
       sortOrder: 4,
     },
   ];
@@ -1606,6 +1613,341 @@ async function seedStarterCourses() {
   }
 }
 
+async function seedLocationPages() {
+  const locations = [
+    {
+      slug: "noida",
+      city: "Noida",
+      region: "Delhi NCR",
+      seoTitle: "Software & App Development in Noida",
+      metaDescription:
+        "Veyomint builds mobile apps, Next.js platforms, AI automation, and 2D/3D animation for startups and enterprises in Noida & Delhi NCR.",
+      h1: "Software, Mobile App & Creative Studio in Noida",
+      heroSummary:
+        "From Flutter and native Android apps to full-stack Next.js + PostgreSQL platforms, AI automation, and 2D/3D animation for Noida teams.",
+      focusKeyword: "software development company in noida",
+      sortOrder: 1,
+      bodyMarkdown: `## Engineering & Creative Delivery for Noida Teams
+
+Noida startups, SaaS companies, and digital-first brands need software systems that stay maintainable long after launch. Veyomint pairs **Technology Studio** architecture (Next.js, TypeScript, PostgreSQL, Flutter, AI automation) with **Creator Studio** visual storytelling.
+
+### What We Build for Noida Clients
+- **Mobile Application Engineering:** Cross-platform Flutter and native Android builds focused on offline reliability and Play Store compliance.
+- **Full-Stack Web & SaaS Platforms:** Type-safe APIs, PostgreSQL schemas with explicit migrations, and role-based admin dashboards.
+- **AI Workflow Automation:** Practical LLM triage, structured document extraction, and support workflows tailored to real business processes.
+- **2D/3D Animation & Brand Storytelling:** Character rigging, explainer visuals, and retention-ready video production.`,
+      faqsJson: [
+        {
+          question: "Does Veyomint work with startups and SMEs in Noida?",
+          answer:
+            "Yes. Veyomint supports product teams across Noida, Sector 62/63/135 hubs, Greater Noida, and the broader Delhi NCR region from scoping through production launch.",
+        },
+        {
+          question: "Do clients receive full source code and repository ownership?",
+          answer:
+            "Yes. All custom client software repositories, database schemas, and deployment documentation belong cleanly to the client upon handover.",
+        },
+      ],
+    },
+    {
+      slug: "delhi-ncr",
+      city: "Delhi NCR",
+      region: "Delhi NCR",
+      seoTitle: "App, Web & AI Engineering in Delhi NCR",
+      metaDescription:
+        "Custom software engineering, Flutter apps, AI automation, and 2D/3D animation studio serving Noida, Gurugram, Delhi, and NCR businesses.",
+      h1: "Full-Stack Engineering & Animation Across Delhi NCR",
+      heroSummary:
+        "Unified software engineering, mobile apps, AI workflows, and animated product storytelling for growth-stage teams in Delhi, Noida, and Gurugram.",
+      focusKeyword: "mobile app development company in delhi ncr",
+      sortOrder: 2,
+      bodyMarkdown: `## One Partner Across Engineering & Visual Media
+
+Founders across Delhi, New Delhi, Noida, Greater Noida, Gurugram, Ghaziabad, and Faridabad often split product engineering and creative production across disconnected agencies. Veyomint keeps both disciplined under one studio workflow.
+
+### Core Delhi NCR Capabilities
+- End-to-end MVP architecture and database engineering
+- Production web portals and B2B client dashboards
+- AI automation integrated into existing ERP, CRM, or support pipelines
+- Product launch films, character animation, and UI/UX systems`,
+      faqsJson: [
+        {
+          question: "Can we combine app engineering and animation storytelling in one scope?",
+          answer:
+            "Yes. Our Integrated Product + Storytelling bundle aligns software milestones with launch motion graphics and product explainers.",
+        },
+      ],
+    },
+    {
+      slug: "gurugram",
+      city: "Gurugram",
+      region: "Delhi NCR",
+      seoTitle: "Custom Software & AI Studio for Gurugram",
+      metaDescription:
+        "Full-stack Next.js platforms, mobile applications, and AI workflow automation engineered for startups and enterprises in Gurugram.",
+      h1: "Custom Software, AI Automation & Mobile Apps in Gurugram",
+      heroSummary:
+        "Scalable Next.js, PostgreSQL, Flutter, and AI engineering built for SaaS, fintech-adjacent tooling, consumer apps, and enterprise operations in Gurugram.",
+      focusKeyword: "custom software development gurugram",
+      sortOrder: 3,
+      bodyMarkdown: `## Production-Grade Systems Without Bloat
+
+Gurugram product teams prioritize speed without sacrificing clean security boundaries or long-term maintainability. We design modular TypeScript backends, PostgreSQL schemas, and intuitive admin operations portals.`,
+      faqsJson: [
+        {
+          question: "How does Veyomint approach security in custom SaaS builds?",
+          answer:
+            "Every route validates inputs with Zod on the server, enforces role-based authorization server-side, and records explicit PostgreSQL audit logs.",
+        },
+      ],
+    },
+    {
+      slug: "bhopal",
+      city: "Bhopal",
+      region: "Madhya Pradesh",
+      seoTitle: "Software & Website Development in Bhopal",
+      metaDescription:
+        "Reliable mobile apps, modern websites, business automation, and creative video production by Veyomint for businesses in Bhopal.",
+      h1: "Website, Mobile App & Digital Solutions in Bhopal",
+      heroSummary:
+        "Helping Bhopal founders, educational institutions, and growing SMEs launch fast websites, Android/Flutter apps, and automated workflows.",
+      focusKeyword: "website development company in bhopal",
+      sortOrder: 4,
+      bodyMarkdown: `## Practical Technology Solutions for Bhopal Organizations
+
+From custom web platforms and booking/learning portals to mobile utilities and digital storytelling, Veyomint delivers clear scope, transparent milestones, and clean long-term support for organizations across Bhopal.`,
+      faqsJson: [
+        {
+          question: "Can Veyomint build educational portals or academies for Bhopal institutes?",
+          answer:
+            "Yes. Our Academy & SaaS engineering stack supports cohort scheduling, role-based portals, verified payments, and student workspaces.",
+        },
+      ],
+    },
+    {
+      slug: "indore",
+      city: "Indore",
+      region: "Madhya Pradesh",
+      seoTitle: "Custom Software & App Studio in Indore",
+      metaDescription:
+        "Mobile app development, Next.js web engineering, AI automation, and 2D/3D creative production serving startups and SMEs in Indore.",
+      h1: "Custom Software, Mobile Apps & Creative Studio for Indore",
+      heroSummary:
+        "Partnering with Indore businesses and founders on scalable web systems, Flutter mobile applications, AI process automation, and animated media.",
+      focusKeyword: "custom software development company in indore",
+      sortOrder: 5,
+      bodyMarkdown: `## Modernizing Digital Operations in Indore
+
+Indore businesses scaling across retail, logistics, SaaS, and education rely on fast software and clear brand presentation. Veyomint handles full-stack engineering and creative assets cleanly in one place.`,
+      faqsJson: [],
+    },
+    {
+      slug: "madhya-pradesh",
+      city: "Madhya Pradesh",
+      region: "Madhya Pradesh",
+      seoTitle: "Software & App Partner Across Madhya Pradesh",
+      metaDescription:
+        "Veyomint builds mobile apps, custom web platforms, AI automation, and animation for companies across Bhopal, Indore, Jabalpur, Gwalior & Satna.",
+      h1: "Technology Engineering & Creative Studio Across Madhya Pradesh",
+      heroSummary:
+        "Serving startups, traditional enterprises, and creators in Bhopal, Indore, Jabalpur, Gwalior, Satna, Rewa, Ujjain, and Sagar.",
+      focusKeyword: "software development company in madhya pradesh",
+      sortOrder: 6,
+      bodyMarkdown: `## Statewide Digital Transformation Support
+
+Whether upgrading manual spreadsheets into a structured PostgreSQL dashboard or launching a customer-facing Android app, Veyomint partners with businesses across Madhya Pradesh with clear English & Hindi communication.`,
+      faqsJson: [],
+    },
+    {
+      slug: "satna",
+      city: "Satna",
+      region: "Madhya Pradesh",
+      seoTitle: "App, Website & Digital Studio for Satna",
+      metaDescription:
+        "Modern business websites, mobile apps, workflow automation, and creative video production by Veyomint serving Satna and Vindhya businesses.",
+      h1: "Modern Websites, Apps & Digital Workflows for Satna",
+      heroSummary:
+        "Bringing production-grade web development, Android utilities, and creative video storytelling to growing businesses and educators in Satna & Rewa.",
+      focusKeyword: "website development company in satna",
+      sortOrder: 7,
+      bodyMarkdown: `## Reliable Software & Creative Craft Beyond Metro Hubs
+
+Businesses in Satna deserve the same clean architecture, SEO readiness, and responsive support found in major tech hubs—without inflated agency overhead.`,
+      faqsJson: [],
+    },
+  ];
+
+  for (const loc of locations) {
+    await prisma.locationPage.upsert({
+      where: { slug: loc.slug },
+      create: {
+        ...loc,
+        serviceSlugs: [],
+        isPublished: true,
+        noIndex: false,
+      },
+      update: {
+        city: loc.city,
+        region: loc.region,
+        seoTitle: loc.seoTitle,
+        metaDescription: loc.metaDescription,
+        h1: loc.h1,
+        heroSummary: loc.heroSummary,
+        bodyMarkdown: loc.bodyMarkdown,
+        faqsJson: loc.faqsJson,
+        focusKeyword: loc.focusKeyword,
+        sortOrder: loc.sortOrder,
+        isPublished: true,
+      },
+    });
+  }
+}
+
+async function seedBlogPosts() {
+  const author = await prisma.user.findFirst({
+    where: { role: UserRole.SUPER_ADMIN },
+    select: { id: true },
+  });
+
+  const posts = [
+    {
+      slug: "mobile-app-development-cost-architecture-india",
+      title: "What Actually Drives Mobile App Development Cost in India",
+      category: "article",
+      tags: ["mobile", "flutter", "android", "india", "architecture"],
+      excerpt:
+        "A practical breakdown of scope, cross-platform Flutter vs native Kotlin choices, backend complexity, and maintenance costs for Indian founders.",
+      readingTimeMinutes: 6,
+      seoTitle: "Mobile App Development Cost Factors in India",
+      metaDescription:
+        "Understand what shapes mobile app cost in India—Flutter vs Kotlin, backend APIs, offline sync, Play Store compliance, and long-term maintenance.",
+      focusKeyword: "mobile app development cost in india",
+      contentMarkdown: `## Looking Beyond Arbitrary Hourly Estimates
+
+When founders ask how much a mobile app costs in India, single lump-sum quotes rarely tell the whole story. Engineering cost tracks four concrete architectural decisions:
+
+1. **Client Platform Scope:** Single-codebase **Flutter** apps cut duplicated UI work across Android and iOS, whereas hardware-intensive or OS-deep tools sometimes justify **native Kotlin**.
+2. **Offline Storage & Sync:** Utility apps like document scanners or field tools require local storage encryption, conflict resolution, and fast file compression.
+3. **Backend & Authorization Surface:** Multi-role portals (Admin, Staff, Customer), payment webhooks, and audit trails require structured PostgreSQL schemas and server-side guards.
+4. **Play Store Compliance & Privacy Disclosures:** Verified privacy policies, data-deletion documentation, and crash diagnostics are essential before production submission.
+
+### How to Scope Cleanly Before Building
+Start with the smallest workflow that proves real user retention, lock database contracts early, and require clean source ownership from day one.`,
+    },
+    {
+      slug: "choosing-software-development-partner-delhi-ncr",
+      title: "How to Choose a Software Development Company in Delhi NCR",
+      category: "article",
+      tags: ["delhi-ncr", "noida", "gurugram", "engineering", "saas"],
+      excerpt:
+        "Five technical verification checks—from repository ownership and database migrations to security boundaries—before signing a Delhi NCR build partner.",
+      readingTimeMinutes: 5,
+      seoTitle: "Choosing a Software Partner in Delhi NCR",
+      metaDescription:
+        "Evaluate software development companies in Noida, Gurugram, and Delhi NCR using repository ownership, PostgreSQL rigor, and security criteria.",
+      focusKeyword: "software development company in delhi ncr",
+      contentMarkdown: `## Five Engineering Checks That Prevent Expensive Rewrites
+
+Across Noida, Gurugram, and Delhi NCR, proposals often look similar on slide decks while code quality varies dramatically underneath. Before committing budget, ask five direct engineering questions:
+
+1. **Who owns the Git repository and cloud accounts?** Your organization should hold admin access to source control, PostgreSQL databases, and deployment hosting from week one.
+2. **Are database changes tracked through explicit migrations?** Schema drift causes production outages; insist on versioned SQL migrations rather than ad-hoc table edits.
+3. **Is input validation enforced at every API boundary?** Client-side form checks alone are cosmetic—API handlers must validate payloads and verify permissions on the server.
+4. **How are payments and webhooks verified?** Financial state changes require cryptographic signature verification and idempotent database transactions.
+5. **What is the testing baseline?** Automated unit tests for critical business rules plus end-to-end smoke coverage protect every future release.`,
+    },
+    {
+      slug: "flutter-vs-react-native-indian-startups",
+      title: "Flutter vs React Native for Indian Product Startups",
+      category: "tutorial",
+      tags: ["flutter", "react-native", "mobile", "startups"],
+      excerpt:
+        "Choosing between Flutter and React Native based on team JavaScript background, animation fidelity, and long-term upgrade stability.",
+      readingTimeMinutes: 5,
+      seoTitle: "Flutter vs React Native for Indian Startups",
+      metaDescription:
+        "Technical comparison of Flutter and React Native for startups in India covering rendering speed, TypeScript reuse, and long-term maintenance.",
+      focusKeyword: "flutter app development company in india",
+      contentMarkdown: `## Matching Framework Choice to Your Product
+
+Both **Flutter** and **React Native** ship production mobile applications across Android and iOS, yet they solve slightly different organizational bottlenecks:
+
+- **Choose Flutter when UI predictability and 60fps custom motion matter:** Flutter renders through its own engine, keeping layouts uniform across fragmented Android devices common across India.
+- **Choose React Native when your team already shares TypeScript logic heavily with Next.js web:** Shared Zod validation schemas and API clients accelerate small web-first teams.
+- **Beware of dependency sprawl in either stack:** Keep native plugin dependencies minimal and test every OS upgrade early.`,
+    },
+    {
+      slug: "ai-workflow-automation-indian-businesses",
+      title: "AI Automation for Small and Growing Businesses in India",
+      category: "article",
+      tags: ["ai", "automation", "india", "operations"],
+      excerpt:
+        "Where structured LLM workflows deliver genuine time savings in lead triage, document extraction, and internal operations without fragile bots.",
+      readingTimeMinutes: 5,
+      seoTitle: "AI Automation for Businesses in India",
+      metaDescription:
+        "Practical guide to implementing reliable AI workflow automation, structured data extraction, and support triage for businesses in India.",
+      focusKeyword: "ai automation services in india",
+      contentMarkdown: `## Practical AI Starts With Deterministic Boundaries
+
+Most businesses do not need an experimental autonomous chatbot on day one—they need **reliable removal of repetitive manual steps**.
+
+### High-ROI Automation Patterns
+- **Structured Inquiry Routing:** Classify incoming project leads by domain, urgency, and required stack before logging clean records in PostgreSQL.
+- **Document & Invoice Parsing:** Extract validated JSON fields from receipts, PDFs, or catalogs with strict schema checks and human review for low-confidence edge cases.
+- **Knowledge Search Over Verified Docs:** Ground support answers strictly inside approved company documentation so responses never invent policies.`,
+    },
+    {
+      slug: "digital-transformation-madhya-pradesh-businesses",
+      title: "Digital Transformation Opportunities for Businesses in Madhya Pradesh",
+      category: "article",
+      tags: ["madhya-pradesh", "bhopal", "indore", "satna"],
+      excerpt:
+        "How growing SMEs across Bhopal, Indore, Jabalpur, and Satna replace manual spreadsheets with clean web portals and mobile apps.",
+      readingTimeMinutes: 4,
+      seoTitle: "Digital Transformation in Madhya Pradesh",
+      metaDescription:
+        "How SMEs in Bhopal, Indore, Satna, and Madhya Pradesh adopt custom web platforms, billing automation, and mobile apps cleanly.",
+      focusKeyword: "software development company in madhya pradesh",
+      contentMarkdown: `## Bridging Operational Gaps Across Bhopal, Indore & Satna
+
+Fast-growing regional businesses in Madhya Pradesh often outgrow paper registers and disconnected spreadsheets long before they hire internal software teams.
+
+### Where Regional Teams Start First
+1. **Centralized Web Operations Portals:** Real-time visibility into orders, student cohorts, or client inquiries from mobile and desktop browsers.
+2. **Android-First Companion Utilities:** Lightweight offline-capable apps built specifically for teams operating on mixed cellular connectivity.
+3. **Clear Digital Storytelling:** High-clarity explainer videos and structured service pages so customers outside the immediate city trust and understand the offering.`,
+    },
+  ];
+
+  const publishedAt = new Date("2026-12-10T10:00:00Z");
+
+  for (const post of posts) {
+    await prisma.blogPost.upsert({
+      where: { slug: post.slug },
+      create: {
+        ...post,
+        authorId: author?.id ?? null,
+        status: PublishStatus.PUBLISHED,
+        publishedAt,
+      },
+      update: {
+        title: post.title,
+        category: post.category,
+        tags: post.tags,
+        excerpt: post.excerpt,
+        contentMarkdown: post.contentMarkdown,
+        readingTimeMinutes: post.readingTimeMinutes,
+        seoTitle: post.seoTitle,
+        metaDescription: post.metaDescription,
+        focusKeyword: post.focusKeyword,
+        status: PublishStatus.PUBLISHED,
+        publishedAt,
+      },
+    });
+  }
+}
+
 async function main() {
   if (process.argv.includes("--if-empty")) {
     const existingUsers = await prisma.user.count();
@@ -1622,6 +1964,8 @@ async function main() {
   await seedProjects();
   await seedTeamAndFaqs();
   await seedStarterCourses();
+  await seedLocationPages();
+  await seedBlogPosts();
   console.log("Veyomint PostgreSQL seed completed.");
 }
 

@@ -49,6 +49,11 @@ export function SiteFooter() {
                 Portfolio
               </Link>
             </li>
+            <li>
+              <Link href="/locations" className="hover:text-[var(--text-primary)]">
+                Service Regions
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -121,7 +126,18 @@ export function SiteFooter() {
       <div className="border-t border-[var(--border-subtle)] py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} Veyomint. All rights reserved.</p>
-          <p>veyomint.com</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/faqs" className="hover:text-[var(--text-primary)]">
+              FAQs
+            </Link>
+            <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--text-primary)]">
+              Terms of Service
+            </Link>
+            <span>veyomint.com</span>
+          </div>
         </div>
       </div>
     </footer>

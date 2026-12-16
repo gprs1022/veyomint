@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getPublishedProducts } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
-export const metadata: Metadata = {
-  title: "Products",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Products — Mobile Apps & Games",
   description:
-    "Explore live mobile apps, utilities, and family-friendly games developed and published by Veyomint.",
-};
+    "Explore live mobile apps, privacy-first utilities, and family-friendly games developed and published by Veyomint.",
+  path: "/products",
+});
 
 const PRODUCT_FILTERS = [
   { key: "all", label: "All Products" },
@@ -26,6 +29,7 @@ export default async function ProductsPage({
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} className="mb-6" />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
           Owned Software &amp; Apps

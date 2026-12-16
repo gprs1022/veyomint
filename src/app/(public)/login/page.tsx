@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/AuthForms";
+import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
 
 export const metadata: Metadata = {
   title: "Sign In",
+  robots: NOINDEX_ROBOTS,
 };
 
 export default async function LoginPage({

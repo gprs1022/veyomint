@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { StudioType } from "@prisma/client";
 import { getPublishedServiceBySlug } from "@/modules/cms/cms.repo";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata({
   params,
@@ -13,10 +17,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = await getPublishedServiceBySlug(slug);
   if (!service) return { title: "Service Not Found" };
-  return {
-    title: service.title,
-    description: service.shortDesc,
-  };
+  return buildPageMetadata({
+    title: service.seoTitle ?? service.title,
+    description: service.metaDescription ?? service.shortDesc,
+    path: `/services/${service.slug}`,
+    canonicalUrl: service.canonicalUrl,
+    ogImageUrl: service.ogImageUrl,
+    noIndex: service.noIndex,
+  });
 }
 
 export default async function ServiceDetailPage({
@@ -29,15 +37,34 @@ export default async function ServiceDetailPage({
   if (!service) notFound();
 
   const studioParam = service.studio === StudioType.CREATIVE ? "creative" : "technology";
+  const studioLabel =
+    service.studio === StudioType.CREATIVE ? "Creator Studio" : "Technology Studio";
   const inquiryType = service.studio === StudioType.CREATIVE ? "animation" : "web";
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <JsonLd
+        data={buildServiceJsonLd({
+          title: service.title,
+          description: service.shortDesc,
+          path: `/services/${service.slug}`,
+          serviceType: studioLabel,
+        })}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Services", href: "/services" },
+          { label: studioLabel, href: `/services/${studioParam}` },
+          { label: service.title },
+        ]}
+        className="mb-4"
+      />
       <Link
         href={`/services/${studioParam}`}
         className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"
       >
-        ← {service.studio === StudioType.CREATIVE ? "Creator Studio" : "Technology Studio"}
+        ← {studioLabel}
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
