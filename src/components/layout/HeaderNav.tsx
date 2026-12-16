@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, GraduationCap, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { SocialIconRow } from "@/components/layout/SocialLinks";
 
 export interface NavProductItem {
   slug: string;
@@ -14,7 +15,7 @@ export interface NavProductItem {
 
 export interface NavUser {
   name: string;
-  role: "STUDENT" | "ADMIN";
+  role: "STUDENT" | "ACADEMY_ADMIN" | "SUPER_ADMIN";
 }
 
 interface NavChild {
@@ -175,6 +176,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             Veyomint <span className="hidden sm:inline">• Technology Company &amp; Creator Studio</span>
           </span>
           <div className="flex items-center gap-3 whitespace-nowrap">
+            <SocialIconRow variant="compact" className="hidden sm:flex" />
             <ThemeToggle />
             {user ? (
               <>
@@ -184,13 +186,22 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                 >
                   My Courses
                 </Link>
-                {user.role === "ADMIN" && (
+                {user.role === "SUPER_ADMIN" && (
                   <Link
-                    href="/admin"
+                    href="/super-admin"
                     className="inline-flex items-center gap-1 font-medium text-[var(--accent-tech-ink)] transition hover:opacity-80"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Admin
+                    Super Admin
+                  </Link>
+                )}
+                {user.role === "ACADEMY_ADMIN" && (
+                  <Link
+                    href="/academy-admin"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--accent-tech-ink)] transition hover:opacity-80"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    Academy Admin
                   </Link>
                 )}
                 <button
@@ -433,31 +444,39 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             >
               Start a Project
             </Link>
-            <div className="flex items-center justify-between text-sm text-[var(--text-secondary)]">
-              {user ? (
-                <>
-                  <Link href="/academy/dashboard" className="py-2 font-medium">
-                    My Courses
-                  </Link>
-                  {user.role === "ADMIN" && (
-                    <Link href="/admin" className="py-2 font-medium text-cyan-300">
-                      Admin
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
+              <div className="flex items-center gap-4">
+                {user ? (
+                  <>
+                    <Link href="/academy/dashboard" className="py-2 font-medium">
+                      My Courses
                     </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    disabled={signingOut}
-                    className="py-2 text-[var(--text-muted)]"
-                  >
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <Link href="/login" className="py-2 font-medium">
-                  Sign In to Academy
-                </Link>
-              )}
+                    {user.role === "SUPER_ADMIN" && (
+                      <Link href="/super-admin" className="py-2 font-medium text-[var(--accent-tech-ink)]">
+                        Super Admin
+                      </Link>
+                    )}
+                    {user.role === "ACADEMY_ADMIN" && (
+                      <Link href="/academy-admin" className="py-2 font-medium text-[var(--accent-tech-ink)]">
+                        Academy Admin
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      className="py-2 text-[var(--text-muted)]"
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <Link href="/login" className="py-2 font-medium">
+                    Sign In to Academy
+                  </Link>
+                )}
+              </div>
+              <SocialIconRow variant="compact" />
             </div>
           </div>
         </div>

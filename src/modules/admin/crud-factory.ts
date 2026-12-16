@@ -27,6 +27,11 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
   cacheTags: string[];
   orderBy?: Record<string, "asc" | "desc">;
   transformCreate?: (input: TInput, adminId: string) => Record<string, unknown>;
+  transformCreateAsync?: (
+    tx: Prisma.TransactionClient,
+    input: TInput,
+    adminId: string,
+  ) => Promise<Record<string, unknown>>;
 }) {
   const list = async (req: NextRequest) => {
     const requestId = req.headers.get("x-request-id") ?? undefined;
@@ -53,11 +58,13 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
       const admin = await requireAdmin();
       const body = await req.json();
       const parsed = config.schema.parse(body);
-      const data = config.transformCreate
-        ? config.transformCreate(parsed, admin.user.id)
-        : parsed;
 
       const created = await prisma.$transaction(async (tx) => {
+        const data = config.transformCreateAsync
+          ? await config.transformCreateAsync(tx, parsed, admin.user.id)
+          : config.transformCreate
+            ? config.transformCreate(parsed, admin.user.id)
+            : parsed;
         const record = await config.getDelegate(tx).create({ data });
         await recordAdminAudit(tx, {
           actorId: admin.user.id,

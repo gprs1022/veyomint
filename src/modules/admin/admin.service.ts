@@ -190,12 +190,22 @@ export async function setManualEnrollment(params: {
     }),
     prisma.course.findUnique({
       where: { id: params.courseId },
-      select: { id: true, slug: true },
+      select: {
+        id: true,
+        slug: true,
+        academyId: true,
+        batches: {
+          orderBy: { createdAt: "asc" },
+          take: 1,
+          select: { id: true },
+        },
+      },
     }),
   ]);
 
   if (!user) throw new NotFoundError("Student account not found for that email.");
   if (!course) throw new NotFoundError("Course not found.");
+  const defaultBatchId = course.batches?.[0]?.id ?? null;
 
   const enrollment = await prisma.$transaction(async (tx) => {
     const now = new Date();
@@ -204,6 +214,8 @@ export async function setManualEnrollment(params: {
         ? await tx.enrollment.upsert({
             where: { userId_courseId: { userId: user.id, courseId: course.id } },
             update: {
+              academyId: course.academyId,
+              batchId: defaultBatchId,
               status: EnrollmentStatus.ACTIVE,
               source: EnrollmentSource.ADMIN_GRANT,
               grantedById: params.actorId,
@@ -211,8 +223,10 @@ export async function setManualEnrollment(params: {
               revokedReason: null,
             },
             create: {
+              academyId: course.academyId,
               userId: user.id,
               courseId: course.id,
+              batchId: defaultBatchId,
               source: EnrollmentSource.ADMIN_GRANT,
               grantedById: params.actorId,
               status: EnrollmentStatus.ACTIVE,

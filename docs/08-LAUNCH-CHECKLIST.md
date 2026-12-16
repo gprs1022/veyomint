@@ -1,6 +1,6 @@
 # 08 — Project Completion Status & Launch Checklist (`veyomint.com`)
 
-> **Status Summary:** **100% of in-repo engineering work is complete** and verified against PostgreSQL 16 (including Email Verification before Login, Razorpay Test Mode checkout, full tabbed `/admin/cms` & `/admin/academy` UIs, and production `Dockerfile`). Only external domain DNS, production secrets, real Academy community URLs, and VPS deployment remain before switching `https://veyomint.com` live.
+> **Status Summary:** **In-repo engineering is production-ready** (Dec 16, 2026): premium homepage (3D hero, division showcase, GSAP/motion), official Instagram/LinkedIn, creative portfolio assets (`public/creative/`), team roster + `/team/[slug]`, Super Admin / Academy Admin portals, Prisma migrations `0002`–`0003`, and full verification (`typecheck`, `lint`, 37 Vitest, 7 Playwright E2E, clean `next build`). **After pushing this commit:** run `prisma migrate deploy` on Neon, redeploy Vercel, re-seed or sync CMS team rows, then complete the external ops items below (Resend domain, Razorpay live, Academy invite URLs, secret rotation).
 
 ---
 
@@ -20,7 +20,8 @@
   - [x] Light & Dark mode design tokens (`src/app/globals.css`, `ThemeToggle.tsx`, zero-flash theme script)
   - [x] 7-item main nav (`Home`, `Studios`, `Products`, `Portfolio`, `Company`, single `Academy` link, `Start a Project` CTA) + utility slot + accessible `360px` mobile drawer
 - [x] **Phase 2 — Public Website, PostgreSQL CMS & Outbox Worker**
-  - [x] Homepage inspired by `gprstech.netlify.app` (`HomeInteractiveSections.tsx` capabilities tabs, Studio showcase, Products, Portfolio, Academy CTA) backed by PostgreSQL
+  - [x] Premium homepage (`HeroSection` + `Hero3DCanvas`, `WhereTechMeetsCreativity`, `HomepageShowcases`, 12-section editorial layout) + `HomeInteractiveSections.tsx` backed by PostgreSQL
+  - [x] Official social links (`src/lib/social.ts`) in header, footer, About, and Contact
   - [x] Studios (`/services`, `/services/technology`, `/services/creative`, `/services/[slug]`)
   - [x] Products (`/products`, `/products/[slug]`, `/products/[slug]/privacy`, `/products/[slug]/support`)
   - [x] Portfolio (`/portfolio`, `/portfolio/apps`, `/portfolio/websites`, `/portfolio/animation`, `/portfolio/[slug]`)
@@ -41,9 +42,14 @@
   - [x] Razorpay Test Mode (`rzp_test_*`) and Resend (`onboarding@resend.dev`) verified end-to-end in live Chrome (`localhost:3000`)
   - [x] `pnpm run typecheck` (`0` errors)
   - [x] `pnpm run lint` (`0` errors)
-  - [x] `pnpm run test` (Vitest unit/integration suite passing)
-  - [x] `pnpm run test:e2e` (Playwright Chromium E2E suite passing against live PostgreSQL)
+  - [x] `pnpm run test` (Vitest **37/37** passing)
+  - [x] `pnpm run test:e2e` (Playwright **7/7** passing against live PostgreSQL)
   - [x] `pnpm run build` (clean Next.js production build)
+- [x] **Phase 6 — Team, Creative Studio & Multi-Role Academy (this release)**
+  - [x] Prisma migrations `0002_creative_team_profiles`, `0003_multi_tenant_academy_batches`
+  - [x] Team CMS (`TeamProfileManager`), `/team` roster + `/team/[slug]` detail pages, creative character vault & portfolio case studies
+  - [x] `/super-admin`, `/academy-admin`, student profile/billing routes; media upload APIs; certificate verify route
+  - [x] Three.js/R3F homepage hero with reduced-motion + static fallback
 
 ### Remaining Work Before Live Launch (External / Production Ops Only)
 
@@ -51,7 +57,8 @@
 - [ ] **Razorpay Live Mode Switch (`Launch Day`):** Swap `rzp_test_*` -> `rzp_live_*` keys in production, register `https://veyomint.com/api/webhooks/razorpay` in Razorpay Dashboard, set `RAZORPAY_WEBHOOK_SECRET`, and verify one live checkout + refund cycle.
 - [ ] **Real Academy Links & Curriculum (`/admin/academy`):** Replace null/placeholder WhatsApp Community invite URLs, Telegram Community invite URLs, and upcoming live class meeting links/passcodes for published courses.
 - [ ] **Security Hardening & Seed Password Rotation:** Sign in at `/login` and rotate `SEED_ADMIN_PASSWORD` immediately; ensure `AUTH_SECRET`, `CRON_SECRET`, and DB credentials in production differ from local `.env`.
-- [ ] **Production Vercel + Neon Hosting, Domain & Cron:** Push to GitHub, connect to Vercel (noting Hobby ToS vs Pro for commercial Academy sales), provision Neon PostgreSQL (`DATABASE_URL` pooled + `DIRECT_URL`), run `prisma migrate deploy` + `db:seed`, point `veyomint.com` DNS from Hostinger to Vercel, and confirm daily `vercel.json` cron (`GET /api/internal/outbox/process`).
+- [x] **Production Vercel + Neon Hosting, Domain & Cron:** Deployed `gprs1022/veyomint` (`main`) to Vercel (`dpl_6qBaqkKabqt5gX6ZcGuye4d1HA1P`), connected Neon PostgreSQL (`DATABASE_URL` + `DIRECT_URL`), ran `prisma migrate deploy` + `seed --if-empty`, verified `veyomint.com` + `www.veyomint.com` Hostinger DNS + HTTPS, and scheduled daily `vercel.json` cron (`GET /api/internal/outbox/process`). *(Upgrade Vercel Hobby -> Pro when collecting live commercial payments under Vercel ToS.)*
+- [ ] **Redeploy after this commit (`main` push):** `git push origin main` → confirm Vercel build green → `pnpm exec prisma migrate deploy` on production (applies `0002` + `0003`) → smoke `/`, `/team`, `/academy`, `/super-admin`, `/admin/cms` → publish or run `node scripts/publish-linkedin-team-profiles.mjs` on production DB if team rows are still draft → upload team headshots in CMS.
 
 ---
 

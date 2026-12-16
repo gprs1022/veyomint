@@ -7,6 +7,7 @@ import {
 } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { buildSessionCookieOptions } from "@/lib/auth/session";
+import { getRoleHomePath } from "@/lib/auth/guards";
 import { loginSchema, sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
 import { loginWithPassword } from "@/modules/auth/auth.service";
 
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       userAgent: req.headers.get("user-agent"),
     });
 
-    const defaultTarget = user.role === "ADMIN" ? "/admin" : "/academy/dashboard";
+    const defaultTarget = getRoleHomePath(user.role);
     const redirectTo = sanitizeCallbackUrl(input.callbackUrl, defaultTarget);
 
     const response = apiOk(

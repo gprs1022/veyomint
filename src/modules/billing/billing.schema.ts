@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const createCheckoutSchema = z.object({
   courseSlug: z.string().trim().min(1, "Course slug is required").max(120),
+  batchId: z.string().uuid("Invalid batch ID").optional(),
   idempotencyKey: z
     .string()
     .trim()

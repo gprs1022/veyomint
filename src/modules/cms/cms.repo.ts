@@ -5,10 +5,13 @@ import {
   brandSettingsSchema,
   caseStudySchema,
   contactSettingsSchema,
+  creativeShowcaseSchema,
   privacyPolicySchema,
   productFaqSchema,
   socialLinksSchema,
   stringArraySchema,
+  teamAchievementsSchema,
+  teamExperienceSchema,
 } from "@/modules/cms/cms.types";
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL);
@@ -35,6 +38,21 @@ export const getBrandAndContactSettings = unstable_cache(
   },
   ["cms-settings"],
   { tags: ["cms:settings", "cms:home"], revalidate: 300 },
+);
+
+export const getCreativeShowcaseSettings = unstable_cache(
+  async () => {
+    if (!hasDatabase()) {
+      return creativeShowcaseSchema.parse({});
+    }
+    const row = await prisma.siteSetting.findUnique({
+      where: { key: "creative_showcase" },
+      select: { value: true },
+    });
+    return creativeShowcaseSchema.parse(row?.value ?? {});
+  },
+  ["cms-creative-showcase"],
+  { tags: ["cms:settings", "cms:projects"], revalidate: 300 },
 );
 
 export const getPublishedServices = unstable_cache(
@@ -125,6 +143,8 @@ export const getPublishedProducts = unstable_cache(
         productStatus: true,
         platforms: true,
         iconUrl: true,
+        featureGraphic: true,
+        screenshots: true,
         playStoreUrl: true,
         appStoreUrl: true,
         webAppUrl: true,
@@ -135,6 +155,7 @@ export const getPublishedProducts = unstable_cache(
     return rows.map((row) => ({
       ...row,
       platforms: stringArraySchema.parse(row.platforms),
+      screenshots: stringArraySchema.parse(row.screenshots),
     }));
   },
   ["cms-products"],
@@ -211,6 +232,7 @@ export const getPublishedProjects = unstable_cache(
         technologies: true,
         year: true,
         coverImageUrl: true,
+        caseStudy: true,
         publicUrl: true,
         demoVideoUrl: true,
       },
@@ -220,6 +242,7 @@ export const getPublishedProjects = unstable_cache(
       ...row,
       platforms: stringArraySchema.parse(row.platforms),
       technologies: stringArraySchema.parse(row.technologies),
+      caseStudy: caseStudySchema.parse(row.caseStudy),
     }));
   },
   ["cms-projects"],
@@ -275,10 +298,14 @@ export const getPublishedTeamMembers = unstable_cache(
         name: true,
         role: true,
         department: true,
+        specialization: true,
+        location: true,
         bio: true,
         avatarUrl: true,
         capabilities: true,
         socialLinks: true,
+        experience: true,
+        achievements: true,
       },
     });
 
@@ -286,9 +313,46 @@ export const getPublishedTeamMembers = unstable_cache(
       ...row,
       capabilities: stringArraySchema.parse(row.capabilities),
       socialLinks: socialLinksSchema.parse(row.socialLinks),
+      experience: teamExperienceSchema.parse(row.experience),
+      achievements: teamAchievementsSchema.parse(row.achievements),
     }));
   },
   ["cms-team"],
+  { tags: ["cms:team"], revalidate: 300 },
+);
+
+export const getPublishedTeamMemberBySlug = unstable_cache(
+  async (slug: string) => {
+    if (!hasDatabase()) return null;
+    const row = await prisma.teamMember.findFirst({
+      where: { slug, status: PublishStatus.PUBLISHED },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        role: true,
+        department: true,
+        specialization: true,
+        location: true,
+        bio: true,
+        avatarUrl: true,
+        capabilities: true,
+        socialLinks: true,
+        experience: true,
+        achievements: true,
+      },
+    });
+    if (!row) return null;
+
+    return {
+      ...row,
+      capabilities: stringArraySchema.parse(row.capabilities),
+      socialLinks: socialLinksSchema.parse(row.socialLinks),
+      experience: teamExperienceSchema.parse(row.experience),
+      achievements: teamAchievementsSchema.parse(row.achievements),
+    };
+  },
+  ["cms-team-by-slug"],
   { tags: ["cms:team"], revalidate: 300 },
 );
 
@@ -453,11 +517,12 @@ export async function getPublishedSitemapSlugs() {
       products: [] as string[],
       projects: [] as string[],
       blogPosts: [] as string[],
+      teamMembers: [] as string[],
       courses: [] as string[],
     };
   }
 
-  const [services, products, projects, blogPosts, courses] = await Promise.all([
+  const [services, products, projects, blogPosts, teamMembers, courses] = await Promise.all([
     prisma.service.findMany({
       where: { status: PublishStatus.PUBLISHED },
       select: { slug: true },
@@ -478,6 +543,11 @@ export async function getPublishedSitemapSlugs() {
       select: { slug: true },
       take: 100,
     }),
+    prisma.teamMember.findMany({
+      where: { status: PublishStatus.PUBLISHED },
+      select: { slug: true },
+      take: 100,
+    }),
     prisma.course.findMany({
       where: { status: PublishStatus.PUBLISHED },
       select: { slug: true },
@@ -490,6 +560,7 @@ export async function getPublishedSitemapSlugs() {
     products: products.map((p) => p.slug),
     projects: projects.map((p) => p.slug),
     blogPosts: blogPosts.map((b) => b.slug),
+    teamMembers: teamMembers.map((t) => t.slug),
     courses: courses.map((c) => c.slug),
   };
 }

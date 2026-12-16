@@ -1,9 +1,11 @@
 import {
+  AcademyStatus,
   PrismaClient,
   PublishStatus,
   SessionPlatform,
   SessionStatus,
   StudioType,
+  SubscriptionStatus,
   UserRole,
 } from "@prisma/client";
 import { hashPassword } from "../src/lib/crypto";
@@ -19,7 +21,7 @@ async function seedAdminUser() {
     where: { email: adminEmail },
     update: {
       name: "Pradeep Singh",
-      role: UserRole.ADMIN,
+      role: UserRole.SUPER_ADMIN,
       isActive: true,
       emailVerifiedAt: new Date(),
     },
@@ -28,7 +30,7 @@ async function seedAdminUser() {
       email: adminEmail,
       emailVerifiedAt: new Date(),
       passwordHash,
-      role: UserRole.ADMIN,
+      role: UserRole.SUPER_ADMIN,
       isActive: true,
     },
   });
@@ -54,10 +56,10 @@ async function seedSiteSettings() {
           portfolioUrl: "https://gprspradeep.netlify.app",
         },
         socials: {
+          instagram: "https://www.instagram.com/veyomint",
+          linkedin: "https://www.linkedin.com/company/veyomint",
           youtubeCreative: "https://www.youtube.com/@ToonAcharya",
           youtubeTech: "https://www.youtube.com/channel/UC5hKj1j7CC6n9o6O9BVeGZw",
-          linkedin: "https://www.linkedin.com/company/gprstech",
-          x: "https://x.com/gprstech",
           founderPortfolio: "https://gprspradeep.netlify.app",
         },
       },
@@ -73,6 +75,177 @@ async function seedSiteSettings() {
         businessEmail: "gprspradeep@gmail.com",
         whatsappNumberInternational: "917471178742",
         whatsappDisplayNumber: "+91 74711 78742",
+      },
+    },
+  });
+
+  await prisma.siteSetting.upsert({
+    where: { key: "creative_showcase" },
+    update: {},
+    create: {
+      key: "creative_showcase",
+      value: {
+        heroHeadline: "From Concept & Character Rigging to Retention-Ready 2D Films",
+        heroSummary:
+          "Veyomint Creative Studio combines custom character design, rigged Adobe Animate CC pipelines, expressive Hindi/English lip-sync, and atmospheric compositing for studios, YouTube creators, and digital brands.",
+        metrics: [
+          {
+            label: "Verified Channel Reach",
+            value: "507K+",
+            detail: "Across @ScaryCrow-v8v and @ToonAcharya releases",
+          },
+          {
+            label: "Studio Frame Standard",
+            value: "24 FPS",
+            detail: "Hand-crafted keyframes & rigged puppet animation",
+          },
+          {
+            label: "Character Model Sheets",
+            value: "15+",
+            detail: "Multi-angle turnarounds & reusable expression rigs",
+          },
+          {
+            label: "Flagship Productions",
+            value: "5 Series",
+            detail: "Horror suspense, folklore, moral drama & devotional",
+          },
+        ],
+        pipelineSteps: [
+          {
+            step: "01",
+            title: "Concept & Narrative Script",
+            description:
+              "Pacing beat-sheets, dialogue rhythm, and retention hooks structured for long-form YouTube or brand launch storytelling.",
+            deliverable: "Script & Beat Breakdown",
+          },
+          {
+            step: "02",
+            title: "Rough Sketch & Storyboard",
+            description:
+              "Camera framing, silhouette contrast, and atmospheric staging blocked before locking production animation.",
+            deliverable: "Visual Storyboard",
+          },
+          {
+            step: "03",
+            title: "Character Design & Model Sheets",
+            description:
+              "Original stylized archetypes, costume motifs, expression charts, and multi-pose reference sheets.",
+            deliverable: "Production Model Sheets",
+          },
+          {
+            step: "04",
+            title: "Symbol Rigging & Props",
+            description:
+              "Clean modular Adobe Animate CC nested symbols, hand-pose swaps, and eye/mouth phoneme libraries.",
+            deliverable: "Reusable Animate Rigs",
+          },
+          {
+            step: "05",
+            title: "24 FPS Animation & Lip-Sync",
+            description:
+              "Fluid acting, walk/run cycles, weather effects, and frame-accurate Hindi/English vocal lip synchronization.",
+            deliverable: "Animated Scene Renders",
+          },
+          {
+            step: "06",
+            title: "Lighting, Audio & Final Master",
+            description:
+              "Atmospheric compositing, spatial horror/drama SFX, color grading, and 16:9 + 9:16 deliverables.",
+            deliverable: "Publish-Ready Master",
+          },
+        ],
+        characterVault: [
+          {
+            name: "Tantrik Archetype",
+            category: "Horror & Modern",
+            imageUrl: "/creative/characters/char-tantrik.png",
+            notes: "Lead occult antagonist rig for Kaala Chakra & Chalawa episodes.",
+          },
+          {
+            name: "Field Reporter",
+            category: "Horror & Modern",
+            imageUrl: "/creative/characters/char-reporter.png",
+            notes: "Investigative narrator character built for urban mystery arcs.",
+          },
+          {
+            name: "Police Inspector",
+            category: "Horror & Modern",
+            imageUrl: "/creative/characters/char-inspector.png",
+            notes: "Uniformed authority model sheet with assertive dialogue poses.",
+          },
+          {
+            name: "Sadhu 4-Pose Turnaround",
+            category: "Mythological",
+            imageUrl: "/creative/characters/char-sadhu-4pose.png",
+            notes: "Four-angle ascetic turnaround for Vidhi Ka Vidhan.",
+          },
+          {
+            name: "Royal Narrator",
+            category: "Mythological",
+            imageUrl: "/creative/characters/char-narrator.png",
+            notes: "Dignified classical storyteller character study.",
+          },
+          {
+            name: "Spiritual Youth",
+            category: "Mythological",
+            imageUrl: "/creative/characters/char-spiritual-youth.jpg",
+            notes: "Devotional Shorts character sheet from Premanand Ji series.",
+          },
+          {
+            name: "Village Kisan",
+            category: "Traditional",
+            imageUrl: "/creative/characters/char-kisan.png",
+            notes: "Grounded rural farmer protagonist for RahasyaMayi Lakadhara.",
+          },
+          {
+            name: "Village Mukhiya",
+            category: "Traditional",
+            imageUrl: "/creative/characters/char-mukhiya.png",
+            notes: "Elderly panchayat head character study with expressive brows.",
+          },
+          {
+            name: "Purple Turban Elder",
+            category: "Folk",
+            imageUrl: "/creative/characters/char-purple-turban.png",
+            notes: "Folklore merchant & courtier design with regional attire.",
+          },
+          {
+            name: "Villager Pose Sheet",
+            category: "Folk",
+            imageUrl: "/creative/characters/char-villager-poses.png",
+            notes: "Multi-action body language sheet for secondary cast.",
+          },
+          {
+            name: "Madhav Character Study",
+            category: "Folk",
+            imageUrl: "/creative/characters/char-madhav.png",
+            notes: "Expressive village youth archetype with warm palette.",
+          },
+          {
+            name: "Saree Heroine Rig",
+            category: "Female",
+            imageUrl: "/creative/characters/char-heroine-saree.png",
+            notes: "Lead female costume rig designed for family drama episodes.",
+          },
+          {
+            name: "Maroon Sari Character",
+            category: "Female",
+            imageUrl: "/creative/characters/char-maroon-sari.png",
+            notes: "Emotional storytelling rig with nuanced facial phonemes.",
+          },
+          {
+            name: "Green Salwar Character",
+            category: "Female",
+            imageUrl: "/creative/characters/char-green-salwar.png",
+            notes: "Contemporary supporting cast model sheet.",
+          },
+          {
+            name: "Hand Swaps & Run Cycle",
+            category: "Experimental",
+            imageUrl: "/creative/characters/char-run-cycle.png",
+            notes: "Dedicated action locomotion study paired with modular hand swaps.",
+          },
+        ],
       },
     },
   });
@@ -670,23 +843,228 @@ async function seedProjects() {
       title: "ToonAcharya 2D & 3D Animation Showcase",
       category: "animation",
       studio: StudioType.CREATIVE,
-      attribution: "Founder Project",
+      attribution: "Veyomint Creative Studio",
       headline: "Character-driven 2D/3D animation and retention-focused YouTube storytelling.",
       summary:
-        "Original animation episodes and shorts produced under ToonAcharya, demonstrating Blender staging, compositing, sound design, and pacing.",
+        "Original animation episodes, tutorials, and shorts produced under ToonAcharya, demonstrating character rigging, staging, compositing, sound design, and pacing.",
       featured: true,
       platforms: ["YouTube", "Video", "Animation"],
-      technologies: ["Blender", "After Effects", "Premiere Pro", "Audition"],
+      technologies: ["Adobe Animate CC", "Blender", "After Effects", "Premiere Pro"],
       year: "2024 - 2026",
-      coverImageUrl: "/banner.png",
+      coverImageUrl: "/creative/toon-acharya-hero.jpg",
       caseStudy: {
+        creativeDiscipline: "Studio Reel",
+        durationLabel: "113+ Releases",
+        frameRate: "24 fps",
         problemOrBrief:
           "Create memorable character animation that maintains high viewer retention across long-form and short-form video.",
-        outcome: "Built an active animation channel and production pipeline powering Veyomint Academy.",
+        outcome: "Built an active animation studio pipeline and library powering Veyomint Creative Studio & Academy.",
+        galleryImages: [
+          { url: "/creative/toon-acharya-hero.jpg", caption: "ToonAcharya studio banner & key visual" },
+          { url: "/creative/sandeep-studio.png", caption: "Veyomint 2D animation production workspace" },
+        ],
       },
       publicUrl: "https://www.youtube.com/@ToonAcharya",
       demoVideoUrl: "https://www.youtube.com/@ToonAcharya",
       sortOrder: 6,
+    },
+    {
+      slug: "scary-crow-chalawa",
+      title: "छलावा, काला चक्र & काले तंत्र में कैद रेडियो",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Veyomint Creative Studio (@ScaryCrow-v8v)",
+      headline: "Atmospheric 2D horror & occult suspense anthology with 464.4K+ organic views.",
+      summary:
+        "Long-form 2D horror storytelling featuring layered night village backgrounds, eerie radio light-bloom effects, custom occult character rigs, and gripping sound design.",
+      featured: true,
+      platforms: ["YouTube", "YouTube Shorts", "2D Animation"],
+      technologies: ["Adobe Animate CC", "Character Rigging", "Lip Sync", "Atmospheric FX"],
+      year: "2026",
+      coverImageUrl: "/creative/projects/scary-kaala-chakra.png",
+      caseStudy: {
+        creativeDiscipline: "Horror & Suspense",
+        durationLabel: "34:07",
+        frameRate: "24 fps",
+        youtubeEmbedId: "YfWSIVbwI0M",
+        problemOrBrief:
+          "Maintain high audience watch-time across 30+ minute Hindi horror episodes using mood lighting, expressive fear acting, and stylized 2D staging.",
+        outcome:
+          "Achieved 464.4K+ views across Scary Crow episodes (456K+ views on Chalawa alone) while building reusable horror environment & Tantrik character rigs.",
+        galleryImages: [
+          { url: "/creative/projects/scary-kaala-chakra.png", caption: "Kaala Chakra key ritual frame" },
+          { url: "/creative/projects/scary-kaala-tantra-radio.png", caption: "Cursed radio lighting & compositing study" },
+          { url: "/creative/projects/scary-trapped-voices.png", caption: "Suspense silhouette & atmospheric fog frame" },
+          { url: "/creative/projects/choukhat-village-night.png", caption: "Nocturnal village courtyard background art" },
+          { url: "/creative/projects/scary-kaala-saaya.png", caption: "Kaala Saaya corridor mood lighting" },
+          { url: "/creative/projects/chalawa-shorts-grid.jpg", caption: "Vertical Shorts cutdowns & retention hooks" },
+          { url: "/creative/projects/horror-forest-grid.jpg", caption: "Horror forest staging & palette sheets" },
+        ],
+        characterSheets: [
+          { name: "Tantrik Antagonist", category: "Horror & Modern", imageUrl: "/creative/characters/char-tantrik.png" },
+          { name: "Field Reporter", category: "Horror & Modern", imageUrl: "/creative/characters/char-reporter.png" },
+          { name: "Police Inspector", category: "Horror & Modern", imageUrl: "/creative/characters/char-inspector.png" },
+        ],
+      },
+      publicUrl: "https://www.youtube.com/watch?v=YfWSIVbwI0M",
+      demoVideoUrl: "https://www.youtube.com/watch?v=YfWSIVbwI0M",
+      sortOrder: 7,
+    },
+    {
+      slug: "rahasyamayi-lakadhara",
+      title: "रहस्यमयी लकड़हारा — पिछले जन्म का कर्ज",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Veyomint Creative Studio (@ToonAcharya)",
+      headline: "Traditional Indian folklore storytelling anchored by expressive Kisan rigging and custom hand poses.",
+      summary:
+        "Moral and mystical village drama crafted with modular hand-gesture libraries, layered pond/forest parallax scenes, and clean character acting.",
+      featured: true,
+      platforms: ["YouTube", "2D Animation"],
+      technologies: ["Adobe Animate CC", "Storyboarding", "Modular Hand Rigs", "Lip Sync"],
+      year: "2026",
+      coverImageUrl: "/creative/projects/jadui-beej.jpg",
+      caseStudy: {
+        creativeDiscipline: "Indian Storytelling",
+        durationLabel: "4:43",
+        frameRate: "24 fps",
+        youtubeEmbedId: "tS38Fz0OXXo",
+        problemOrBrief:
+          "Convey emotional warmth and supernatural tension in rural folklore without heavy frame-by-frame budgets.",
+        outcome:
+          "Engineered a reusable Kisan puppet and articulated hand-pose library that accelerated dialogue animation turnaround.",
+        galleryImages: [
+          { url: "/creative/projects/jadui-beej.jpg", caption: "Magical seed forest focal composition" },
+          { url: "/creative/projects/pond-ghost-scene.jpg", caption: "Moonlit pond encounter lighting frame" },
+          { url: "/creative/projects/tilasmi-mayna.png", caption: "Enchanted bird storytelling sequence" },
+          { url: "/creative/projects/tut-money-anim.jpg", caption: "Secondary motion & prop interaction breakdown" },
+        ],
+        characterSheets: [
+          { name: "Village Kisan", category: "Traditional", imageUrl: "/creative/characters/char-kisan.png" },
+          { name: "Articulated Hand Poses", category: "Rigging", imageUrl: "/creative/characters/char-hand-poses.png" },
+          { name: "Village Mukhiya", category: "Traditional", imageUrl: "/creative/characters/char-mukhiya.png" },
+        ],
+      },
+      publicUrl: "https://www.youtube.com/watch?v=tS38Fz0OXXo",
+      demoVideoUrl: "https://www.youtube.com/watch?v=tS38Fz0OXXo",
+      sortOrder: 8,
+    },
+    {
+      slug: "raja-ka-bhram",
+      title: "राजा का भ्रम — विधि का विधान",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Veyomint Creative Studio (@ToonAcharya)",
+      headline: "Long-form mythological character drama featuring 4-angle Sadhu turnarounds and royal court staging.",
+      summary:
+        "70-minute philosophical parable crafted with multi-angle character sheets, royal palace backgrounds, and restrained classical pacing.",
+      featured: false,
+      platforms: ["YouTube", "2D Animation"],
+      technologies: ["Adobe Animate CC", "4-Pose Turnarounds", "Character Acting", "Background Art"],
+      year: "2026",
+      coverImageUrl: "/creative/projects/vidhi-ka-vidhan.png",
+      caseStudy: {
+        creativeDiscipline: "Character Animation",
+        durationLabel: "1:10:00",
+        frameRate: "24 fps",
+        problemOrBrief:
+          "Sustain visual variety and emotional gravitas over a full 70-minute mythological narrative.",
+        outcome:
+          "Built 4-angle turnarounds and royal court perspective plates enabling fast multi-camera scene cuts.",
+        galleryImages: [
+          { url: "/creative/projects/vidhi-ka-vidhan.png", caption: "Opening mythological title & palace vista" },
+          { url: "/creative/projects/vidhi-sadhu-king.png", caption: "Royal confrontation between King & Sadhu" },
+          { url: "/creative/projects/raja-parrot-scene.jpg", caption: "Courtyard parable dialogue framing" },
+          { url: "/creative/projects/raja-ka-bhram.png", caption: "Philosophical turning-point visual study" },
+          { url: "/creative/projects/raja-forest-scene.jpg", caption: "Forest exile atmospheric background" },
+        ],
+        characterSheets: [
+          { name: "Sadhu 4-Pose Sheet", category: "Mythological", imageUrl: "/creative/characters/char-sadhu-4pose.png" },
+          { name: "Purple Turban Elder", category: "Folk", imageUrl: "/creative/characters/char-purple-turban.png" },
+          { name: "Royal Narrator", category: "Mythological", imageUrl: "/creative/characters/char-narrator.png" },
+        ],
+      },
+      publicUrl: "https://www.youtube.com/@ToonAcharya",
+      demoVideoUrl: null,
+      sortOrder: 9,
+    },
+    {
+      slug: "garib-ki-barish",
+      title: "गरीब पाव भाजी वाला & गाँव की बारिश",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Veyomint Creative Studio (@ToonAcharya)",
+      headline: "Emotional social-drama animation showcasing layered rain FX, Indian street props, and saree rigs.",
+      summary:
+        "Heartfelt urban-to-rural social narrative highlighting weather overlay pipelines, warm street-cart lighting, and detailed female character movement.",
+      featured: true,
+      platforms: ["YouTube", "2D Animation"],
+      technologies: ["Adobe Animate CC", "Rain & Particle FX", "Saree Rigging", "Compositing"],
+      year: "2026",
+      coverImageUrl: "/creative/projects/garib-pav-bhaji.png",
+      caseStudy: {
+        creativeDiscipline: "Animation Process",
+        durationLabel: "23:00",
+        frameRate: "24 fps",
+        youtubeEmbedId: "JcdTvEp4GPY",
+        problemOrBrief:
+          "Depict relatable everyday Indian street and monsoon environments with fluid fabric acting and warm empathy.",
+        outcome:
+          "Delivered multi-layered city street & terrace rain templates paired with reusable Saree & Salwar character rigs.",
+        galleryImages: [
+          { url: "/creative/projects/garib-pav-bhaji.png", caption: "Evening street stall key frame" },
+          { url: "/creative/projects/garib-pav-bhaji-city.png", caption: "Urban market perspective background" },
+          { url: "/creative/projects/garib-ki-barish.png", caption: "Layered monsoon rain compositing pass" },
+          { url: "/creative/projects/terrace-bg.png", caption: "Rooftop evening background plate" },
+          { url: "/creative/projects/thand-mein-barish.png", caption: "Cold monsoon emotional scene lighting" },
+          { url: "/creative/projects/tut-sitting-pose.jpg", caption: "Seated character blocking breakdown" },
+        ],
+        characterSheets: [
+          { name: "Saree Heroine", category: "Female", imageUrl: "/creative/characters/char-heroine-saree.png" },
+          { name: "Maroon Sari Character", category: "Female", imageUrl: "/creative/characters/char-maroon-sari.png" },
+          { name: "Green Salwar Character", category: "Female", imageUrl: "/creative/characters/char-green-salwar.png" },
+        ],
+      },
+      publicUrl: "https://www.youtube.com/watch?v=JcdTvEp4GPY",
+      demoVideoUrl: "https://www.youtube.com/watch?v=JcdTvEp4GPY",
+      sortOrder: 10,
+    },
+    {
+      slug: "premanand-shorts-and-cutout",
+      title: "प्रेमानंद जी 2D & StoryCutout Studio",
+      category: "animation",
+      studio: StudioType.CREATIVE,
+      attribution: "Veyomint Creative Studio (@ToonAcharya)",
+      headline: "30 FPS devotional Shorts pipeline combining clean cutout rigs and kinetic locomotion.",
+      summary:
+        "High-cadence vertical 2D Shorts and experimental cutout workflows designed for rapid turnaround without sacrificing spiritual warmth.",
+      featured: false,
+      platforms: ["YouTube Shorts", "Instagram Reels", "2D Cutout"],
+      technologies: ["Adobe Animate CC", "30 FPS Shorts Pipeline", "Cutout Puppets", "Motion Graphics"],
+      year: "2026",
+      coverImageUrl: "/creative/projects/premanand-scene.jpg",
+      caseStudy: {
+        creativeDiscipline: "Experimental Animation",
+        durationLabel: "8:58",
+        frameRate: "30 fps",
+        youtubeEmbedId: "DFtDGKD61lM",
+        problemOrBrief:
+          "Produce crisp 30 FPS devotional vertical stories at rapid weekly cadence for mobile-first audiences.",
+        outcome:
+          "Streamlined puppet cutout templates and run-cycle presets for fast Shorts serialization.",
+        galleryImages: [
+          { url: "/creative/projects/premanand-scene.jpg", caption: "Devotional discourse visual composition" },
+          { url: "/creative/projects/neeli-roshni-overview.jpg", caption: "Blue-hour stylistic lighting overview" },
+        ],
+        characterSheets: [
+          { name: "Spiritual Youth", category: "Mythological", imageUrl: "/creative/characters/char-spiritual-youth.jpg" },
+          { name: "Madhav Study", category: "Folk", imageUrl: "/creative/characters/char-madhav.png" },
+          { name: "Run Cycle Sheet", category: "Experimental", imageUrl: "/creative/characters/char-run-cycle.png" },
+        ],
+      },
+      publicUrl: "https://www.youtube.com/watch?v=DFtDGKD61lM",
+      demoVideoUrl: "https://www.youtube.com/watch?v=DFtDGKD61lM",
+      sortOrder: 11,
     },
   ];
 
@@ -706,6 +1084,8 @@ async function seedTeamAndFaqs() {
       name: "Pradeep Singh",
       role: "Founder, Software Engineer & Creative Director",
       department: "Leadership",
+      specialization: "Next.js + PostgreSQL Architecture, Mobile Engineering & Creative Direction",
+      location: "India",
       bio: "Full-stack software engineer and 2D/3D animation creator leading Veyomint across mobile/web engineering and ToonAcharya creative storytelling.",
       avatarUrl: "/logo.png",
       capabilities: [
@@ -719,6 +1099,31 @@ async function seedTeamAndFaqs() {
         { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
         { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
         { label: "X", url: "https://x.com/gprstech" },
+      ],
+      experience: [
+        {
+          company: "Veyomint",
+          role: "Founder, Software Engineer & Creative Director",
+          location: "India",
+          period: "Present",
+          highlights: [
+            "Architected Veyomint Technology Studio, Creator Studio, and Veyomint Academy on Next.js & PostgreSQL",
+            "Built and shipped Flutter & native Android apps including KagazGo and Balloon Kingdom",
+            "Directed creative animation workflows and retention-driven production standards",
+          ],
+        },
+      ],
+      achievements: [
+        {
+          title: "KagazGo, Road Rush, Block Puzzle & Balloon Kingdom",
+          subtitle: "Shipped Android utility and mobile game portfolio",
+          url: "https://veyomint.com/products",
+        },
+        {
+          title: "Veyomint Platform & Academy",
+          subtitle: "Full-stack Next.js, PostgreSQL, Razorpay & multi-role education engine",
+          url: "https://veyomint.com",
+        },
       ],
       sortOrder: 1,
       status: PublishStatus.PUBLISHED,
@@ -728,6 +1133,8 @@ async function seedTeamAndFaqs() {
       name: "Pradeep Singh",
       role: "Founder, Software Engineer & Creative Director",
       department: "Leadership",
+      specialization: "Next.js + PostgreSQL Architecture, Mobile Engineering & Creative Direction",
+      location: "India",
       bio: "Full-stack software engineer and 2D/3D animation creator leading Veyomint across mobile/web engineering and ToonAcharya creative storytelling.",
       avatarUrl: "/logo.png",
       capabilities: [
@@ -742,10 +1149,206 @@ async function seedTeamAndFaqs() {
         { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
         { label: "X", url: "https://x.com/gprstech" },
       ],
+      experience: [
+        {
+          company: "Veyomint",
+          role: "Founder, Software Engineer & Creative Director",
+          location: "India",
+          period: "Present",
+          highlights: [
+            "Architected Veyomint Technology Studio, Creator Studio, and Veyomint Academy on Next.js & PostgreSQL",
+            "Built and shipped Flutter & native Android apps including KagazGo and Balloon Kingdom",
+            "Directed creative animation workflows and retention-driven production standards",
+          ],
+        },
+      ],
+      achievements: [
+        {
+          title: "KagazGo, Road Rush, Block Puzzle & Balloon Kingdom",
+          subtitle: "Shipped Android utility and mobile game portfolio",
+          url: "https://veyomint.com/products",
+        },
+        {
+          title: "Veyomint Platform & Academy",
+          subtitle: "Full-stack Next.js, PostgreSQL, Razorpay & multi-role education engine",
+          url: "https://veyomint.com",
+        },
+      ],
       sortOrder: 1,
       status: PublishStatus.PUBLISHED,
     },
   });
+
+  await prisma.teamMember.upsert({
+    where: { slug: "sandeep-singh" },
+    update: {
+      name: "Sandeep Singh",
+      role: "Senior 2D Animator",
+      department: "Creative Studio",
+      specialization: "2D Character Animation, Lip-Sync, Storyboarding & Indian Storytelling",
+      location: "Noida, Uttar Pradesh, India",
+      bio: "Senior 2D Animator at Veyomint creating suspense horror, mythological, and folklore animation series for Scary Crow (@ScaryCrow-v8v) and Toon Acharya (@ToonAcharya).",
+      avatarUrl: "/team/sandeep-profile.jpg",
+      capabilities: [
+        "Adobe Animate CC",
+        "Character Animation",
+        "Character Design",
+        "Lip Sync",
+        "Storyboarding",
+        "Visual Storytelling",
+        "Motion Graphics",
+        "Traditional Frame-by-Frame Animation",
+        "2D / 3D Awareness",
+      ],
+      socialLinks: [
+        { label: "LinkedIn", url: "https://www.linkedin.com/in/sandeep-singh-3a7297456/" },
+        { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
+        { label: "YouTube (@ScaryCrow-v8v)", url: "https://www.youtube.com/@ScaryCrow-v8v" },
+        { label: "Instagram", url: "https://www.instagram.com/toonacharya" },
+        { label: "Telegram", url: "https://t.me/Toonacharya" },
+      ],
+      experience: [
+        {
+          company: "Veyomint",
+          role: "Senior 2D Animator",
+          location: "Noida, Uttar Pradesh, India",
+          period: "Dec 2025 – Present",
+          highlights: [
+            "Directed end-to-end 2D horror, folklore, and mythological animation episodes from storyboard to master export",
+            "Designed reusable character turnarounds, saree/costume rigs, and articulated hand-pose libraries in Adobe Animate CC",
+            "Executed 24 FPS dialogue acting, Hindi lip-sync, and layered rain/night atmospheric compositing",
+            "Produced viral long-form and Shorts animation releases across Scary Crow and Toon Acharya",
+          ],
+        },
+      ],
+      achievements: [
+        {
+          title: "Scary Crow Horror Anthology (@ScaryCrow-v8v)",
+          subtitle: "Creator & Lead Animator",
+          metric: "464.4K+ views across 7 episodes (456K+ on Chalawa)",
+          url: "https://www.youtube.com/@ScaryCrow-v8v",
+        },
+        {
+          title: "Toon Acharya Storytelling & Tutorials (@ToonAcharya)",
+          subtitle: "Lead Animator & Instructor",
+          metric: "113+ published animations and educational breakdowns",
+          url: "https://www.youtube.com/@ToonAcharya",
+        },
+      ],
+      sortOrder: 2,
+      status: PublishStatus.PUBLISHED,
+    },
+    create: {
+      slug: "sandeep-singh",
+      name: "Sandeep Singh",
+      role: "Senior 2D Animator",
+      department: "Creative Studio",
+      specialization: "2D Character Animation, Lip-Sync, Storyboarding & Indian Storytelling",
+      location: "Noida, Uttar Pradesh, India",
+      bio: "Senior 2D Animator at Veyomint creating suspense horror, mythological, and folklore animation series for Scary Crow (@ScaryCrow-v8v) and Toon Acharya (@ToonAcharya).",
+      avatarUrl: "/team/sandeep-profile.jpg",
+      capabilities: [
+        "Adobe Animate CC",
+        "Character Animation",
+        "Character Design",
+        "Lip Sync",
+        "Storyboarding",
+        "Visual Storytelling",
+        "Motion Graphics",
+        "Traditional Frame-by-Frame Animation",
+        "2D / 3D Awareness",
+      ],
+      socialLinks: [
+        { label: "LinkedIn", url: "https://www.linkedin.com/in/sandeep-singh-3a7297456/" },
+        { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
+        { label: "YouTube (@ScaryCrow-v8v)", url: "https://www.youtube.com/@ScaryCrow-v8v" },
+        { label: "Instagram", url: "https://www.instagram.com/toonacharya" },
+        { label: "Telegram", url: "https://t.me/Toonacharya" },
+      ],
+      experience: [
+        {
+          company: "Veyomint",
+          role: "Senior 2D Animator",
+          location: "Noida, Uttar Pradesh, India",
+          period: "Dec 2025 – Present",
+          highlights: [
+            "Directed end-to-end 2D horror, folklore, and mythological animation episodes from storyboard to master export",
+            "Designed reusable character turnarounds, saree/costume rigs, and articulated hand-pose libraries in Adobe Animate CC",
+            "Executed 24 FPS dialogue acting, Hindi lip-sync, and layered rain/night atmospheric compositing",
+            "Produced viral long-form and Shorts animation releases across Scary Crow and Toon Acharya",
+          ],
+        },
+      ],
+      achievements: [
+        {
+          title: "Scary Crow Horror Anthology (@ScaryCrow-v8v)",
+          subtitle: "Creator & Lead Animator",
+          metric: "464.4K+ views across 7 episodes (456K+ on Chalawa)",
+          url: "https://www.youtube.com/@ScaryCrow-v8v",
+        },
+        {
+          title: "Toon Acharya Storytelling & Tutorials (@ToonAcharya)",
+          subtitle: "Lead Animator & Instructor",
+          metric: "113+ published animations and educational breakdowns",
+          url: "https://www.youtube.com/@ToonAcharya",
+        },
+      ],
+      sortOrder: 2,
+      status: PublishStatus.PUBLISHED,
+    },
+  });
+
+  // LinkedIn-supplied team profiles seeded as DRAFT starter rows so Super Admin
+  // can complete verified designation, bio, photo, and skills without overwriting edits.
+  const linkedinDraftRoster = [
+    {
+      slug: "satyam-garg",
+      name: "Satyam Garg",
+      linkedinUrl: "https://www.linkedin.com/in/satyamgarg13/",
+      sortOrder: 3,
+    },
+    {
+      slug: "veerbahadur-sen",
+      name: "Veerbahadur Sen",
+      linkedinUrl: "https://www.linkedin.com/in/veerbahadur-sen-a70965221/",
+      sortOrder: 4,
+    },
+    {
+      slug: "vikas-dwivedi",
+      name: "Vikas Dwivedi",
+      linkedinUrl: "https://www.linkedin.com/in/vikas-dwivedi-668328227/",
+      sortOrder: 5,
+    },
+    {
+      slug: "nisha-chaurasiya",
+      name: "Nisha Chaurasiya",
+      linkedinUrl: "https://www.linkedin.com/in/nisha-chaurasiya-6a3097234/",
+      sortOrder: 6,
+    },
+  ];
+
+  for (const draft of linkedinDraftRoster) {
+    await prisma.teamMember.upsert({
+      where: { slug: draft.slug },
+      update: {},
+      create: {
+        slug: draft.slug,
+        name: draft.name,
+        role: "Engineer (Complete in Super Admin)",
+        department: "Engineering",
+        specialization: null,
+        location: null,
+        bio: "Draft team profile ready for Super Admin completion and publishing.",
+        avatarUrl: null,
+        capabilities: [],
+        socialLinks: [{ label: "LinkedIn", url: draft.linkedinUrl }],
+        experience: [],
+        achievements: [],
+        sortOrder: draft.sortOrder,
+        status: PublishStatus.DRAFT,
+      },
+    });
+  }
 
   const faqs = [
     {
@@ -778,6 +1381,38 @@ async function seedTeamAndFaqs() {
 }
 
 async function seedStarterCourses() {
+  const academy = await prisma.academy.upsert({
+    where: { slug: "veyomint" },
+    update: {},
+    create: {
+      slug: "veyomint",
+      name: "Veyomint Academy",
+      tagline: "Practical 2D Animation, Creative Production & Modern Software Engineering Cohorts",
+      logoUrl: "/logo.png",
+      status: AcademyStatus.ACTIVE,
+      planTier: "ENTERPRISE",
+      subscriptionStatus: SubscriptionStatus.ACTIVE,
+    },
+  });
+
+  const existingTeacher = await prisma.teacherProfile.findFirst({
+    where: { academyId: academy.id, name: "Sandeep Singh" },
+    select: { id: true },
+  });
+  const sandeepTeacherId = existingTeacher
+    ? existingTeacher.id
+    : (
+        await prisma.teacherProfile.create({
+          data: {
+            academyId: academy.id,
+            name: "Sandeep Singh",
+            specialization: "2D Character Animation, Adobe Animate CC & Storytelling",
+            bio: "Senior 2D Animator at Veyomint leading ToonAcharya & Scary Crow productions.",
+            avatarUrl: "/team/sandeep-profile.jpg",
+          },
+          select: { id: true },
+        })
+      ).id;
   const courses = [
     {
       slug: "2d-character-animation-fundamentals",
@@ -861,14 +1496,30 @@ async function seedStarterCourses() {
     });
 
     if (existing) {
+      await prisma.batch.upsert({
+        where: { academyId_code: { academyId: academy.id, code: `${item.slug}-cohort-1` } },
+        update: {},
+        create: {
+          academyId: academy.id,
+          courseId: existing.id,
+          teacherId: sandeepTeacherId,
+          name: "Founding Cohort",
+          code: `${item.slug}-cohort-1`,
+          scheduleSummary: item.scheduleSummary,
+          instructorName: item.instructorName,
+          isEnrollmentOpen: true,
+          status: PublishStatus.PUBLISHED,
+        },
+      });
       continue;
     }
 
     const nextClassDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
     nextClassDate.setUTCHours(14, 30, 0, 0); // 8:00 PM IST
 
-    await prisma.course.create({
+    const createdCourse = await prisma.course.create({
       data: {
+        academyId: academy.id,
         slug: item.slug,
         title: item.title,
         subtitle: item.subtitle,
@@ -901,23 +1552,55 @@ async function seedStarterCourses() {
         communityLink: {
           create: {
             communityNotes:
-              "Set your live WhatsApp and Telegram invite URLs from /admin/academy before opening enrollment.",
+              "Set your live WhatsApp and Telegram invite URLs from /academy-admin or /admin/academy before opening enrollment.",
           },
         },
-        classSessions: {
-          create: [
-            {
-              title: "Orientation & Studio Pipeline Setup",
-              description:
-                "Live onboarding session covering tools, community guidelines, and project milestones.",
-              startsAt: nextClassDate,
-              durationMinutes: 60,
-              platform: SessionPlatform.GOOGLE_MEET,
-              isPublished: true,
-              status: SessionStatus.SCHEDULED,
-            },
-          ],
-        },
+      },
+    });
+
+    const createdBatch = await prisma.batch.create({
+      data: {
+        academyId: academy.id,
+        courseId: createdCourse.id,
+        teacherId: sandeepTeacherId,
+        name: "Founding Cohort",
+        code: `${item.slug}-cohort-1`,
+        scheduleSummary: item.scheduleSummary,
+        instructorName: item.instructorName,
+        isEnrollmentOpen: true,
+        status: PublishStatus.PUBLISHED,
+      },
+    });
+
+    await prisma.classSession.create({
+      data: {
+        academyId: academy.id,
+        courseId: createdCourse.id,
+        batchId: createdBatch.id,
+        title: "Orientation & Studio Pipeline Setup",
+        description:
+          "Live onboarding session covering tools, community guidelines, and project milestones.",
+        startsAt: nextClassDate,
+        durationMinutes: 60,
+        platform: SessionPlatform.GOOGLE_MEET,
+        isPublished: true,
+        status: SessionStatus.SCHEDULED,
+      },
+    });
+  }
+
+  const existingAnnouncement = await prisma.announcement.findFirst({
+    where: { academyId: academy.id, title: "Welcome to Veyomint Academy" },
+    select: { id: true },
+  });
+  if (!existingAnnouncement) {
+    await prisma.announcement.create({
+      data: {
+        academyId: academy.id,
+        title: "Welcome to Veyomint Academy",
+        body: "All enrolled students receive automatic cohort batch placement, WhatsApp & Telegram community access, and weekly live session schedules.",
+        targetRole: UserRole.STUDENT,
+        isPinned: true,
       },
     });
   }

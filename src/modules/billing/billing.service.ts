@@ -1,6 +1,8 @@
 import {
+  AcademyStatus,
   EnrollmentSource,
   EnrollmentStatus,
+  InvoiceStatus,
   OrderStatus,
   Prisma,
   PublishStatus,
@@ -28,8 +30,10 @@ const ORDER_EXPIRY_MINUTES = 30;
 
 interface LockedOrderRow {
   id: string;
+  academy_id: string;
   user_id: string;
   course_id: string;
+  batch_id: string | null;
   course_title_snapshot: string;
   total_amount_minor: number;
   currency: string;
@@ -48,9 +52,14 @@ export async function initiateCourseCheckout(
   provider: PaymentProvider = new RazorpayPaymentProvider(),
 ) {
   const course = await prisma.course.findFirst({
-    where: { slug: input.courseSlug, status: PublishStatus.PUBLISHED },
+    where: {
+      slug: input.courseSlug,
+      status: PublishStatus.PUBLISHED,
+      academy: { status: AcademyStatus.ACTIVE },
+    },
     select: {
       id: true,
+      academyId: true,
       slug: true,
       title: true,
       priceMinor: true,
@@ -63,6 +72,28 @@ export async function initiateCourseCheckout(
   if (!course) {
     throw new NotFoundError("Course not found.");
   }
+
+  const resolvedBatch = input.batchId
+    ? await prisma.batch.findFirst({
+        where: {
+          id: input.batchId,
+          courseId: course.id,
+          academyId: course.academyId,
+          status: PublishStatus.PUBLISHED,
+          isEnrollmentOpen: true,
+        },
+        select: { id: true },
+      })
+    : await prisma.batch.findFirst({
+        where: {
+          courseId: course.id,
+          academyId: course.academyId,
+          status: PublishStatus.PUBLISHED,
+          isEnrollmentOpen: true,
+        },
+        orderBy: { createdAt: "asc" },
+        select: { id: true },
+      });
 
   if (!course.isEnrollmentOpen) {
     throw new ForbiddenError("Enrollment is currently closed for this course.");
@@ -129,8 +160,10 @@ export async function initiateCourseCheckout(
   const draftOrder = await prisma.order.create({
     data: {
       idempotencyKey: input.idempotencyKey,
+      academyId: course.academyId,
       userId,
       courseId: course.id,
+      batchId: resolvedBatch?.id ?? null,
       courseTitleSnapshot: course.title,
       provider: "razorpay",
       unitPriceMinor: course.priceMinor,
@@ -197,7 +230,7 @@ export interface FulfillPaidOrderParams {
 export async function fulfillPaidOrder(params: FulfillPaidOrderParams) {
   const result = await prisma.$transaction(async (tx) => {
     const lockedRows = await tx.$queryRaw<LockedOrderRow[]>`
-      SELECT id, user_id, course_id, course_title_snapshot, total_amount_minor, currency, status, receipt_number, provider_order_id
+      SELECT id, academy_id, user_id, course_id, batch_id, course_title_snapshot, total_amount_minor, currency, status, receipt_number, provider_order_id
       FROM orders
       WHERE id = ${params.orderId}::uuid
       FOR UPDATE
@@ -277,6 +310,8 @@ export async function fulfillPaidOrder(params: FulfillPaidOrderParams) {
         },
       },
       update: {
+        academyId: order.academy_id,
+        batchId: order.batch_id,
         orderId: order.id,
         source: EnrollmentSource.PAYMENT,
         status: EnrollmentStatus.ACTIVE,
@@ -284,13 +319,36 @@ export async function fulfillPaidOrder(params: FulfillPaidOrderParams) {
         revokedReason: null,
       },
       create: {
+        academyId: order.academy_id,
         userId: order.user_id,
         courseId: order.course_id,
+        batchId: order.batch_id,
         orderId: order.id,
         source: EnrollmentSource.PAYMENT,
         status: EnrollmentStatus.ACTIVE,
       },
       select: { id: true },
+    });
+
+    await tx.feeInvoice.upsert({
+      where: { invoiceNumber: `INV-${order.receipt_number}` },
+      update: {
+        status: InvoiceStatus.PAID,
+        paidAt: now,
+      },
+      create: {
+        invoiceNumber: `INV-${order.receipt_number}`,
+        academyId: order.academy_id,
+        userId: order.user_id,
+        courseId: order.course_id,
+        batchId: order.batch_id,
+        orderId: order.id,
+        title: `Course Enrollment: ${order.course_title_snapshot}`,
+        amountMinor: order.total_amount_minor,
+        currency: order.currency,
+        paidAt: now,
+        status: InvoiceStatus.PAID,
+      },
     });
 
     const user = await tx.user.findUnique({

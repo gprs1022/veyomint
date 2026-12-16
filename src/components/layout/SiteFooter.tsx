@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { SocialIconRow } from "@/components/layout/SocialLinks";
 
 export function SiteFooter() {
   return (
@@ -22,6 +23,7 @@ export function SiteFooter() {
           <p className="mt-3 text-xs text-[var(--text-muted)]">
             WhatsApp: +91 74711 78742
           </p>
+          <SocialIconRow variant="pill" className="mt-4" />
         </div>
 
         <div>

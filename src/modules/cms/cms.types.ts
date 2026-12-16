@@ -27,6 +27,18 @@ export const productFaqSchema = z.array(
   }),
 ).catch([]);
 
+export const galleryImageSchema = z.object({
+  url: z.string(),
+  caption: z.string().optional(),
+});
+
+export const characterSheetSchema = z.object({
+  name: z.string(),
+  category: z.string(),
+  imageUrl: z.string(),
+  notes: z.string().optional(),
+});
+
 export const caseStudySchema = z.object({
   problemOrBrief: z.string().optional(),
   goalsAndScope: z.array(z.string()).optional(),
@@ -38,6 +50,15 @@ export const caseStudySchema = z.object({
     .array(z.object({ challenge: z.string(), solution: z.string() }))
     .optional(),
   outcome: z.string().optional(),
+  creativeDiscipline: z.string().optional(),
+  durationLabel: z.string().optional(),
+  frameRate: z.string().optional(),
+  youtubeEmbedId: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{11}$/)
+    .optional(),
+  galleryImages: z.array(galleryImageSchema).optional(),
+  characterSheets: z.array(characterSheetSchema).optional(),
 }).catch({});
 
 export const socialLinksSchema = z.array(
@@ -46,6 +67,63 @@ export const socialLinksSchema = z.array(
     url: z.string(),
   }),
 ).catch([]);
+
+export const teamExperienceSchema = z.array(
+  z.object({
+    company: z.string(),
+    role: z.string(),
+    location: z.string().optional(),
+    period: z.string(),
+    highlights: z.array(z.string()).default([]),
+  }),
+).catch([]);
+
+export const teamAchievementsSchema = z.array(
+  z.object({
+    title: z.string(),
+    subtitle: z.string().optional(),
+    metric: z.string().optional(),
+    url: z.string().optional(),
+  }),
+).catch([]);
+
+export const creativeShowcaseSchema = z.object({
+  heroHeadline: z
+    .string()
+    .default("From Concept & Character Rigging to Retention-Ready 2D Films"),
+  heroSummary: z
+    .string()
+    .default(
+      "End-to-end 2D narrative animation, custom rigged character systems, storyboarding, and visual brand storytelling engineered for YouTube channels, startups, and IP creators.",
+    ),
+  metrics: z
+    .array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+        detail: z.string().optional(),
+      }),
+    )
+    .default([]),
+  pipelineSteps: z
+    .array(
+      z.object({
+        step: z.string(),
+        title: z.string(),
+        description: z.string(),
+        deliverable: z.string().optional(),
+      }),
+    )
+    .default([]),
+  characterVault: z.array(characterSheetSchema).default([]),
+}).catch({
+  heroHeadline: "From Concept & Character Rigging to Retention-Ready 2D Films",
+  heroSummary:
+    "End-to-end 2D narrative animation, custom rigged character systems, storyboarding, and visual brand storytelling engineered for YouTube channels, startups, and IP creators.",
+  metrics: [],
+  pipelineSteps: [],
+  characterVault: [],
+});
 
 export const brandSettingsSchema = z.object({
   name: z.string().default("Veyomint"),
@@ -85,8 +163,20 @@ export const contactSettingsSchema = z.object({
 
 export type PrivacyPolicyData = z.infer<typeof privacyPolicySchema>;
 export type CaseStudyData = z.infer<typeof caseStudySchema>;
+export type TeamExperienceItem = z.infer<typeof teamExperienceSchema>[number];
+export type TeamAchievementItem = z.infer<typeof teamAchievementsSchema>[number];
+export type CreativeShowcaseData = z.infer<typeof creativeShowcaseSchema>;
 export type BrandSettingsData = z.infer<typeof brandSettingsSchema>;
 export type ContactSettingsData = z.infer<typeof contactSettingsSchema>;
+
+export function getNameInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return "VM";
+  const last = parts[parts.length - 1];
+  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+}
 
 export function formatMinorCurrency(amountMinor: number, currency: string): string {
   try {

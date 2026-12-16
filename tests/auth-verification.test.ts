@@ -17,6 +17,9 @@ vi.mock("@/lib/db", () => ({
   prisma: {
     $transaction: async (cb: (tx: unknown) => Promise<unknown>) =>
       cb({
+        academy: {
+          findFirst: vi.fn().mockResolvedValue({ id: "acad-1" }),
+        },
         user: {
           create: (...args: unknown[]) => mockUserCreate(...args),
           update: (...args: unknown[]) => mockUserUpdate(...args),

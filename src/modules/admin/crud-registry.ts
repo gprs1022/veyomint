@@ -79,6 +79,19 @@ export const adminCoursesCrud = createAdminCrudHandlers({
   schema: upsertCourseSchema,
   cacheTags: ["academy:courses", "cms:home"],
   orderBy: { sortOrder: "asc" },
+  transformCreateAsync: async (db, input) => {
+    const defaultAcademy = await db.academy.findFirst({
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+    if (!defaultAcademy) {
+      throw new Error("Default academy missing.");
+    }
+    return {
+      ...input,
+      academyId: defaultAcademy.id,
+    };
+  },
 });
 
 export const adminClassesCrud = createAdminCrudHandlers({
@@ -87,4 +100,23 @@ export const adminClassesCrud = createAdminCrudHandlers({
   schema: upsertClassSessionSchema,
   cacheTags: ["academy:courses"],
   orderBy: { startsAt: "asc" },
+  transformCreateAsync: async (db, input) => {
+    const course = await db.course.findUnique({
+      where: { id: String(input.courseId) },
+      select: { academyId: true },
+    });
+    if (!course) {
+      throw new Error("Course not found.");
+    }
+    const defaultBatch = await db.batch.findFirst({
+      where: { courseId: String(input.courseId) },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+    return {
+      ...input,
+      academyId: course.academyId,
+      batchId: defaultBatch?.id ?? null,
+    };
+  },
 });

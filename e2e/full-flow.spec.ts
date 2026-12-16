@@ -37,6 +37,16 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
 
     await page.goto("/team");
     await expect(page.getByText("Pradeep Singh")).toBeVisible();
+    await expect(page.getByText("Sandeep Singh")).toBeVisible();
+    await expect(page.getByText("Satyam Garg")).toBeVisible();
+
+    await page.goto("/team/sandeep-singh");
+    await expect(page.getByRole("heading", { name: "Sandeep Singh", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Senior 2D Animator" })).toBeVisible();
+
+    await page.goto("/services/creative");
+    await expect(page.getByText("Character Design & Rigging Vault")).toBeVisible();
+    await expect(page.getByText("507K+")).toBeVisible();
 
     await page.goto("/academy");
     await expect(
@@ -66,15 +76,18 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
       await visitorPage.getByRole("button", { name: "Send Project Inquiry" }).click();
       await expect(visitorPage.getByText("Inquiry received")).toBeVisible();
 
-      // 2. Admin logs in and verifies inquiry in /admin/cms
+      // 2. Super Admin logs in -> lands on /super-admin and inspects /admin/cms
       await adminPage.goto("/login");
       await adminPage.getByLabel("Email address").fill(adminEmail);
       await adminPage.getByLabel("Password").fill(adminPassword);
       await adminPage.getByRole("button", { name: "Sign In" }).click();
-      await expect(adminPage).toHaveURL(/\/admin$/);
+      await expect(adminPage).toHaveURL(/\/super-admin$/);
+      await expect(adminPage.getByText("Super Admin Platform Management")).toBeVisible();
 
       await adminPage.goto("/admin/cms");
       await expect(adminPage.getByText(leadEmail)).toBeVisible();
+      await adminPage.getByRole("button", { name: "Team", exact: true }).click();
+      await expect(adminPage.getByText("Satyam Garg").first()).toBeVisible();
       await adminPage.getByRole("button", { name: "Products & Privacy" }).click();
       await expect(adminPage.getByText("KagazGo: PDF Scanner & Tools")).toBeVisible();
       await adminPage.getByRole("button", { name: "Site Settings" }).click();
@@ -122,6 +135,14 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
       await studentPage.getByLabel("Password").fill("StudentPass#2026");
       await studentPage.getByRole("button", { name: "Sign In" }).click();
       await expect(studentPage).toHaveURL(/\/academy\/dashboard$/);
+      await expect(
+        studentPage.getByRole("heading", { name: "Veyomint Academy", exact: true }),
+      ).toBeVisible();
+
+      const blockedSuper = await studentPage.request.get("/api/super-admin/overview");
+      expect(blockedSuper.status()).toBe(403);
+      const blockedAcadAdmin = await studentPage.request.get("/api/academy-admin/overview");
+      expect(blockedAcadAdmin.status()).toBe(403);
 
       const blockedRes = await studentPage.request.get(
         `/api/academy/courses/${courseSlug}/workspace`,
@@ -156,8 +177,9 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
       await adminPage.getByRole("button", { name: "Apply Access Change" }).click();
       await expect(adminPage.getByText("Enrollment granted and logged.")).toBeVisible();
 
-      // 5. Student accesses gated workspace and sees WhatsApp, Telegram, and Live Class
+      // 5. Student accesses gated workspace and sees Assigned Academy, Batch, WhatsApp, Telegram, and Live Class
       await studentPage.goto(`/academy/dashboard/${courseSlug}`);
+      await expect(studentPage.getByText(/Batch: Founding Cohort/i)).toBeVisible();
       await expect(
         studentPage.getByRole("link", { name: /Join WhatsApp Community/i }),
       ).toHaveAttribute("href", "https://chat.whatsapp.com/e2e-verify");

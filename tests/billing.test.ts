@@ -13,6 +13,7 @@ const mockTx = {
   paymentEvent: { upsert: vi.fn() },
   order: { update: vi.fn(), updateMany: vi.fn() },
   enrollment: { findUnique: vi.fn(), upsert: vi.fn() },
+  feeInvoice: { upsert: vi.fn() },
   user: { findUnique: vi.fn() },
   outboxJob: { create: vi.fn() },
 };
@@ -78,8 +79,10 @@ describe("billing, HMAC verification & fulfillment idempotency", () => {
     mockTx.$queryRaw.mockResolvedValueOnce([
       {
         id: "00000000-0000-0000-0000-000000000001",
+        academy_id: "acad-1",
         user_id: "user-1",
         course_id: "course-1",
+        batch_id: "batch-1",
         course_title_snapshot: "2D Character Animation",
         total_amount_minor: 299900,
         currency: "INR",
@@ -112,8 +115,10 @@ describe("billing, HMAC verification & fulfillment idempotency", () => {
     mockTx.$queryRaw.mockResolvedValueOnce([
       {
         id: "00000000-0000-0000-0000-000000000001",
+        academy_id: "acad-1",
         user_id: "user-1",
         course_id: "course-1",
+        batch_id: "batch-1",
         course_title_snapshot: "2D Character Animation",
         total_amount_minor: 299900,
         currency: "INR",

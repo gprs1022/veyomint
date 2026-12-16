@@ -4,6 +4,7 @@ import React, { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CMS_COLLECTIONS, type CmsCollectionConfig } from "@/components/admin/cms-schemas";
 import { CmsCollectionEditor } from "@/components/admin/CmsCollectionEditor";
+import { TeamProfileManager } from "@/components/admin/TeamProfileManager";
 import type { BrandSettingsData, ContactSettingsData } from "@/modules/cms/cms.types";
 
 type CmsTab = "inquiries" | CmsCollectionConfig["id"] | "settings";
@@ -385,6 +386,8 @@ export function AdminCmsClient({
             </form>
           </section>
         </div>
+      ) : activeTab === "team" ? (
+        <TeamProfileManager onSuccess={handleSuccess} onError={handleError} />
       ) : (
         <CmsCollectionEditor
           config={CMS_COLLECTIONS[activeTab]}

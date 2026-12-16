@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MessageSquare } from "lucide-react";
 import { getBrandAndContactSettings } from "@/modules/cms/cms.repo";
 import { ContactForm } from "@/components/cms/ContactForm";
+import { SocialIconRow } from "@/components/layout/SocialLinks";
 
 export const metadata: Metadata = {
   title: "Start a Project",
@@ -26,7 +27,7 @@ export default async function ContactPage({
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)]">
           Start a Project
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
@@ -55,20 +56,30 @@ export default async function ContactPage({
             <div className="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
               <a
                 href={`mailto:${contact.businessEmail}`}
-                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-cyan-400/40"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-[var(--border-tech)]"
               >
-                <Mail className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+                <Mail className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
                 <span>{contact.businessEmail}</span>
               </a>
               <a
                 href={`https://wa.me/${contact.whatsappNumberInternational}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-emerald-400/40"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-[var(--border-creative)]"
               >
-                <MessageSquare className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <MessageSquare className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
                 <span>WhatsApp: {contact.whatsappDisplayNumber}</span>
               </a>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h2 className="text-lg font-bold">Official Social Media</h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Connect with Veyomint on Instagram and LinkedIn.
+            </p>
+            <div className="mt-4">
+              <SocialIconRow variant="card" />
             </div>
           </div>
         </aside>

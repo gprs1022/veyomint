@@ -1,4 +1,4 @@
-import { Prisma, TokenPurpose, UserRole } from "@prisma/client";
+import { AcademyStatus, Prisma, TokenPurpose, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { generateOpaqueToken, hashPassword, sha256Hex, verifyPassword } from "@/lib/crypto";
 import {
@@ -41,6 +41,12 @@ export async function registerStudent(input: RegisterInput) {
   };
   try {
     result = await prisma.$transaction(async (tx) => {
+      const defaultAcademy = await tx.academy.findFirst({
+        where: { status: AcademyStatus.ACTIVE },
+        orderBy: { createdAt: "asc" },
+        select: { id: true },
+      });
+
       const user = await tx.user.create({
         data: {
           name: input.name,
@@ -48,6 +54,7 @@ export async function registerStudent(input: RegisterInput) {
           phone: input.phone ? input.phone : null,
           passwordHash,
           role: UserRole.STUDENT,
+          academyId: defaultAcademy?.id ?? null,
           isActive: true,
         },
         select: {

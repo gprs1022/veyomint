@@ -105,10 +105,58 @@ export const upsertTeamMemberSchema = z.object({
   name: z.string().trim().min(2).max(120),
   role: z.string().trim().min(2).max(140),
   department: z.string().trim().min(2).max(100),
-  bio: z.string().trim().min(10).max(2000),
-  avatarUrl: z.string().trim().optional().nullable(),
-  capabilities: z.array(z.string().trim().min(1)).default([]),
-  socialLinks: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+  specialization: z.string().trim().max(240).optional().nullable(),
+  location: z.string().trim().max(160).optional().nullable(),
+  bio: z.string().trim().min(10).max(2500),
+  avatarUrl: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || (v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://") || v.startsWith("http://"),
+      "Avatar must be a local /path or http(s):// URL",
+    )
+    .optional()
+    .nullable(),
+  capabilities: z.array(z.string().trim().min(1).max(100)).default([]),
+  socialLinks: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(60),
+        url: z
+          .string()
+          .trim()
+          .url("Enter a valid URL starting with https:// or http://")
+          .refine((v) => v.startsWith("https://") || v.startsWith("http://"), "Must be HTTP(S) URL"),
+      }),
+    )
+    .default([]),
+  experience: z
+    .array(
+      z.object({
+        company: z.string().trim().min(1).max(140),
+        role: z.string().trim().min(1).max(140),
+        location: z.string().trim().max(140).optional(),
+        period: z.string().trim().min(1).max(100),
+        highlights: z.array(z.string().trim().min(1).max(400)).default([]),
+      }),
+    )
+    .default([]),
+  achievements: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(180),
+        subtitle: z.string().trim().max(180).optional(),
+        metric: z.string().trim().max(140).optional(),
+        url: z
+          .string()
+          .trim()
+          .url("Enter a valid URL starting with https:// or http://")
+          .refine((v) => v.startsWith("https://") || v.startsWith("http://"), "Must be HTTP(S) URL")
+          .optional()
+          .or(z.literal("")),
+      }),
+    )
+    .default([]),
   sortOrder: z.coerce.number().int().min(0).default(0),
   status: z.nativeEnum(PublishStatus).default(PublishStatus.PUBLISHED),
 });
@@ -132,7 +180,7 @@ export const upsertFaqSchema = z.object({
 });
 
 export const updateSiteSettingSchema = z.object({
-  key: z.enum(["brand", "contact", "academy_settings"]),
+  key: z.enum(["brand", "contact", "academy_settings", "creative_showcase"]),
   value: z.record(z.unknown()),
 });
 

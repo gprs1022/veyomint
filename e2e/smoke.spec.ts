@@ -6,7 +6,16 @@ test.describe("Veyomint critical journeys & security gates", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /We Build Digital Products/i }),
+      page.getByRole("heading", { name: /Engineering Technology/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Where Technology Meets Creativity/i }),
+    ).toBeVisible();
+    await expect(
+      page.locator('footer a[href="https://www.instagram.com/veyomint"]'),
+    ).toBeVisible();
+    await expect(
+      page.locator('footer a[href="https://www.linkedin.com/company/veyomint"]'),
     ).toBeVisible();
 
     const nav = page.getByRole("navigation", { name: "Main navigation" });

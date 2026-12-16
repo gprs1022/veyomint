@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ]),
       ...slugs.projects.map((p) => `/portfolio/${p}`),
       ...slugs.blogPosts.map((b) => `/blog/${b}`),
+      ...slugs.teamMembers.map((t) => `/team/${t}`),
       ...slugs.courses.map((c) => `/academy/courses/${c}`),
     ];
   } catch {
