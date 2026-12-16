@@ -1948,11 +1948,37 @@ Fast-growing regional businesses in Madhya Pradesh often outgrow paper registers
   }
 }
 
+async function seedSeoStarterOnceIfNeeded() {
+  const marker = await prisma.siteSetting.findUnique({
+    where: { key: "seo_initial_seed_v1" },
+    select: { id: true },
+  });
+  if (marker) {
+    console.log("SEO starter hubs and articles already seeded; skipping.");
+    return;
+  }
+
+  await seedLocationPages();
+  await seedBlogPosts();
+  await prisma.siteSetting.upsert({
+    where: { key: "seo_initial_seed_v1" },
+    create: {
+      key: "seo_initial_seed_v1",
+      value: { seededAt: new Date().toISOString() },
+    },
+    update: {
+      value: { seededAt: new Date().toISOString() },
+    },
+  });
+  console.log("SEO starter hubs and articles seeded.");
+}
+
 async function main() {
   if (process.argv.includes("--if-empty")) {
     const existingUsers = await prisma.user.count();
     if (existingUsers > 0) {
-      console.log("Veyomint PostgreSQL database already seeded; skipping --if-empty seed.");
+      console.log("Veyomint PostgreSQL database already seeded; skipping base seed.");
+      await seedSeoStarterOnceIfNeeded();
       return;
     }
   }
@@ -1966,6 +1992,16 @@ async function main() {
   await seedStarterCourses();
   await seedLocationPages();
   await seedBlogPosts();
+  await prisma.siteSetting.upsert({
+    where: { key: "seo_initial_seed_v1" },
+    create: {
+      key: "seo_initial_seed_v1",
+      value: { seededAt: new Date().toISOString() },
+    },
+    update: {
+      value: { seededAt: new Date().toISOString() },
+    },
+  });
   console.log("Veyomint PostgreSQL seed completed.");
 }
 
