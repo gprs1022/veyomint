@@ -12,6 +12,7 @@ import {
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
+import { AdminSidebarControls } from "@/components/layout/AdminSidebarControls";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,7 @@ export default async function SuperAdminLayout({
             Public Site
           </Link>
         </nav>
+        <AdminSidebarControls />
       </aside>
 
       <main className="min-w-0 p-5 sm:p-8">{children}</main>

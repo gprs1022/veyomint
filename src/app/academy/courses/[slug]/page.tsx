@@ -23,7 +23,7 @@ export async function generateMetadata({
   const course = await getPublishedCourseBySlug(slug);
   if (!course) return { title: "Course Not Found" };
   return buildPageMetadata({
-    title: course.seoTitle ?? `${course.title} — Veyomint Academy`,
+    title: course.seoTitle ?? course.title,
     description: course.metaDescription ?? course.subtitle,
     path: `/academy/courses/${course.slug}`,
     canonicalUrl: course.canonicalUrl,
@@ -87,14 +87,14 @@ export default async function CourseDetailPage({
         ]}
         className="mb-4"
       />
-      <Link href="/academy" className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+      <Link href="/academy" className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)] hover:underline">
         ← All Academy Courses
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-emerald-400/15 px-3 py-1 font-medium text-emerald-300">
+            <span className="rounded-full bg-[var(--accent-creative-bg)] px-3 py-1 font-medium text-[var(--accent-creative-ink)]">
               {course.level}
             </span>
             <span className="text-[var(--text-muted)]">{course.durationLabel}</span>
@@ -116,21 +116,21 @@ export default async function CourseDetailPage({
 
           <section className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-emerald-400/25 bg-[var(--bg-surface)] p-4">
-              <MessageCircle className="h-5 w-5 text-emerald-300" aria-hidden="true" />
+              <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Direct peer feedback and batch updates unlocked on enrollment.
               </p>
             </div>
             <div className="rounded-xl border border-cyan-400/25 bg-[var(--bg-surface)] p-4">
-              <Send className="h-5 w-5 text-cyan-300" aria-hidden="true" />
+              <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Course announcements, asset packs, and community discussion.
               </p>
             </div>
             <div className="rounded-xl border border-emerald-400/25 bg-[var(--bg-surface)] p-4">
-              <Video className="h-5 w-5 text-emerald-300" aria-hidden="true" />
+              <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {course.scheduleSummary} plus recorded replays.
@@ -161,7 +161,7 @@ export default async function CourseDetailPage({
                         className="flex items-center justify-between gap-3 text-sm text-[var(--text-secondary)]"
                       >
                         <span className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-creative-ink)]" aria-hidden="true" />
                           {lesson.title}
                         </span>
                         <span className="shrink-0 text-xs text-[var(--text-muted)]">
@@ -189,7 +189,7 @@ export default async function CourseDetailPage({
               Instructor: <strong>{course.instructorName}</strong>
             </p>
             {seatsRemaining !== null && (
-              <p className="mt-2 text-xs text-cyan-300">
+              <p className="mt-2 text-xs text-[var(--accent-tech-ink)]">
                 {seatsRemaining > 0 ? `${seatsRemaining} seats remaining` : "Batch full"}
               </p>
             )}
@@ -213,7 +213,7 @@ export default async function CourseDetailPage({
                 </button>
                 <Link
                   href="/contact"
-                  className="block text-center text-xs text-cyan-300 underline"
+                  className="block text-center text-xs text-[var(--accent-tech-ink)] underline"
                 >
                   Ask about the next batch
                 </Link>

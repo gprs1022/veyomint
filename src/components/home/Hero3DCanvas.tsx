@@ -246,22 +246,22 @@ export default function Hero3DCanvas({
       }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.08;
+        gl.toneMappingExposure = 1.15;
+        gl.setClearColor(0x000000, 0);
       }}
       className="h-full w-full"
     >
-      <color attach="background" args={["transparent"]} />
-
-      <ambientLight intensity={0.35} />
+      <ambientLight intensity={0.85} />
+      <hemisphereLight args={["#e0f2fe", "#0f172a", 0.7]} />
       <directionalLight
         position={[4, 6, 5]}
-        intensity={1.25}
+        intensity={1.35}
         color={COLORS.rim}
         castShadow
         shadow-mapSize={[512, 512]}
       />
-      <directionalLight position={[-5, 2, -3]} intensity={0.45} color={COLORS.tech} />
-      <pointLight position={[0, 2, 2]} intensity={0.35} color="#ffffff" distance={8} />
+      <directionalLight position={[-5, 2, -3]} intensity={0.65} color={COLORS.tech} />
+      <pointLight position={[0, 1.5, 3.5]} intensity={0.9} color="#ffffff" distance={10} />
 
       <Suspense fallback={null}>
         <Environment preset="city" environmentIntensity={0.55} />

@@ -44,6 +44,43 @@ async function assertCourseInAcademy(academyId: string, courseId: string) {
   return course;
 }
 
+async function assertBatchInAcademy(academyId: string, batchId: string, courseId?: string) {
+  const batch = await prisma.batch.findFirst({
+    where: {
+      id: batchId,
+      academyId,
+      ...(courseId ? { courseId } : {}),
+    },
+    select: { id: true },
+  });
+  if (!batch) {
+    throw new ForbiddenError("Batch does not belong to your assigned academy or selected course.");
+  }
+  return batch;
+}
+
+async function assertTeacherInAcademy(academyId: string, teacherId: string) {
+  const teacher = await prisma.teacherProfile.findFirst({
+    where: { id: teacherId, academyId },
+    select: { id: true },
+  });
+  if (!teacher) {
+    throw new ForbiddenError("Instructor does not belong to your assigned academy.");
+  }
+  return teacher;
+}
+
+async function assertUserInAcademy(academyId: string, userId: string) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, academyId },
+    select: { id: true, name: true, email: true },
+  });
+  if (!user) {
+    throw new ForbiddenError("Student does not belong to your assigned academy.");
+  }
+  return user;
+}
+
 export async function getAcademyAdminWorkspaceData(academyId: string) {
   const [
     academy,
@@ -345,6 +382,9 @@ export async function registerStudentInAcademy(
   if (input.courseId) {
     await assertCourseInAcademy(academyId, input.courseId);
   }
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, input.courseId ?? undefined);
+  }
   const passwordHash = await hashPassword(input.password);
   try {
     const student = await prisma.$transaction(async (tx) => {
@@ -487,6 +527,9 @@ export async function createBatchInAcademy(
   input: z.infer<typeof upsertBatchSchema>,
 ) {
   await assertCourseInAcademy(academyId, input.courseId);
+  if (input.teacherId) {
+    await assertTeacherInAcademy(academyId, input.teacherId);
+  }
 
   try {
     const batch = await prisma.$transaction(async (tx) => {
@@ -587,37 +630,46 @@ export async function assignStudentEnrollmentInAcademy(
   }
 
   const record = await prisma.$transaction(async (tx) => {
-    const enrollment =
-      input.action === "GRANT"
-        ? await tx.enrollment.upsert({
-            where: { userId_courseId: { userId: student.id, courseId: course.id } },
-            update: {
-              academyId,
-              batchId,
-              status: EnrollmentStatus.ACTIVE,
-              source: EnrollmentSource.ADMIN_GRANT,
-              grantedById: actorId,
-              revokedAt: null,
-              revokedReason: null,
-            },
-            create: {
-              academyId,
-              userId: student.id,
-              courseId: course.id,
-              batchId,
-              source: EnrollmentSource.ADMIN_GRANT,
-              grantedById: actorId,
-              status: EnrollmentStatus.ACTIVE,
-            },
-          })
-        : await tx.enrollment.update({
-            where: { userId_courseId: { userId: student.id, courseId: course.id } },
-            data: {
-              status: EnrollmentStatus.REVOKED,
-              revokedAt: new Date(),
-              revokedReason: input.reason,
-            },
-          });
+    let enrollment;
+    if (input.action === "GRANT") {
+      enrollment = await tx.enrollment.upsert({
+        where: { userId_courseId: { userId: student.id, courseId: course.id } },
+        update: {
+          academyId,
+          batchId,
+          status: EnrollmentStatus.ACTIVE,
+          source: EnrollmentSource.ADMIN_GRANT,
+          grantedById: actorId,
+          revokedAt: null,
+          revokedReason: null,
+        },
+        create: {
+          academyId,
+          userId: student.id,
+          courseId: course.id,
+          batchId,
+          source: EnrollmentSource.ADMIN_GRANT,
+          grantedById: actorId,
+          status: EnrollmentStatus.ACTIVE,
+        },
+      });
+    } else {
+      const existingEnrollment = await tx.enrollment.findUnique({
+        where: { userId_courseId: { userId: student.id, courseId: course.id } },
+        select: { id: true, academyId: true },
+      });
+      if (!existingEnrollment || existingEnrollment.academyId !== academyId) {
+        throw new NotFoundError("Active enrollment not found for this student and course.");
+      }
+      enrollment = await tx.enrollment.update({
+        where: { id: existingEnrollment.id },
+        data: {
+          status: EnrollmentStatus.REVOKED,
+          revokedAt: new Date(),
+          revokedReason: input.reason,
+        },
+      });
+    }
 
     await recordAdminAudit(tx, {
       actorId,
@@ -639,6 +691,9 @@ export async function createSessionInAcademy(
   input: z.infer<typeof createAcademySessionSchema>,
 ) {
   const course = await assertCourseInAcademy(academyId, input.courseId);
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, course.id);
+  }
   return prisma.$transaction(async (tx) => {
     const created = await tx.classSession.create({
       data: {
@@ -674,6 +729,9 @@ export async function createMaterialInAcademy(
   input: z.infer<typeof createStudyMaterialSchema>,
 ) {
   await assertCourseInAcademy(academyId, input.courseId);
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, input.courseId);
+  }
   return prisma.$transaction(async (tx) => {
     const created = await tx.studyMaterial.create({
       data: {
@@ -707,6 +765,7 @@ export async function markAttendanceInAcademy(
     select: { id: true },
   });
   if (!session) throw new ForbiddenError("Class session does not belong to your academy.");
+  await assertUserInAcademy(academyId, input.userId);
 
   return prisma.$transaction(async (tx) => {
     const rec = await tx.attendanceRecord.upsert({
@@ -737,6 +796,9 @@ export async function createAssignmentInAcademy(
   input: z.infer<typeof createAssignmentSchema>,
 ) {
   await assertCourseInAcademy(academyId, input.courseId);
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, input.courseId);
+  }
   return prisma.$transaction(async (tx) => {
     const created = await tx.assignment.create({
       data: {
@@ -789,6 +851,9 @@ export async function createAssessmentInAcademy(
   input: z.infer<typeof createAssessmentSchema>,
 ) {
   await assertCourseInAcademy(academyId, input.courseId);
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, input.courseId);
+  }
   const totalMarks = input.questions.reduce((acc, q) => acc + q.marks, 0);
   return prisma.$transaction(async (tx) => {
     const created = await tx.assessment.create({
@@ -819,11 +884,13 @@ export async function createInvoiceInAcademy(
   academyId: string,
   input: z.infer<typeof createFeeInvoiceSchema>,
 ) {
-  const student = await prisma.user.findFirst({
-    where: { id: input.userId, academyId },
-    select: { id: true },
-  });
-  if (!student) throw new ForbiddenError("Student does not belong to your academy.");
+  const student = await assertUserInAcademy(academyId, input.userId);
+  if (input.courseId) {
+    await assertCourseInAcademy(academyId, input.courseId);
+  }
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, input.courseId ?? undefined);
+  }
 
   const invoiceNumber = `INV-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
   return prisma.$transaction(async (tx) => {
@@ -882,14 +949,14 @@ export async function issueCertificateInAcademy(
   input: z.infer<typeof issueCertificateSchema>,
 ) {
   const [student, course, academy] = await Promise.all([
-    prisma.user.findFirst({
-      where: { id: input.userId, academyId },
-      select: { id: true, name: true },
-    }),
+    assertUserInAcademy(academyId, input.userId),
     assertCourseInAcademy(academyId, input.courseId),
     prisma.academy.findUnique({ where: { id: academyId }, select: { name: true } }),
   ]);
-  if (!student || !academy) throw new NotFoundError("Student or academy not found.");
+  if (input.batchId) {
+    await assertBatchInAcademy(academyId, input.batchId, course.id);
+  }
+  if (!academy) throw new NotFoundError("Academy not found.");
 
   const certificateCode = `VEY-CERT-${randomUUID().slice(0, 8).toUpperCase()}`;
   return prisma.$transaction(async (tx) => {

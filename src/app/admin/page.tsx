@@ -33,7 +33,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       {data.deadOutboxJobs > 0 && (
-        <div role="alert" className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+        <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-[var(--text-primary)]">
           {data.deadOutboxJobs} outbox email job(s) reached DEAD status. Check Resend credentials and worker logs.
         </div>
       )}
@@ -41,7 +41,7 @@ export default async function AdminOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <p className="text-xs text-[var(--text-muted)]">Total Paid Revenue</p>
-          <p className="mt-2 font-[var(--font-jetbrains-mono)] text-2xl font-bold text-emerald-300">
+          <p className="mt-2 font-[var(--font-jetbrains-mono)] text-2xl font-bold text-[var(--accent-creative-ink)]">
             {formatMinorCurrency(data.totalRevenueMinor, "INR")}
           </p>
         </div>
@@ -53,7 +53,7 @@ export default async function AdminOverviewPage() {
         </div>
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <p className="text-xs text-[var(--text-muted)]">New Inquiries</p>
-          <p className="mt-2 font-[var(--font-jetbrains-mono)] text-2xl font-bold text-cyan-300">
+          <p className="mt-2 font-[var(--font-jetbrains-mono)] text-2xl font-bold text-[var(--accent-tech-ink)]">
             {data.newInquiries}
           </p>
         </div>

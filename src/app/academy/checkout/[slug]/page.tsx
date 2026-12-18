@@ -31,6 +31,7 @@ export default async function CourseCheckoutPage({
 
   const session = process.env.DATABASE_URL ? await getCurrentSession() : null;
 
+  let seatsFull = false;
   if (session && process.env.DATABASE_URL) {
     const existing = await prisma.enrollment.findUnique({
       where: {
@@ -42,6 +43,12 @@ export default async function CourseCheckoutPage({
       redirect(`/academy/dashboard/${course.slug}`);
     }
   }
+  if (process.env.DATABASE_URL && course.maxSeats !== null) {
+    const activeCount = await prisma.enrollment.count({
+      where: { courseId: course.id, status: EnrollmentStatus.ACTIVE },
+    });
+    seatsFull = activeCount >= course.maxSeats;
+  }
 
   const callbackUrl = `/academy/checkout/${course.slug}`;
   const authMode = query.auth === "login" ? "login" : "register";
@@ -50,7 +57,7 @@ export default async function CourseCheckoutPage({
     <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <Link
         href={`/academy/courses/${course.slug}`}
-        className="text-xs font-semibold uppercase tracking-wider text-emerald-300"
+        className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)] hover:underline"
       >
         ← Back to Course
       </Link>
@@ -68,7 +75,7 @@ export default async function CourseCheckoutPage({
                 href={`/academy/checkout/${course.slug}?auth=register`}
                 className={`rounded-lg px-4 py-2 font-medium ${
                   authMode === "register"
-                    ? "bg-emerald-400/15 text-emerald-300"
+                    ? "bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -78,7 +85,7 @@ export default async function CourseCheckoutPage({
                 href={`/academy/checkout/${course.slug}?auth=login`}
                 className={`rounded-lg px-4 py-2 font-medium ${
                   authMode === "login"
-                    ? "bg-cyan-400/15 text-cyan-200"
+                    ? "bg-[var(--accent-tech-bg)] text-[var(--accent-tech-ink)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -91,9 +98,11 @@ export default async function CourseCheckoutPage({
               <RegisterForm callbackUrl={callbackUrl} />
             )}
           </div>
-        ) : !course.isEnrollmentOpen ? (
-          <p className="text-sm text-red-300">
-            Enrollment is currently closed for this course.
+        ) : !course.isEnrollmentOpen || seatsFull ? (
+          <p className="text-sm text-[var(--text-primary)]">
+            {seatsFull
+              ? "This batch is currently full. Please contact us about the next cohort."
+              : "Enrollment is currently closed for this course."}
           </p>
         ) : (
           <CheckoutClient

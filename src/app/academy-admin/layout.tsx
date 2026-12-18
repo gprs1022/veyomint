@@ -5,10 +5,12 @@ import { Building2, ExternalLink, GraduationCap } from "lucide-react";
 import { requireAcademyAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
+import { AdminSidebarControls } from "@/components/layout/AdminSidebarControls";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  title: "Academy Admin Portal",
   robots: NOINDEX_ROBOTS,
 };
 
@@ -75,6 +77,7 @@ export default async function AcademyAdminLayout({
             Academy Catalog
           </Link>
         </nav>
+        <AdminSidebarControls />
       </aside>
 
       <main className="min-w-0 p-5 sm:p-8">{children}</main>

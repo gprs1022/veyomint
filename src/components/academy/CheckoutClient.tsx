@@ -173,11 +173,7 @@ export function CheckoutClient({
           role="status"
           className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-[var(--text-primary)]"
         >
-          Razorpay Test Mode keys are not configured yet. Add{" "}
-          <code className="font-mono text-xs">RAZORPAY_KEY_ID=&quot;rzp_test_...&quot;</code>,{" "}
-          <code className="font-mono text-xs">RAZORPAY_KEY_SECRET</code>, and{" "}
-          <code className="font-mono text-xs">RAZORPAY_WEBHOOK_SECRET</code> to{" "}
-          <code className="font-mono text-xs">.env</code> to enable test checkout.
+          Online checkout is temporarily unavailable. Please contact Veyomint Academy support to complete your enrollment.
         </div>
       )}
 

@@ -298,8 +298,15 @@ export function SuperAdminPortalClient({
                 <div key={log.id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--accent-tech-ink)]">{log.action}</span>
-                    <span className="text-[10px] text-[var(--text-muted)]">
-                      {new Date(log.createdAt).toLocaleString()}
+                    <span
+                      suppressHydrationWarning
+                      className="text-[10px] text-[var(--text-muted)]"
+                    >
+                      {new Intl.DateTimeFormat("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Kolkata",
+                      }).format(new Date(log.createdAt))}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
@@ -414,22 +421,22 @@ export function SuperAdminPortalClient({
         <div className="grid gap-6 lg:grid-cols-5">
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-2">
             <h2 className="text-base font-bold">Create Academy Admin</h2>
-            <form onSubmit={handleCreateAcademyAdmin} className="mt-4 space-y-3">
+            <form onSubmit={handleCreateAcademyAdmin} autoComplete="off" className="mt-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Full Name</label>
-                <input type="text" required value={newAdmin.name} onChange={(e) => setNewAdmin((p) => ({ ...p, name: e.target.value }))} className={INPUT_CLASS} />
+                <label htmlFor="new-admin-name" className="block text-[11px] font-medium text-[var(--text-secondary)]">Full Name</label>
+                <input id="new-admin-name" name="newAdminName" type="text" autoComplete="off" required value={newAdmin.name} onChange={(e) => setNewAdmin((p) => ({ ...p, name: e.target.value }))} className={INPUT_CLASS} />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Email</label>
-                <input type="email" required value={newAdmin.email} onChange={(e) => setNewAdmin((p) => ({ ...p, email: e.target.value }))} className={INPUT_CLASS} />
+                <label htmlFor="new-admin-email" className="block text-[11px] font-medium text-[var(--text-secondary)]">Email</label>
+                <input id="new-admin-email" name="newAdminEmail" type="email" autoComplete="off" required value={newAdmin.email} onChange={(e) => setNewAdmin((p) => ({ ...p, email: e.target.value }))} className={INPUT_CLASS} />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Initial Password</label>
-                <input type="password" required minLength={8} value={newAdmin.password} onChange={(e) => setNewAdmin((p) => ({ ...p, password: e.target.value }))} className={INPUT_CLASS} />
+                <label htmlFor="new-admin-password" className="block text-[11px] font-medium text-[var(--text-secondary)]">Initial Password</label>
+                <input id="new-admin-password" name="newAdminPassword" type="password" autoComplete="new-password" required minLength={8} value={newAdmin.password} onChange={(e) => setNewAdmin((p) => ({ ...p, password: e.target.value }))} className={INPUT_CLASS} />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Assigned Academy</label>
-                <select required value={newAdmin.academyId} onChange={(e) => setNewAdmin((p) => ({ ...p, academyId: e.target.value }))} className={INPUT_CLASS}>
+                <label htmlFor="new-admin-academy" className="block text-[11px] font-medium text-[var(--text-secondary)]">Assigned Academy</label>
+                <select id="new-admin-academy" name="newAdminAcademy" required value={newAdmin.academyId} onChange={(e) => setNewAdmin((p) => ({ ...p, academyId: e.target.value }))} className={INPUT_CLASS}>
                   {data.academies.map((a) => (
                     <option key={a.id} value={a.id}>{a.name}</option>
                   ))}

@@ -138,11 +138,14 @@ export function handleApiError(err: unknown, requestId?: string, headers?: Heade
 }
 
 export function getClientIp(req: NextRequest): string {
+  const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) return first;
   }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  return realIp || "127.0.0.1";
+  return "127.0.0.1";
 }

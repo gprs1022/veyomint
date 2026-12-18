@@ -19,7 +19,7 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-white/10 px-1.5 py-0.5 font-[var(--font-jetbrains-mono)] text-[0.875em] text-cyan-200"
+          className="rounded bg-[var(--accent-tech-bg)] px-1.5 py-0.5 font-[var(--font-jetbrains-mono)] text-[0.875em] text-[var(--accent-tech-ink)]"
         >
           {part.slice(1, -1)}
         </code>
@@ -37,7 +37,7 @@ function renderInline(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-cyan-300 underline underline-offset-4 hover:text-cyan-200"
+            className="text-[var(--accent-tech-ink)] underline underline-offset-4 hover:opacity-80"
           >
             {label}
           </a>
@@ -45,7 +45,7 @@ function renderInline(text: string): React.ReactNode[] {
           <Link
             key={idx}
             href={href}
-            className="text-cyan-300 underline underline-offset-4 hover:text-cyan-200"
+            className="text-[var(--accent-tech-ink)] underline underline-offset-4 hover:opacity-80"
           >
             {label}
           </Link>
@@ -79,7 +79,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       blocks.push(
         <pre
           key={`code-${i}`}
-          className="my-5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 font-[var(--font-jetbrains-mono)] text-xs leading-relaxed text-cyan-100"
+          className="my-5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-code)] p-4 font-[var(--font-jetbrains-mono)] text-xs leading-relaxed text-slate-100"
         >
           <code>{codeLines.join("\n")}</code>
         </pre>,

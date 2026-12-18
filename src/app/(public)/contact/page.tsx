@@ -6,12 +6,47 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ContactForm } from "@/components/cms/ContactForm";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Start a Project",
-  description:
-    "Contact Veyomint for mobile apps, Next.js + PostgreSQL platforms, AI automation, 2D/3D animation, or Academy questions.",
-  path: "/contact",
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ studio?: string; service?: string; inquiryType?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasFilterParams = Boolean(params.studio || params.service || params.inquiryType);
+  return buildPageMetadata({
+    title: "Start a Project",
+    description:
+      "Contact Veyomint for mobile apps, Next.js + PostgreSQL platforms, AI automation, 2D/3D animation, or Academy questions.",
+    path: "/contact",
+    noIndex: hasFilterParams,
+  });
+}
+
+function resolveDefaultInquiryType(params: {
+  studio?: string;
+  service?: string;
+  inquiryType?: string;
+}): string {
+  if (params.inquiryType) return params.inquiryType;
+  if (params.studio === "creative") return "animation";
+  const svc = params.service?.toLowerCase() ?? "";
+  if (svc.includes("anim") || svc.includes("motion") || svc.includes("creative") || svc.includes("rig")) {
+    return "animation";
+  }
+  if (svc.includes("mobile") || svc.includes("flutter") || svc.includes("app")) {
+    return "mobile";
+  }
+  if (svc.includes("ai") || svc.includes("auto")) {
+    return "ai";
+  }
+  if (svc.includes("game")) {
+    return "game";
+  }
+  if (svc.includes("academy") || svc.includes("course")) {
+    return "academy";
+  }
+  return "web";
+}
 
 export default async function ContactPage({
   searchParams,
@@ -23,9 +58,7 @@ export default async function ContactPage({
     getBrandAndContactSettings(),
   ]);
 
-  const defaultType =
-    params.inquiryType ??
-    (params.studio === "creative" ? "animation" : "web");
+  const defaultType = resolveDefaultInquiryType(params);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">

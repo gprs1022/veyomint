@@ -12,14 +12,14 @@ export default function AcademyLayout({
       <SiteHeader />
       <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/70">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 text-xs sm:px-6 lg:px-8">
-          <span className="font-semibold text-emerald-300">Veyomint Academy Portal</span>
+          <span className="font-semibold text-[var(--accent-creative-ink)]">Veyomint Academy Portal</span>
           <nav aria-label="Academy portal navigation" className="flex items-center gap-5">
             <Link href="/academy" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
               All Courses
             </Link>
             <Link
               href="/academy/dashboard"
-              className="font-medium text-emerald-300 hover:text-emerald-200"
+              className="font-medium text-[var(--accent-creative-ink)] hover:opacity-80"
             >
               My Courses
             </Link>

@@ -156,7 +156,7 @@ export function LoginForm({ callbackUrl, initialEmail = "", verified = false }: 
             Password
           </label>
           <Link
-            href="/forgot-password"
+            href={callbackUrl ? `/forgot-password?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/forgot-password"}
             className="text-xs font-medium text-[var(--accent-tech-ink)] hover:underline"
           >
             Forgot password?
@@ -602,7 +602,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         setError(json?.error?.message ?? "Unable to reset password.");
         return;
       }
-      router.push("/login");
+      router.push("/login?reset=1");
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -639,6 +639,16 @@ export function ResetPasswordForm({ token }: { token: string }) {
       >
         {submitting ? "Updating password..." : "Update Password"}
       </button>
+      {!token && (
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
+          <Link href="/forgot-password" className="font-medium text-[var(--accent-tech-ink)] hover:underline">
+            Request a new reset link
+          </Link>
+          <Link href="/login" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline">
+            Back to Sign In
+          </Link>
+        </div>
+      )}
     </form>
   );
 }

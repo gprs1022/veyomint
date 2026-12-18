@@ -6,7 +6,9 @@ import { handleApiError, PRIVATE_NO_STORE_HEADERS } from "@/lib/http";
 export const dynamic = "force-dynamic";
 
 function csvCell(value: string | number | null | undefined): string {
-  const str = String(value ?? "").replace(/"/g, '""');
+  const raw = String(value ?? "");
+  const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const str = neutralized.replace(/"/g, '""');
   return `"${str}"`;
 }
 

@@ -8,6 +8,12 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
 
+function toIsoDate(value: Date | string | null | undefined): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === "string") return value;
+  return value.toISOString();
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -24,8 +30,8 @@ export async function generateMetadata({
     ogImageUrl: post.ogImageUrl ?? post.coverImageUrl,
     type: "article",
     noIndex: post.noIndex,
-    publishedTime: post.publishedAt ? post.publishedAt.toISOString() : undefined,
-    modifiedTime: post.updatedAt ? post.updatedAt.toISOString() : undefined,
+    publishedTime: toIsoDate(post.publishedAt),
+    modifiedTime: toIsoDate(post.updatedAt),
   });
 }
 
@@ -59,7 +65,7 @@ export default async function BlogPostPage({
         ]}
         className="mb-4"
       />
-      <Link href="/blog" className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+      <Link href="/blog" className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:underline">
         ← Back to Blog
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">

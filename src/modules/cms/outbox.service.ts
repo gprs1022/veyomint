@@ -66,6 +66,9 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
   >;
 
   if (!apiKey) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(`RESEND_API_KEY is missing in production; cannot dispatch ${jobType}`);
+    }
     if (process.env.NODE_ENV === "development" && jobType === "SEND_EMAIL_VERIFICATION") {
       const verifyToken = String(data.verifyToken ?? "");
       if (verifyToken) {
