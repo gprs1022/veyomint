@@ -29,20 +29,25 @@ function loadRazorpay(): Promise<boolean> {
 const INPUT_CLASS =
   "mt-1 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--focus-ring)] focus:outline-none";
 
-export function StoreCheckoutClient() {
+export function StoreCheckoutClient({
+  initialUser,
+}: {
+  initialUser: { name: string; email: string };
+}) {
   const { items, subtotalMinor, clearCart } = useStoreCart();
   const idempotencyKey = useMemo(
     () => (typeof crypto !== "undefined" && crypto.randomUUID ? `vst_${crypto.randomUUID()}` : `vst_${Date.now()}`),
     [],
   );
 
+  const nameParts = initialUser.name.trim().split(/\s+/);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountMinor: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [form, setForm] = useState({
-    buyerFirstName: "",
-    buyerLastName: "",
-    buyerEmail: "",
+    buyerFirstName: nameParts[0] ?? "",
+    buyerLastName: nameParts.slice(1).join(" "),
+    buyerEmail: initialUser.email,
     buyerPhone: "",
     buyerState: "",
     orderNotes: "",
@@ -243,10 +248,11 @@ export function StoreCheckoutClient() {
             <label htmlFor="store-email" className="block text-xs font-medium text-[var(--text-secondary)]">Email (license &amp; download link) *</label>
             <input id="store-email" type="email" required value={form.buyerEmail} onChange={(e) => setForm((p) => ({ ...p, buyerEmail: e.target.value }))} className={INPUT_CLASS} />
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-              Your license key &amp; downloads link to this email.{" "}
-              <Link href="/login?callbackUrl=/store/account" className="text-[var(--accent-tech-ink)] hover:underline">
-                Have an account? Sign in
+              Linked to your signed-in account for instant access anytime under{" "}
+              <Link href="/store/account" className="text-[var(--accent-tech-ink)] hover:underline">
+                My Downloads
               </Link>
+              .
             </p>
           </div>
           <div>

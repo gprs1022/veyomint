@@ -19,10 +19,20 @@ export default async function StoreAccountPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-bold">My Downloads &amp; Licenses</h1>
-      <p className="mt-1 text-sm text-[var(--text-secondary)]">
-        Signed in as <strong>{session.user.email}</strong>. Downloads are securely gated by your active license key.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">My Downloads &amp; Licenses</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Signed in as <strong>{session.user.email}</strong>. Downloads are securely gated by your active license key.
+          </p>
+        </div>
+        <Link
+          href="/academy/dashboard"
+          className="rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+        >
+          My Academy Courses
+        </Link>
+      </div>
 
       {licenses.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center">

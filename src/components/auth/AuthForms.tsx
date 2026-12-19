@@ -183,12 +183,12 @@ export function LoginForm({ callbackUrl, initialEmail = "", verified = false }: 
       </button>
 
       <p className="text-center text-sm text-[var(--text-muted)]">
-        New to Veyomint Academy?{" "}
+        {callbackUrl?.startsWith("/store") ? "New to Veyomint Store?" : "New to Veyomint?"}{" "}
         <Link
           href={callbackUrl ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/register"}
           className="font-medium text-[var(--accent-creative-ink)] hover:underline"
         >
-          Create a student account
+          {callbackUrl?.startsWith("/store") ? "Create a Store account" : "Create an account"}
         </Link>
       </p>
     </form>

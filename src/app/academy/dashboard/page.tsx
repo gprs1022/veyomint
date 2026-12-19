@@ -66,6 +66,12 @@ export default async function AcademyDashboardPage() {
             Profile &amp; Security
           </Link>
           <Link
+            href="/store/account"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-tech)] bg-[var(--accent-tech-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-tech-ink)] hover:opacity-90"
+          >
+            My Store Downloads
+          </Link>
+          <Link
             href="/academy"
             className="rounded-lg bg-[var(--accent-creative)] px-3.5 py-2 text-xs font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
           >
