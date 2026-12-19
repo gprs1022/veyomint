@@ -237,7 +237,9 @@ export function CreatorApplicationForm({
 
       <div>
         <label htmlFor="creator-bio" className="block text-xs font-semibold text-[var(--text-secondary)]">
-          Experience, Studio Mic / Equipment &amp; Turnaround *
+          {isVoice
+            ? "Experience, Studio Mic / Equipment & Turnaround *"
+            : "Writing Experience, Word Count & Turnaround *"}
         </label>
         <textarea
           id="creator-bio"
