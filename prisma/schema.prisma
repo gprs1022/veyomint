@@ -1097,3 +1097,222 @@ model RedirectRule {
   @@index([isActive, fromPath], map: "idx_redirect_rules_active")
   @@map("redirect_rules")
 }
+
+// ==================================================================
+// STORE SUBDOMAIN MODULE (store.veyomint.com)
+// ==================================================================
+
+enum StoreAssetCategory {
+  CHARACTER_RIG
+  PSD_BACKGROUND
+  HORROR_BG
+  ANIMATION_ASSET
+  INTRO_SCENE
+  BUNDLE
+}
+
+enum StoreDiscountType {
+  PERCENT
+  FIXED_MINOR
+}
+
+enum StoreOrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+model StoreAsset {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String             @unique
+  sku              String             @unique
+  title            String
+  category         StoreAssetCategory
+  shortDesc        String             @map("short_desc")
+  descriptionMd    String             @map("description_md")
+  priceMinor       Int                @map("price_minor")
+  compareAtMinor   Int?               @map("compare_at_minor")
+  currency         String             @default("INR") @db.Char(3)
+  formatLabel      String             @map("format_label")
+  qualityLabel     String             @default("4K HD (3840x2160)") @map("quality_label")
+  fileSizeLabel    String             @default("") @map("file_size_label")
+  itemCountLabel   String             @default("") @map("item_count_label")
+  thumbnailUrl     String             @map("thumbnail_url")
+  previewGifUrl    String?            @map("preview_gif_url")
+  galleryJson      Json               @default("[]") @map("gallery_json")
+  downloadUrlOrKey String?            @map("download_url_or_key")
+  maxDownloads     Int                @default(5) @map("max_downloads")
+  badgeText        String?            @map("badge_text")
+  featured         Boolean            @default(false)
+  ratingAvg        Float              @default(0) @map("rating_avg")
+  reviewCount      Int                @default(0) @map("review_count")
+  status           PublishStatus      @default(DRAFT)
+  sortOrder        Int                @default(0) @map("sort_order")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  orderItems StoreOrderItem[]
+  licenses   AssetLicense[]
+  reviews    StoreReview[]
+
+  @@index([status, category, sortOrder], map: "idx_store_assets_catalog")
+  @@index([status, featured], map: "idx_store_assets_featured")
+  @@map("store_assets")
+}
+
+model StoreCoupon {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String            @unique
+  description   String            @default("")
+  discountType  StoreDiscountType @map("discount_type")
+  discountValue Int               @map("discount_value")
+  minOrderMinor Int               @default(0) @map("min_order_minor")
+  maxUses       Int?              @map("max_uses")
+  usedCount     Int               @default(0) @map("used_count")
+  expiresAt     DateTime?         @map("expires_at") @db.Timestamptz
+  isActive      Boolean           @default(true) @map("is_active")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  orders StoreOrder[]
+
+  @@index([isActive, code], map: "idx_store_coupons_active")
+  @@map("store_coupons")
+}
+
+model StoreOrder {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNumber       String           @unique @map("order_number")
+  idempotencyKey    String           @unique @map("idempotency_key")
+  userId            String?          @map("user_id") @db.Uuid
+  buyerFirstName    String           @map("buyer_first_name")
+  buyerLastName     String           @default("") @map("buyer_last_name")
+  buyerEmail        String           @map("buyer_email")
+  buyerPhone        String           @map("buyer_phone")
+  buyerState        String           @default("") @map("buyer_state")
+  orderNotes        String?          @map("order_notes")
+  couponId          String?          @map("coupon_id") @db.Uuid
+  couponCode        String?          @map("coupon_code")
+  subtotalMinor     Int              @map("subtotal_minor")
+  discountMinor     Int              @default(0) @map("discount_minor")
+  totalAmountMinor  Int              @map("total_amount_minor")
+  currency          String           @default("INR") @db.Char(3)
+  providerOrderId   String?          @unique @map("provider_order_id")
+  providerPaymentId String?          @map("provider_payment_id")
+  status            StoreOrderStatus @default(PENDING)
+  failureReason     String?          @map("failure_reason")
+  paidAt            DateTime?        @map("paid_at") @db.Timestamptz
+  refundedAt        DateTime?        @map("refunded_at") @db.Timestamptz
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  coupon   StoreCoupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items    StoreOrderItem[]
+  licenses AssetLicense[]
+
+  @@index([buyerEmail, status], map: "idx_store_orders_email")
+  @@index([userId, status], map: "idx_store_orders_user")
+  @@index([status, createdAt(sort: Desc)], map: "idx_store_orders_status")
+  @@map("store_orders")
+}
+
+model StoreOrderItem {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId        String   @map("order_id") @db.Uuid
+  assetId        String   @map("asset_id") @db.Uuid
+  titleSnapshot  String   @map("title_snapshot")
+  skuSnapshot    String   @map("sku_snapshot")
+  unitPriceMinor Int      @map("unit_price_minor")
+  currency       String   @default("INR") @db.Char(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  order StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  asset StoreAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@index([orderId], map: "idx_store_order_items_order")
+  @@index([assetId], map: "idx_store_order_items_asset")
+  @@map("store_order_items")
+}
+
+model AssetLicense {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  licenseCode   String   @unique @map("license_code")
+  assetId       String   @map("asset_id") @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
+  buyerName     String   @map("buyer_name")
+  buyerEmail    String   @map("buyer_email")
+  downloadCount Int      @default(0) @map("download_count")
+  maxDownloads  Int      @default(5) @map("max_downloads")
+  isRevoked     Boolean  @default(false) @map("is_revoked")
+  issuedAt      DateTime @default(now()) @map("issued_at") @db.Timestamptz
+
+  asset StoreAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  order StoreOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([buyerEmail], map: "idx_asset_licenses_email")
+  @@index([orderId], map: "idx_asset_licenses_order")
+  @@map("asset_licenses")
+}
+
+model StoreReview {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assetId      String   @map("asset_id") @db.Uuid
+  reviewerName String   @map("reviewer_name")
+  rating       Int
+  comment      String
+  verified     Boolean  @default(true)
+  isPublished  Boolean  @default(true) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  asset StoreAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, isPublished], map: "idx_store_reviews_asset")
+  @@map("store_reviews")
+}
+
+model VoiceArtist {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String   @unique
+  name           String
+  gender         String
+  languagesJson  Json     @default("[]") @map("languages_json")
+  stylesJson     Json     @default("[]") @map("styles_json")
+  ratePerMinMinor Int     @map("rate_per_min_minor")
+  currency       String   @default("INR") @db.Char(3)
+  avatarUrl      String?  @map("avatar_url")
+  sampleAudioUrl String?  @map("sample_audio_url")
+  goodFor        String   @default("") @map("good_for")
+  ratingAvg      Float    @default(0) @map("rating_avg")
+  reviewCount    Int      @default(0) @map("review_count")
+  whatsappNote   String?  @map("whatsapp_note")
+  isActive       Boolean  @default(true) @map("is_active")
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isActive, sortOrder], map: "idx_voice_artists_active")
+  @@map("voice_artists")
+}
+
+model ScriptWriter {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String   @unique
+  name               String
+  category           String
+  ratePerScriptMinor Int      @map("rate_per_script_minor")
+  wordCountLabel     String   @default("4000 Words") @map("word_count_label")
+  summary            String
+  avatarUrl          String?  @map("avatar_url")
+  highlightsJson     Json     @default("[]") @map("highlights_json")
+  samplePagesJson    Json     @default("[]") @map("sample_pages_json")
+  couponTag          String?  @map("coupon_tag")
+  isActive           Boolean  @default(true) @map("is_active")
+  sortOrder          Int      @default(0) @map("sort_order")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isActive, sortOrder], map: "idx_script_writers_active")
+  @@map("script_writers")
+}

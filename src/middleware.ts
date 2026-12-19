@@ -25,7 +25,13 @@ const NOINDEX_PREFIXES = [
   "/reset-password",
   "/verify-email",
   "/certificates",
+  "/store/cart",
+  "/store/checkout",
+  "/store/account",
 ];
+
+const STORE_HOSTS = new Set(["store.veyomint.com", "store.localhost:3000"]);
+const STORE_PASSTHROUGH_PREFIXES = ["/store", "/api", "/_next", "/login", "/register", "/creative"];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
@@ -39,6 +45,22 @@ export function middleware(req: NextRequest) {
   requestHeaders.set("x-request-id", requestId);
 
   const { pathname, search } = req.nextUrl;
+  const host = (req.headers.get("host") ?? "").toLowerCase();
+  const isStoreSubdomain = STORE_HOSTS.has(host) || host.startsWith("store.veyomint.");
+
+  if (isStoreSubdomain && !matchesPrefix(pathname, STORE_PASSTHROUGH_PREFIXES)) {
+    const rewriteUrl = req.nextUrl.clone();
+    rewriteUrl.pathname = pathname === "/" ? "/store" : `/store${pathname}`;
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    });
+    rewriteResponse.headers.set("x-request-id", requestId);
+    if (matchesPrefix(rewriteUrl.pathname, NOINDEX_PREFIXES)) {
+      rewriteResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return rewriteResponse;
+  }
+
   const requiresAuthCookie = matchesPrefix(pathname, PROTECTED_PAGE_PREFIXES);
   const isNoIndexRoute = matchesPrefix(pathname, NOINDEX_PREFIXES);
 

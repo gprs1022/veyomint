@@ -8,6 +8,7 @@ import {
   Globe2,
   GraduationCap,
   ShieldAlert,
+  ShoppingBag,
 } from "lucide-react";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
@@ -84,6 +85,13 @@ export default async function SuperAdminLayout({
           >
             <Globe2 className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
             SEO &amp; Local Search
+          </Link>
+          <Link
+            href="/admin/store"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            <ShoppingBag className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+            Creative Store
           </Link>
           <Link
             href="/"

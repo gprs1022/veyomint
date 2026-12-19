@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ExternalLink, FileText, GraduationCap, LayoutDashboard } from "lucide-react";
+import { ExternalLink, FileText, GraduationCap, LayoutDashboard, ShoppingBag } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
@@ -70,6 +70,13 @@ export default async function AdminLayout({
           >
             <FileText className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
             Website CMS
+          </Link>
+          <Link
+            href="/admin/store"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            <ShoppingBag className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+            Creative Store
           </Link>
           <Link
             href="/super-admin"

@@ -28,6 +28,7 @@ export interface AuthenticatedSession {
 }
 
 export function buildSessionCookieOptions(expiresAt: Date) {
+  const cookieDomain = process.env.AUTH_COOKIE_DOMAIN?.trim();
   return {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
@@ -35,6 +36,7 @@ export function buildSessionCookieOptions(expiresAt: Date) {
     sameSite: "lax" as const,
     path: "/",
     expires: expiresAt,
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
   };
 }
 

@@ -6,6 +6,7 @@ import {
   fulfillPaidOrder,
   processOrderRefund,
 } from "@/modules/billing/billing.service";
+import { fulfillStoreOrderTransaction } from "@/modules/store/store.service";
 import {
   type PaymentProvider,
   RazorpayPaymentProvider,
@@ -78,6 +79,18 @@ export async function handleRazorpayWebhook(params: {
     });
 
     if (!order) {
+      const storeOrder = await prisma.storeOrder.findUnique({
+        where: { providerOrderId: paymentEntity.order_id },
+        select: { id: true },
+      });
+      if (storeOrder) {
+        await fulfillStoreOrderTransaction({
+          orderId: storeOrder.id,
+          providerOrderId: paymentEntity.order_id,
+          providerPaymentId: paymentEntity.id,
+        });
+        return { handled: true, scope: "store", eventType };
+      }
       logger.warn({ providerOrderId: paymentEntity.order_id }, "Webhook for unknown order");
       return { handled: false, reason: "Order not found" };
     }
