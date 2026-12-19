@@ -149,11 +149,12 @@ export default async function EnrolledCourseWorkspacePage({
         </div>
       </section>
 
-      {community.communityNotes && (
-        <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-          <strong>Batch note:</strong> {community.communityNotes}
-        </p>
-      )}
+      {community.communityNotes &&
+        !community.communityNotes.includes("/admin/academy") && (
+          <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+            <strong>Batch note:</strong> {community.communityNotes}
+          </p>
+        )}
 
       {/* 2. Regular Classes (Live Schedule & Recordings) */}
       <section className="mt-10 space-y-6">

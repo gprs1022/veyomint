@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { PrintReceiptButton } from "@/components/academy/PrintReceiptButton";
 
 export const dynamic = "force-dynamic";
 
@@ -102,9 +103,12 @@ export default async function StudentBillingPage() {
       </section>
 
       <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-        <div className="flex items-center gap-2">
-          <Receipt className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-          <h2 className="text-lg font-bold">Payment Receipts</h2>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+            <h2 className="text-lg font-bold">Payment Receipts</h2>
+          </div>
+          {orders.length > 0 && <PrintReceiptButton />}
         </div>
 
         {orders.length === 0 ? (

@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Careers at Veyomint",
+  title: "Careers",
   description:
     "Open software engineering, AI automation, and 2D/3D animation opportunities at Veyomint.",
   path: "/careers",
@@ -34,7 +34,7 @@ export default async function CareersPage() {
       )}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Careers" }]} className="mb-6" />
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)]">
           Careers at Veyomint
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Build With Us</h1>
@@ -70,7 +70,7 @@ export default async function CareersPage() {
                   {job.department} • {job.locationType} • {job.employmentType}
                 </p>
               </div>
-              <span className="text-sm font-semibold text-cyan-300">Apply →</span>
+              <span className="text-sm font-semibold text-[var(--accent-tech-ink)]">Apply →</span>
             </Link>
           ))}
         </div>

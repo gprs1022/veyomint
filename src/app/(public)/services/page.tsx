@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Studios & Services — Software, AI, Mobile & Animation",
+  title: "Studios & Services",
   description:
     "Explore Veyomint Technology Studio (mobile apps, Next.js, AI automation, custom software) and Creator Studio (2D/3D animation, motion graphics, video editing).",
   path: "/services",

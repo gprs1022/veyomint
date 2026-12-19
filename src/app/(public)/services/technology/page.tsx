@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Technology Studio — Web, Mobile, Flutter & AI Engineering",
+  title: "Technology Studio — Web, Mobile & AI",
   description:
     "Mobile apps (Flutter & Kotlin), full-stack Next.js & PostgreSQL platforms, custom enterprise software, UI/UX, and AI automation in Noida, Delhi NCR & India.",
   path: "/services/technology",

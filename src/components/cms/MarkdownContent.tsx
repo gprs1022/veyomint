@@ -136,6 +136,22 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       continue;
     }
 
+    if (/^\d+\.\s+/.test(line.trim())) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test((lines[i] ?? "").trim())) {
+        items.push((lines[i] ?? "").trim().replace(/^\d+\.\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} className="my-4 list-decimal space-y-2 pl-6 text-[var(--text-secondary)]">
+          {items.map((item, idx) => (
+            <li key={idx}>{renderInline(item)}</li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
     if (line.trim() === "") {
       i += 1;
       continue;
@@ -149,6 +165,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       !(lines[i] ?? "").startsWith("#") &&
       !(lines[i] ?? "").trim().startsWith("- ") &&
       !(lines[i] ?? "").trim().startsWith("* ") &&
+      !/^\d+\.\s+/.test((lines[i] ?? "").trim()) &&
       !(lines[i] ?? "").trim().startsWith("```")
     ) {
       paraLines.push(lines[i] ?? "");

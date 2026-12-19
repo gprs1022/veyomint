@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { getPublishedLocations } from "@/modules/seo/seo.repo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Service Locations — Delhi NCR, Noida, Gurugram & Madhya Pradesh",
+  title: "Locations — Delhi NCR & Madhya Pradesh",
   description:
     "Explore Veyomint software engineering, mobile app development, AI automation, and 2D/3D creative services across Noida, Delhi NCR, Gurugram, Bhopal, Indore, and India.",
   path: "/locations",

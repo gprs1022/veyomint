@@ -44,12 +44,12 @@ export default async function ProductPrivacyPage({
       />
       <Link
         href={`/products/${product.slug}`}
-        className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"
+        className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:underline"
       >
         ← Back to {product.name}
       </Link>
 
-      <h1 className="mt-4 text-3xl font-bold">Privacy Policy: {product.name}</h1>
+      <h1 className="mt-4 text-3xl font-bold">Privacy Policy — {product.name}</h1>
       <div className="mt-3 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
         {policy.effectiveDate && <span>Effective Date: {policy.effectiveDate}</span>}
         {policy.lastReviewed && <span>Last Reviewed: {policy.lastReviewed}</span>}
@@ -60,12 +60,12 @@ export default async function ProductPrivacyPage({
 
       <div className="mt-5 flex flex-wrap gap-2 text-xs">
         {policy.dataCollected.length === 0 && (
-          <span className="rounded-full bg-emerald-400/15 px-3 py-1 font-semibold text-emerald-300">
+          <span className="rounded-full bg-[var(--accent-creative-bg)] px-3 py-1 font-semibold text-[var(--accent-creative-ink)]">
             Zero Personal Data Collected
           </span>
         )}
         {policy.coppaCompliant && (
-          <span className="rounded-full bg-cyan-400/15 px-3 py-1 font-semibold text-cyan-200">
+          <span className="rounded-full bg-[var(--accent-tech-bg)] px-3 py-1 font-semibold text-[var(--accent-tech-ink)]">
             COPPA / Families Compliant
           </span>
         )}

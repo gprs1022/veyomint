@@ -43,15 +43,15 @@ export default async function ProductSupportPage({
       />
       <Link
         href={`/products/${product.slug}`}
-        className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"
+        className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:underline"
       >
         ← Back to {product.name}
       </Link>
 
-      <h1 className="mt-4 text-3xl font-bold">Support: {product.name}</h1>
+      <h1 className="mt-4 text-3xl font-bold">Support — {product.name}</h1>
       <p className="mt-2 text-sm text-[var(--text-secondary)]">
         Direct support email:{" "}
-        <a href={`mailto:${product.supportEmail}`} className="text-cyan-300 underline">
+        <a href={`mailto:${product.supportEmail}`} className="text-[var(--accent-tech-ink)] underline">
           {product.supportEmail}
         </a>
       </p>
