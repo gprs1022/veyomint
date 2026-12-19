@@ -69,6 +69,8 @@ export default function VerifyLicensePage() {
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input
+          id="license-code-input"
+          name="licenseCode"
           type="text"
           required
           value={code}

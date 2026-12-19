@@ -38,7 +38,7 @@ export function StoreCheckoutClient() {
 
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountMinor: number } | null>(null);
-  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [couponMsg, setCouponMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [form, setForm] = useState({
     buyerFirstName: "",
     buyerLastName: "",
@@ -73,13 +73,16 @@ export function StoreCheckoutClient() {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setCouponMsg(json?.error?.message ?? "Invalid coupon code.");
+        setCouponMsg({ text: json?.error?.message ?? "Invalid coupon code.", isError: true });
         return;
       }
       setAppliedCoupon({ code: json.data.code, discountMinor: json.data.discountMinor });
-      setCouponMsg(`Applied ${json.data.code} (-${formatMinorCurrency(json.data.discountMinor, "INR")})`);
+      setCouponMsg({
+        text: `Applied ${json.data.code} (-${formatMinorCurrency(json.data.discountMinor, "INR")})`,
+        isError: false,
+      });
     } catch {
-      setCouponMsg("Unable to validate coupon right now.");
+      setCouponMsg({ text: "Unable to validate coupon right now.", isError: true });
     }
   }
 
@@ -288,7 +291,18 @@ export function StoreCheckoutClient() {
               Apply
             </button>
           </div>
-          {couponMsg && <p className="mt-1.5 text-[11px] text-[var(--accent-creative-ink)]">{couponMsg}</p>}
+          {couponMsg && (
+            <p
+              role={couponMsg.isError ? "alert" : "status"}
+              className={`mt-1.5 text-[11px] font-medium ${
+                couponMsg.isError
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-[var(--accent-creative-ink)]"
+              }`}
+            >
+              {couponMsg.text}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-4 text-sm">

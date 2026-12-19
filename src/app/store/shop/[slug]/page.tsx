@@ -134,7 +134,7 @@ export default async function StoreAssetDetailPage({
             </div>
 
             <ul className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" /> Instant commercial license key (`XXXX-XXXX-XXXX-XXXX`)</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" /> Instant commercial license key (<code className="font-mono text-[11px]">XXXX-XXXX-XXXX-XXXX</code>)</li>
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" /> Public YouTube copyright claim verification support</li>
             </ul>
           </div>

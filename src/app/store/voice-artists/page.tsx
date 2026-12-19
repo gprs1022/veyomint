@@ -29,7 +29,7 @@ export default async function VoiceArtistsPage() {
           <Mic2 className="mx-auto h-8 w-8 text-[var(--accent-tech-ink)]" aria-hidden="true" />
           <h2 className="mt-3 text-lg font-bold">Verified Roster Onboarding</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-[var(--text-muted)]">
-            We only publish verified voice artists with authentic studio demos. Add artists from <code className="font-mono">/admin/store</code> or apply to join our roster.
+            We only publish verified voice artists with authentic studio demos. Apply above to join our roster.
           </p>
         </div>
       ) : (

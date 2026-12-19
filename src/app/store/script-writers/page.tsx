@@ -29,7 +29,7 @@ export default async function ScriptWritersPage() {
           <FileText className="mx-auto h-8 w-8 text-[var(--accent-creative-ink)]" aria-hidden="true" />
           <h2 className="mt-3 text-lg font-bold">Verified Writers Onboarding</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-[var(--text-muted)]">
-            We only publish verified script writers with original A4 sample pages. Add writers from <code className="font-mono">/admin/store</code>.
+            We only publish verified script writers with original A4 sample pages. Apply above to join our roster.
           </p>
         </div>
       ) : (

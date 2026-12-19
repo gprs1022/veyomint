@@ -125,7 +125,7 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Store Manager (`store.veyomint.com`)</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Store Manager — store.veyomint.com</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">Manage digital assets, promo coupons, license keys, voice artists, and script writers.</p>
       </div>
 

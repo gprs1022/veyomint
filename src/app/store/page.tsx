@@ -70,7 +70,7 @@ export default async function StoreHomePage() {
         </div>
         {featuredAssets.length === 0 ? (
           <p className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
-            Store catalog is being stocked. Check back soon or add assets from <code className="font-mono">/admin/store</code>.
+            New creator assets and production packs are being added shortly. Check back soon!
           </p>
         ) : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
