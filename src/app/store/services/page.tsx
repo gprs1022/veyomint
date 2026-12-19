@@ -30,12 +30,12 @@ export default function StoreServicesRateCardPage() {
       </div>
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <a
-          href="https://veyomint.com/contact?studio=creative"
+        <Link
+          href="/contact?studio=creative&service=2d-animation"
           className="rounded-lg bg-[var(--accent-creative)] px-5 py-3 text-sm font-semibold text-[var(--text-inverse)]"
         >
           Request Custom Quote
-        </a>
+        </Link>
         <Link
           href="/store/shop"
           className="rounded-lg border border-[var(--border-medium)] px-5 py-3 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"

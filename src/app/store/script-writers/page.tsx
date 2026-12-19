@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FileText } from "lucide-react";
 import { listActiveScriptWriters } from "@/modules/store/store.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
@@ -16,12 +17,12 @@ export default async function ScriptWritersPage() {
             Retention-structured scripts for horror suspense, Indian folklore, moral drama, and YouTube stories.
           </p>
         </div>
-        <a
-          href="https://veyomint.com/contact?studio=creative"
-          className="rounded-lg border border-[var(--border-medium)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+        <Link
+          href="/store/script-writers/apply"
+          className="rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
         >
           Apply as Script Writer
-        </a>
+        </Link>
       </div>
 
       {writers.length === 0 ? (
@@ -29,8 +30,14 @@ export default async function ScriptWritersPage() {
           <FileText className="mx-auto h-8 w-8 text-[var(--accent-creative-ink)]" aria-hidden="true" />
           <h2 className="mt-3 text-lg font-bold">Verified Writers Onboarding</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-[var(--text-muted)]">
-            We only publish verified script writers with original A4 sample pages. Apply above to join our roster.
+            We only publish verified script writers with original A4 sample pages. Apply below to join our roster.
           </p>
+          <Link
+            href="/store/script-writers/apply"
+            className="mt-5 inline-flex rounded-lg bg-[var(--accent-creative)] px-5 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
+          >
+            Submit Script Writer Application
+          </Link>
         </div>
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2">

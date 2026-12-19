@@ -24,6 +24,11 @@ export default async function StoreAssetDetailPage({
       ? Math.round(((asset.compareAtMinor - asset.priceMinor) / asset.compareAtMinor) * 100)
       : 0;
 
+  const isCharacterSheet =
+    asset.category === "CHARACTER_RIG" ||
+    asset.category === "BUNDLE" ||
+    asset.category === "ANIMATION_ASSET";
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <Link href="/store/shop" className="text-xs font-semibold text-[var(--accent-tech-ink)] hover:underline">
@@ -32,7 +37,7 @@ export default async function StoreAssetDetailPage({
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] ${isCharacterSheet ? "bg-slate-900/90" : "bg-[var(--bg-surface)]"}`}>
             <Image
               src={asset.thumbnailUrl}
               alt={asset.title}
@@ -40,7 +45,7 @@ export default async function StoreAssetDetailPage({
               priority
               sizes="(max-width: 1024px) 100vw, 680px"
               unoptimized={asset.thumbnailUrl.startsWith("http") || asset.thumbnailUrl.startsWith("/api/media/")}
-              className="object-cover"
+              className={isCharacterSheet ? "object-contain p-3" : "object-cover"}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10 opacity-35">
               <span className="-rotate-12 text-lg font-black uppercase tracking-[0.35em] text-white/80">Veyomint</span>
@@ -48,10 +53,7 @@ export default async function StoreAssetDetailPage({
           </div>
 
           <section className="mt-8">
-            <h2 className="text-xl font-bold">Overview &amp; Package Details</h2>
-            <div className="mt-3">
-              <MarkdownContent markdown={asset.descriptionMd} />
-            </div>
+            <MarkdownContent markdown={asset.descriptionMd} />
           </section>
 
           <section className="mt-8 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-xs">

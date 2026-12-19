@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, Tag } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Tag, X } from "lucide-react";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
 
@@ -242,6 +242,12 @@ export function StoreCheckoutClient() {
           <div>
             <label htmlFor="store-email" className="block text-xs font-medium text-[var(--text-secondary)]">Email (license &amp; download link) *</label>
             <input id="store-email" type="email" required value={form.buyerEmail} onChange={(e) => setForm((p) => ({ ...p, buyerEmail: e.target.value }))} className={INPUT_CLASS} />
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              Your license key &amp; downloads link to this email.{" "}
+              <Link href="/login?callbackUrl=/store/account" className="text-[var(--accent-tech-ink)] hover:underline">
+                Have an account? Sign in
+              </Link>
+            </p>
           </div>
           <div>
             <label htmlFor="store-phone" className="block text-xs font-medium text-[var(--text-secondary)]">WhatsApp / Phone *</label>
@@ -279,18 +285,38 @@ export function StoreCheckoutClient() {
           <label htmlFor="store-coupon" className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
             <Tag className="h-3.5 w-3.5" aria-hidden="true" /> Promo Coupon (1 per order)
           </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              id="store-coupon"
-              value={couponInput}
-              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-              placeholder="ENTER CODE"
-              className="w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs uppercase"
-            />
-            <button type="button" onClick={applyCoupon} className="shrink-0 rounded-lg border border-[var(--border-medium)] px-3 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
-              Apply
-            </button>
-          </div>
+          {appliedCoupon ? (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-3 py-2 text-xs">
+              <span className="font-[var(--font-jetbrains-mono)] font-bold text-[var(--accent-creative-ink)]">
+                {appliedCoupon.code} (-{formatMinorCurrency(appliedCoupon.discountMinor, "INR")})
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedCoupon(null);
+                  setCouponInput("");
+                  setCouponMsg(null);
+                }}
+                aria-label={`Remove coupon ${appliedCoupon.code}`}
+                className="inline-flex items-center gap-1 rounded border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+              >
+                <X className="h-3 w-3" aria-hidden="true" /> Remove
+              </button>
+            </div>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <input
+                id="store-coupon"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="ENTER CODE"
+                className="w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs uppercase"
+              />
+              <button type="button" onClick={applyCoupon} className="shrink-0 rounded-lg border border-[var(--border-medium)] px-3 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
+                Apply
+              </button>
+            </div>
+          )}
           {couponMsg && (
             <p
               role={couponMsg.isError ? "alert" : "status"}

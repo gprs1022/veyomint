@@ -1,7 +1,7 @@
 import { PublishStatus, StoreAssetCategory, StoreDiscountType } from "@prisma/client";
 import { prisma } from "../src/lib/db";
 
-const SAMPLE_ASSETS = [
+const STORE_ASSETS = [
   {
     slug: "kaala-chakra-horror-bg-pack",
     sku: "VEY-HBG01",
@@ -10,16 +10,16 @@ const SAMPLE_ASSETS = [
     shortDesc: "Atmospheric Indian horror backgrounds inspired by @ScaryCrow-v8v's 456K+ view flagship episode.",
     descriptionMd: [
       "## Package Overview",
-      "Production-style sample listing created from Sandeep Singh's verified portfolio artwork (`@ScaryCrow-v8v`).",
-      "- **Use cases:** Horror storytelling, suspense intros, YouTube thumbnails",
-      "- **Format:** Layered PSD / High-res artwork (upload final `.zip` from `/admin/store`)",
-      "- **License:** Commercial single-channel license included (`XXXX-XXXX-XXXX-XXXX`)",
+      "Crafted by Veyomint Creator Studio for horror storytellers, paranormal YouTube episodes, and suspense intros.",
+      "- **Use cases:** Horror storytelling, suspense intros, high-CTR thumbnails",
+      "- **Format:** Layered PSD / High-res artwork ready for camera zoom & parallax",
+      "- **License:** Commercial single-channel license key included (`XXXX-XXXX-XXXX-XXXX`)",
     ].join("\n"),
     priceMinor: 49900,
     compareAtMinor: 99900,
     formatLabel: "PSD (Adobe Photoshop)",
     qualityLabel: "4K HD (3840x2160)",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "4K Layered Pack",
     itemCountLabel: "Horror Scene Pack",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/projects/scary-kaala-chakra.png",
     badgeText: "Flagship",
@@ -35,14 +35,14 @@ const SAMPLE_ASSETS = [
     descriptionMd: [
       "## Character Rig Highlights",
       "- 4-Pose production turnaround sheet for mythological & folk storytelling",
-      "- Clean Adobe Animate CC vector proportions",
-      "- Ready to attach final `.fla` download package inside `/admin/store`",
+      "- Clean Adobe Animate CC vector proportions ready for rigging and acting",
+      "- Includes instant commercial license key on checkout",
     ].join("\n"),
     priceMinor: 39900,
     compareAtMinor: 79900,
     formatLabel: "FLA (Adobe Animate)",
     qualityLabel: "Vector / 4K Ready",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "Vector Rig Pack",
     itemCountLabel: "4 Poses",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-sadhu-4pose.png",
     badgeText: "Bestseller",
@@ -58,14 +58,14 @@ const SAMPLE_ASSETS = [
     descriptionMd: [
       "## Character Rig Highlights",
       "- Expressive horror antagonist character sheet from the Scary Crow series",
-      "- Ideal for dramatic close-ups and lip-sync scenes",
+      "- Ideal for dramatic close-ups and Hindi lip-sync scenes",
       "- Commercial license key issued instantly on purchase",
     ].join("\n"),
     priceMinor: 29900,
     compareAtMinor: 59900,
     formatLabel: "FLA (Adobe Animate)",
     qualityLabel: "Vector / 24 FPS",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "Vector Rig Pack",
     itemCountLabel: "Expression Rig",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-tantrik.png",
     badgeText: "Horror",
@@ -77,9 +77,9 @@ const SAMPLE_ASSETS = [
     sku: "VEY-BND01",
     title: "Indian Village & Saree Character Bundle",
     category: StoreAssetCategory.BUNDLE,
-    shortDesc: "Starter character sheet collection featuring Kaveri, Mohan Kisan, Sarpanch Mukhiya, and Ramu Kaka.",
+    shortDesc: "Multi-character sheet collection featuring Kaveri, Mohan Kisan, Sarpanch Mukhiya, and Ramu Kaka.",
     descriptionMd: [
-      "## What's Inside This Sample Bundle",
+      "## What's Inside This Bundle",
       "- **Kaveri** — 3-angle saree pose library",
       "- **Mohan Kisan** — Adobe Animate symbol rig",
       "- **Sarpanch Mukhiya** — Layered turban & shawl character",
@@ -89,10 +89,10 @@ const SAMPLE_ASSETS = [
     compareAtMinor: 199900,
     formatLabel: "FLA Bundle",
     qualityLabel: "Vector / 4K Ready",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "4-Character Pack",
     itemCountLabel: "4 Characters",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-heroine-saree.png",
-    badgeText: "Bundle -50%",
+    badgeText: "Best Value",
     featured: true,
     sortOrder: 4,
   },
@@ -111,7 +111,7 @@ const SAMPLE_ASSETS = [
     compareAtMinor: 69900,
     formatLabel: "PSD (Adobe Photoshop)",
     qualityLabel: "4K HD (3840x2160)",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "4K Layered Pack",
     itemCountLabel: "Palace Scene",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/projects/vidhi-ka-vidhan.png",
     badgeText: "Popular",
@@ -133,7 +133,7 @@ const SAMPLE_ASSETS = [
     compareAtMinor: 39900,
     formatLabel: "FLA / Reference Sheet",
     qualityLabel: "24 FPS Loop",
-    fileSizeLabel: "Sample Listing",
+    fileSizeLabel: "Template Pack",
     itemCountLabel: "8 Frames",
     thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-run-cycle.png",
     badgeText: "Starter",
@@ -143,7 +143,7 @@ const SAMPLE_ASSETS = [
 ];
 
 async function main() {
-  for (const asset of SAMPLE_ASSETS) {
+  for (const asset of STORE_ASSETS) {
     await prisma.storeAsset.upsert({
       where: { sku: asset.sku },
       update: { ...asset, status: PublishStatus.PUBLISHED },
@@ -164,7 +164,7 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${SAMPLE_ASSETS.length} sample store assets + LAUNCH20 coupon.`);
+  console.log(`Updated ${STORE_ASSETS.length} store assets + LAUNCH20 coupon.`);
 }
 
 main()

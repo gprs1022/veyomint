@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Star } from "lucide-react";
-import type { StoreAssetCategory } from "@prisma/client";
+import { StoreAssetCategory } from "@prisma/client";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
@@ -26,8 +26,15 @@ export interface StoreAssetCardData {
   reviewCount: number;
 }
 
+const SHEET_CATEGORIES = new Set<StoreAssetCategory>([
+  StoreAssetCategory.CHARACTER_RIG,
+  StoreAssetCategory.BUNDLE,
+  StoreAssetCategory.ANIMATION_ASSET,
+]);
+
 export function StoreAssetCard({ asset }: { asset: StoreAssetCardData }) {
   const { addItem } = useStoreCart();
+  const isCharacterSheet = SHEET_CATEGORIES.has(asset.category);
   const discountPct =
     asset.compareAtMinor && asset.compareAtMinor > asset.priceMinor
       ? Math.round(((asset.compareAtMinor - asset.priceMinor) / asset.compareAtMinor) * 100)
@@ -35,18 +42,25 @@ export function StoreAssetCard({ asset }: { asset: StoreAssetCardData }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition hover:border-[var(--border-creative)]">
-      <Link href={`/store/shop/${asset.slug}`} className="relative block aspect-video w-full overflow-hidden bg-[var(--bg-canvas)]">
+      <Link
+        href={`/store/shop/${asset.slug}`}
+        className={`relative block aspect-video w-full overflow-hidden ${
+          isCharacterSheet ? "bg-slate-900/90 p-2" : "bg-[var(--bg-canvas)]"
+        }`}
+      >
         <Image
           src={asset.thumbnailUrl}
           alt={asset.title}
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           unoptimized={asset.thumbnailUrl.startsWith("http") || asset.thumbnailUrl.startsWith("/api/media/")}
-          className="object-cover transition duration-300 group-hover:scale-105"
+          className={`transition duration-300 group-hover:scale-105 ${
+            isCharacterSheet ? "object-contain p-1" : "object-cover"
+          }`}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10 opacity-40"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/5 opacity-35"
         >
           <span className="-rotate-12 select-none text-xs font-black uppercase tracking-[0.28em] text-white/80">
             Veyomint

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Mic2 } from "lucide-react";
 import { listActiveVoiceArtists } from "@/modules/store/store.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
@@ -16,12 +17,12 @@ export default async function VoiceArtistsPage() {
             Verified Hindi &amp; regional narrators for horror, moral, documentary, and kids animation.
           </p>
         </div>
-        <a
-          href="https://veyomint.com/contact?studio=creative"
-          className="rounded-lg border border-[var(--border-medium)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+        <Link
+          href="/store/voice-artists/apply"
+          className="rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
         >
           Apply as Voice Artist
-        </a>
+        </Link>
       </div>
 
       {artists.length === 0 ? (
@@ -29,8 +30,14 @@ export default async function VoiceArtistsPage() {
           <Mic2 className="mx-auto h-8 w-8 text-[var(--accent-tech-ink)]" aria-hidden="true" />
           <h2 className="mt-3 text-lg font-bold">Verified Roster Onboarding</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-[var(--text-muted)]">
-            We only publish verified voice artists with authentic studio demos. Apply above to join our roster.
+            We only publish verified voice artists with authentic studio demos. Apply below to join our roster.
           </p>
+          <Link
+            href="/store/voice-artists/apply"
+            className="mt-5 inline-flex rounded-lg bg-[var(--accent-creative)] px-5 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
+          >
+            Submit Voice Demo Application
+          </Link>
         </div>
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2">

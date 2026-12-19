@@ -66,6 +66,18 @@ export default function VerifyLicensePage() {
       <p className="mt-2 text-sm text-[var(--text-secondary)]">
         Enter a 16-character Veyomint Store license key (<code className="font-mono">XXXX-XXXX-XXXX-XXXX</code>) to confirm authentic ownership and commercial rights.
       </p>
+      <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+        Where to find your key? Check your order confirmation email or open <strong>My Downloads</strong>. Need help?{" "}
+        <a
+          href="https://wa.me/918815828455"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[var(--accent-creative-ink)] hover:underline"
+        >
+          WhatsApp Store Support (+91 88158 28455)
+        </a>
+        .
+      </p>
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input
