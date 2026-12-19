@@ -58,6 +58,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
         { label: "All Studios", href: "/services", description: "Complete engineering & creative offer" },
         { label: "Technology Studio", href: "/services/technology", description: "Mobile, Web, SaaS & AI" },
         { label: "Creator Studio", href: "/services/creative", description: "2D/3D Animation & Video" },
+        { label: "Creative Store", href: "/store", description: "Rigs, PSD Backgrounds & Assets" },
       ],
     },
     {

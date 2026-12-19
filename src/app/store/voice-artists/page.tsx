@@ -62,7 +62,7 @@ export default async function VoiceArtistsPage() {
                   <audio controls preload="none" src={artist.sampleAudioUrl} className="mt-4 w-full" />
                 )}
                 <a
-                  href={`https://wa.me/917471178742?text=${encodeURIComponent(`Hi Veyomint, I want to book voice artist ${artist.name}.`)}`}
+                  href={`https://wa.me/918815828455?text=${encodeURIComponent(`Hi Veyomint Creator Studio, I want to book voice artist ${artist.name}.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"

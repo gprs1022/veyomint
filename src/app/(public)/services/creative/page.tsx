@@ -78,7 +78,25 @@ export default async function CreativeStudioPage() {
                   <Film className="h-4 w-4" aria-hidden="true" />
                   Watch Full Productions
                 </Link>
+                <Link
+                  href="/store"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border-tech)] bg-[var(--accent-tech-bg)] px-5 text-sm font-semibold text-[var(--accent-tech-ink)] transition hover:opacity-90"
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  Browse Asset Store
+                </Link>
               </div>
+              <p className="mt-4 text-xs text-[var(--text-muted)]">
+                Creator Studio Direct:{" "}
+                <a
+                  href="https://wa.me/918815828455"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--accent-creative-ink)] hover:underline"
+                >
+                  +91 88158 28455 (WhatsApp / Call)
+                </a>
+              </p>
             </div>
 
             {/* Verified Visual Proof Stack */}

@@ -99,13 +99,22 @@ export default async function ContactPage({
                 <span>{contact.businessEmail}</span>
               </a>
               <a
-                href={`https://wa.me/${contact.whatsappNumberInternational}`}
+                href="https://wa.me/917471178742"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-[var(--border-tech)]"
+              >
+                <MessageSquare className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+                <span>Technology Studio: +91 74711 78742</span>
+              </a>
+              <a
+                href="https://wa.me/918815828455"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3 hover:border-[var(--border-creative)]"
               >
                 <MessageSquare className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-                <span>WhatsApp: {contact.whatsappDisplayNumber}</span>
+                <span>Creator Studio &amp; Store: +91 88158 28455</span>
               </a>
             </div>
           </div>

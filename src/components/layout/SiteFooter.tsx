@@ -20,9 +20,20 @@ export function SiteFooter() {
           <p className="mt-3 text-sm text-[var(--text-muted)]">
             Technology Company &amp; Creator Studio. Idea → Product → Story → Growth.
           </p>
-          <p className="mt-3 text-xs text-[var(--text-muted)]">
-            WhatsApp: +91 74711 78742
-          </p>
+          <div className="mt-3 space-y-1 text-xs text-[var(--text-muted)]">
+            <p>
+              Technology Studio:{" "}
+              <a href="tel:+917471178742" className="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                +91 74711 78742
+              </a>
+            </p>
+            <p>
+              Creator Studio:{" "}
+              <a href="tel:+918815828455" className="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                +91 88158 28455
+              </a>
+            </p>
+          </div>
           <SocialIconRow variant="pill" className="mt-4" />
         </div>
 
@@ -42,6 +53,11 @@ export function SiteFooter() {
             <li>
               <Link href="/services/creative" className="hover:text-[var(--text-primary)]">
                 Creator Studio
+              </Link>
+            </li>
+            <li>
+              <Link href="/store" className="font-medium text-[var(--accent-tech-ink)] hover:opacity-80">
+                Creative Store
               </Link>
             </li>
             <li>
