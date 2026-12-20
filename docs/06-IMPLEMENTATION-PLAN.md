@@ -2,6 +2,8 @@
 
 This is the authoritative, execution-ready build plan uniting all engineering and design specs (`docs/01`–`07`). Build `d:\veyomint` in strict sequential phases—never start the next phase until the current phase passes its verification gate.
 
+> **Accounts & access (next build):** [Veyomint-Final.md](./Veyomint-Final.md) defines the target product. Detailed phase **A–F** deliverables, gates, and PR order live in **[12-VEYOMINT-FINAL-EXECUTION-PLAN.md](./12-VEYOMINT-FINAL-EXECUTION-PLAN.md)**. Phases **0–5** below are the original platform build (already completed).
+
 ---
 
 ## 0. Target Package Stack & Tooling
@@ -158,3 +160,20 @@ This is the authoritative, execution-ready build plan uniting all engineering an
 | **Phase 5** | Anti-slop audit, Playwright live-DB E2E & production build | **Verified Locally** (live deployment pending) | `typecheck`, `lint`, `vitest` (`26/26`), `playwright` (`7/7`), `next build` |
 
 See [08-LAUNCH-CHECKLIST.md](./08-LAUNCH-CHECKLIST.md) for the granular completed vs. remaining launch checklist.
+
+---
+
+## 3. Veyomint-Final roadmap (Phases A–F) — not started
+
+| Phase | Summary | Status |
+| --- | --- | --- |
+| **A** | `USER` + `CustomerRole` + `staffAcademyId` migration | **Code ready** — run `prisma migrate deploy` on staging/prod |
+| **B** | Signup interests, `resolvePostLoginPath`, `/account`, interests API | **Implemented** — Vitest `51/51` |
+| **C** | Staff scope from `staffAcademyId`; rosters by enrollment | **Implemented** |
+| **D** | Super Admin Users + `PATCH .../access` | **Implemented** — see [13-VEYOMINT-FINAL-COMPLETION-REPORT.md](./13-VEYOMINT-FINAL-COMPLETION-REPORT.md) |
+| **E** | Google sign-in + profile link/unlink | **Implemented** (OAuth env + Profile link/unlink deferred) |
+| **F** | Store verify, refunds/licenses, coupon floor, quota/seat hardening | **Mostly implemented** (seat hold + webhook `order.paid` deferred) |
+
+Full local verification and browser notes: **[13-VEYOMINT-FINAL-COMPLETION-REPORT.md](./13-VEYOMINT-FINAL-COMPLETION-REPORT.md)**.
+
+**Do not implement** until the execution plan is approved and the current phase gate is defined. Partial local work from an exploratory session should be reconciled (finish A gate or revert) before Phase B.

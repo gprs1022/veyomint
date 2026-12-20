@@ -1,0 +1,27 @@
+---
+description: UI craft anti-slop (heydamir/unslop) — apply when editing screens and styles
+globs: "**/*.{tsx,jsx,css}"
+alwaysApply: false
+---
+
+# Unslop UI craft (Veyomint)
+
+Derived from [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0). Full workflow: `vendor/unslop/skills/unslop/SKILL.md` and `docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md`.
+
+## Banned tells (fix on sight)
+
+- Purple/blue hero gradients, gradient text, colored glows, radial blobs behind copy, neon borders
+- Emoji as icons or section labels; uppercase tracked eyebrow pills ("NEW ✨")
+- Generic headlines ("Supercharge your workflow"), three identical feature cards with stock icons
+- Arbitrary spacing (`mt-[13px]`), rainbow text colors, pulsing decorations without purpose
+
+## Required craft
+
+- **4px spacing rhythm**; align icon columns and label baselines in nav/lists
+- **One accent** in chrome; rich color only in deliberate content moments (charts, product imagery)
+- **Veyomint tokens** — no one-off hex outside the theme
+- **Lucide (or existing set)** at one size/stroke; icons inherit text role color
+- **Copy** specific to Veyomint products/Academy — see `docs/05-CLEAN-SEED-DATA.md`
+- **States:** loading, empty, error, validation; respect `prefers-reduced-motion`
+
+For new marketing sections or large UI edits: audit against `vendor/unslop/skills/unslop/references/signs.md` before shipping.

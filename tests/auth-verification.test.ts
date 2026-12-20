@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TokenPurpose, UserRole } from "@prisma/client";
+import { CustomerRole, TokenPurpose, UserRole } from "@prisma/client";
 import { hashPassword, sha256Hex } from "@/lib/crypto";
 import { AppError, ValidationError } from "@/lib/http";
 
@@ -31,6 +31,13 @@ vi.mock("@/lib/db", () => ({
         },
         outboxJob: {
           create: (...args: unknown[]) => mockOutboxCreate(...args),
+        },
+        userCapability: {
+          upsert: vi.fn().mockResolvedValue({ id: "cap-1" }),
+        },
+        roleApplication: {
+          findFirst: vi.fn().mockResolvedValue(null),
+          create: vi.fn().mockResolvedValue({ id: "app-1" }),
         },
       }),
     user: {
@@ -64,12 +71,13 @@ describe("email verification before login flow", () => {
     });
   });
 
-  it("registers student without creating a session and dispatches verification email job", async () => {
+  it("registers user without creating a session and dispatches verification email job", async () => {
     mockUserCreate.mockResolvedValueOnce({
       id: "user-1",
       name: "Asha Rao",
       email: "asha@example.com",
-      role: UserRole.STUDENT,
+      role: UserRole.USER,
+      customerRole: CustomerRole.STUDENT,
     });
     mockOutboxCreate.mockResolvedValueOnce({ id: "job-1" });
 
@@ -78,6 +86,7 @@ describe("email verification before login flow", () => {
       email: "asha@example.com",
       password: "Password123!",
       phone: "",
+      customerRole: CustomerRole.STUDENT,
       callbackUrl: "/academy/checkout/2d-character-animation-fundamentals",
     });
 
@@ -107,7 +116,8 @@ describe("email verification before login flow", () => {
       id: "user-1",
       name: "Asha Rao",
       email: "asha@example.com",
-      role: UserRole.STUDENT,
+      role: UserRole.USER,
+      customerRole: CustomerRole.STUDENT,
       isActive: true,
       emailVerifiedAt: null,
       passwordHash,
@@ -125,7 +135,8 @@ describe("email verification before login flow", () => {
       id: "user-1",
       name: "Asha Rao",
       email: "asha@example.com",
-      role: UserRole.STUDENT,
+      role: UserRole.USER,
+      customerRole: CustomerRole.STUDENT,
       isActive: true,
       emailVerifiedAt: new Date(),
       passwordHash,

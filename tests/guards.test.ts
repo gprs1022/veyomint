@@ -42,7 +42,7 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
   it("maps the 3 canonical roles to their dedicated home dashboards", () => {
     expect(getRoleHomePath(UserRole.SUPER_ADMIN)).toBe("/super-admin");
     expect(getRoleHomePath(UserRole.ACADEMY_ADMIN)).toBe("/academy-admin");
-    expect(getRoleHomePath(UserRole.STUDENT)).toBe("/academy/dashboard");
+    expect(getRoleHomePath(UserRole.USER)).toBe("/account");
   });
 
   it("rejects unauthenticated requests with 401 UnauthorizedError", async () => {
@@ -53,16 +53,19 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
     await expect(requireAcademyAdmin()).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
-  it("rejects STUDENT and ACADEMY_ADMIN on requireSuperAdmin with 403 ForbiddenError", async () => {
+  it("rejects USER and ACADEMY_ADMIN on requireSuperAdmin with 403 ForbiddenError", async () => {
     mockGetCurrentSession.mockResolvedValueOnce({
       sessionId: "sess-1",
       user: {
         id: "user-1",
         name: "Student",
         email: "student@example.com",
-        role: UserRole.STUDENT,
-        academyId: "acad-1",
+        role: UserRole.USER,
+        customerRole: null,
+        academyId: null,
+        staffAcademyId: null,
         academy: null,
+        staffAcademy: null,
         isActive: true,
         emailVerifiedAt: null,
       },
@@ -76,8 +79,11 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
         name: "Academy Admin",
         email: "acad@example.com",
         role: UserRole.ACADEMY_ADMIN,
-        academyId: "acad-1",
-        academy: { id: "acad-1", slug: "alpha", name: "Alpha", status: AcademyStatus.ACTIVE, logoUrl: null },
+        customerRole: null,
+        academyId: null,
+        staffAcademyId: "acad-1",
+        academy: null,
+        staffAcademy: { id: "acad-1", slug: "alpha", name: "Alpha", status: AcademyStatus.ACTIVE, logoUrl: null },
         isActive: true,
         emailVerifiedAt: new Date(),
       },
@@ -93,8 +99,11 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
         name: "Academy Admin",
         email: "acad@example.com",
         role: UserRole.ACADEMY_ADMIN,
-        academyId: "acad-1",
-        academy: { id: "acad-1", slug: "alpha", name: "Alpha", status: AcademyStatus.ACTIVE, logoUrl: null },
+        customerRole: null,
+        academyId: null,
+        staffAcademyId: "acad-1",
+        academy: null,
+        staffAcademy: { id: "acad-1", slug: "alpha", name: "Alpha", status: AcademyStatus.ACTIVE, logoUrl: null },
         isActive: true,
         emailVerifiedAt: new Date(),
       },
@@ -112,8 +121,11 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
         name: "Suspended Academy Admin",
         email: "susp@example.com",
         role: UserRole.ACADEMY_ADMIN,
-        academyId: "acad-9",
-        academy: { id: "acad-9", slug: "susp", name: "Suspended", status: AcademyStatus.SUSPENDED, logoUrl: null },
+        customerRole: null,
+        academyId: null,
+        staffAcademyId: "acad-9",
+        academy: null,
+        staffAcademy: { id: "acad-9", slug: "susp", name: "Suspended", status: AcademyStatus.SUSPENDED, logoUrl: null },
         isActive: true,
         emailVerifiedAt: new Date(),
       },
@@ -129,8 +141,11 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
         name: "Super Admin",
         email: "admin@veyomint.com",
         role: UserRole.SUPER_ADMIN,
+        customerRole: null,
         academyId: null,
+        staffAcademyId: null,
         academy: null,
+        staffAcademy: null,
         isActive: true,
         emailVerifiedAt: new Date(),
       },
@@ -151,9 +166,12 @@ describe("3-role RBAC, multi-tenant isolation & enrollment guards", () => {
         id: "user-2",
         name: "Student",
         email: "student2@example.com",
-        role: UserRole.STUDENT,
-        academyId: "acad-1",
+        role: UserRole.USER,
+        customerRole: null,
+        academyId: null,
+        staffAcademyId: null,
         academy: null,
+        staffAcademy: null,
         isActive: true,
         emailVerifiedAt: null,
       },

@@ -1,4 +1,4 @@
-import { AcademyStatus, Prisma, TokenPurpose, UserRole } from "@prisma/client";
+import { CustomerRole, Prisma, TokenPurpose, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { generateOpaqueToken, hashPassword, sha256Hex, verifyPassword } from "@/lib/crypto";
 import {
@@ -15,6 +15,7 @@ import {
   type RegisterInput,
   sanitizeCallbackUrl,
 } from "@/modules/auth/auth.schema";
+import { ensureSignupCapabilities } from "@/modules/account/capabilities.service";
 
 const DUMMY_SCRYPT_HASH =
   "scrypt$00000000000000000000000000000000$" + "0".repeat(128);
@@ -26,35 +27,29 @@ export interface RequestMeta {
 }
 
 /**
- * Registers a new STUDENT account with an unverified email, creates an email verification
- * token + outbox job, and triggers immediate verification email delivery without signing in yet.
+ * Registers a new USER account (interest in customerRole only), verification email, no session.
  */
-export async function registerStudent(input: RegisterInput) {
+export async function registerUser(input: RegisterInput) {
   const passwordHash = await hashPassword(input.password);
   const { rawToken: verifyToken, tokenHash: verifyHash } = generateOpaqueToken(32);
   const verifyExpiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
   const safeCallback = input.callbackUrl ? sanitizeCallbackUrl(input.callbackUrl, "") : "";
 
   let result: {
-    user: { id: string; name: string; email: string; role: UserRole };
+    user: { id: string; name: string; email: string; role: UserRole; customerRole: CustomerRole | null };
     outboxJobId: string;
   };
   try {
     result = await prisma.$transaction(async (tx) => {
-      const defaultAcademy = await tx.academy.findFirst({
-        where: { status: AcademyStatus.ACTIVE },
-        orderBy: { createdAt: "asc" },
-        select: { id: true },
-      });
-
       const user = await tx.user.create({
         data: {
           name: input.name,
           email: input.email,
           phone: input.phone ? input.phone : null,
           passwordHash,
-          role: UserRole.STUDENT,
-          academyId: defaultAcademy?.id ?? null,
+          role: UserRole.USER,
+          customerRole: input.customerRole,
+          academyId: null,
           isActive: true,
         },
         select: {
@@ -62,6 +57,7 @@ export async function registerStudent(input: RegisterInput) {
           name: true,
           email: true,
           role: true,
+          customerRole: true,
         },
       });
 
@@ -73,6 +69,13 @@ export async function registerStudent(input: RegisterInput) {
           expiresAt: verifyExpiresAt,
         },
       });
+
+      await ensureSignupCapabilities(
+        tx,
+        user.id,
+        input.customerRole,
+        input.optionalApplies ?? [],
+      );
 
       const outboxJob = await tx.outboxJob.create({
         data: {
@@ -107,6 +110,26 @@ export async function registerStudent(input: RegisterInput) {
   };
 }
 
+/** @deprecated Use registerUser */
+export const registerStudent = registerUser;
+
+export async function updateUserInterests(userId: string, customerRole: CustomerRole) {
+  return prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { customerRole },
+    });
+    const { syncPrimaryInterestFromCapabilities } = await import(
+      "@/modules/account/capabilities.service"
+    );
+    await syncPrimaryInterestFromCapabilities(tx, userId, customerRole);
+    return tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, customerRole: true },
+    });
+  });
+}
+
 /**
  * Authenticates an existing verified user using constant-time scrypt verification.
  */
@@ -118,6 +141,7 @@ export async function loginWithPassword(input: LoginInput, meta: RequestMeta) {
       name: true,
       email: true,
       role: true,
+      customerRole: true,
       isActive: true,
       emailVerifiedAt: true,
       passwordHash: true,
@@ -154,6 +178,7 @@ export async function loginWithPassword(input: LoginInput, meta: RequestMeta) {
       name: user.name,
       email: user.email,
       role: user.role,
+      customerRole: user.customerRole,
     },
     ...session,
   };

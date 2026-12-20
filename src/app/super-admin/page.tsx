@@ -18,6 +18,14 @@ export default async function SuperAdminPage() {
 
   const initialData: SuperAdminInitialData = {
     ...raw,
+    academyAdmins: raw.academyAdmins.map((admin) => ({
+      id: admin.id,
+      name: admin.name,
+      email: admin.email,
+      isActive: admin.isActive,
+      academyId: admin.staffAcademyId,
+      academy: admin.staffAcademy,
+    })),
     announcements: raw.announcements.map((a) => ({
       ...a,
       publishedAt: a.publishedAt.toISOString(),

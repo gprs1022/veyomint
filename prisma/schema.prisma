@@ -9,11 +9,47 @@ datasource db {
 }
 
 enum UserRole {
-  STUDENT
+  USER
   ACADEMY_ADMIN
   SUPER_ADMIN
 
   @@map("user_role")
+}
+
+enum CustomerRole {
+  BUYER
+  STUDENT
+  BOTH
+
+  @@map("customer_role")
+}
+
+enum PlatformCapability {
+  BUYER
+  STUDENT
+  SELLER
+  SCRIPT_WRITER
+  VOICE_ARTIST
+  CLIENT
+
+  @@map("platform_capability")
+}
+
+enum CapabilityStatus {
+  ACTIVE
+  PENDING
+  REJECTED
+  REVOKED
+
+  @@map("capability_status")
+}
+
+enum RoleApplicationStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+
+  @@map("role_application_status")
 }
 
 enum AcademyStatus {
@@ -176,6 +212,7 @@ model Academy {
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz
 
   users                 User[]
+  staffUsers            User[]             @relation("StaffAcademy")
   courses               Course[]
   batches               Batch[]
   teachers              TeacherProfile[]
@@ -204,14 +241,23 @@ model User {
   emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
   passwordHash    String?   @map("password_hash")
   phone           String?
-  role            UserRole  @default(STUDENT)
-  academyId       String?   @map("academy_id") @db.Uuid
-  isActive        Boolean   @default(true) @map("is_active")
+  username        String?   @unique
+  avatarUrl       String?   @map("avatar_url")
+  bio             String?
+  country         String?
+  companyName     String?   @map("company_name")
+  socialLinksJson Json      @default("{}") @map("social_links_json")
+  role            UserRole      @default(USER)
+  customerRole    CustomerRole? @map("customer_role")
+  academyId       String?       @map("academy_id") @db.Uuid
+  staffAcademyId  String?       @map("staff_academy_id") @db.Uuid
+  isActive        Boolean       @default(true) @map("is_active")
   tokenVersion    Int       @default(1) @map("token_version")
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   academy               Academy?               @relation(fields: [academyId], references: [id], onDelete: SetNull)
+  staffAcademy          Academy?               @relation("StaffAcademy", fields: [staffAcademyId], references: [id], onDelete: SetNull)
   sessions              Session[]
   oauthAccounts         OAuthAccount[]
   verificationTokens    VerificationToken[]
@@ -233,9 +279,16 @@ model User {
   supportTickets        SupportTicket[]        @relation("StudentSupportTickets")
   repliedTickets        SupportTicket[]        @relation("AdminRepliedTickets")
   certificates          Certificate[]
+  capabilities          UserCapability[]
+  roleApplications      RoleApplication[]
+  contactInquiries      ContactInquiry[]       @relation("UserContactInquiries")
+  reviewedApplications  RoleApplication[]      @relation("RoleApplicationReviewer")
+  voiceArtistProfile    VoiceArtist?           @relation("VoiceArtistUser")
+  scriptWriterProfile   ScriptWriter?          @relation("ScriptWriterUser")
 
   @@index([role, isActive], map: "idx_users_role_active")
   @@index([academyId, role], map: "idx_users_academy_role")
+  @@index([staffAcademyId, role], map: "idx_users_staff_academy_role")
   @@map("users")
 }
 
@@ -514,6 +567,7 @@ model Faq {
 
 model ContactInquiry {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?       @map("user_id") @db.Uuid
   name        String
   email       String        @db.Citext
   phone       String?
@@ -526,8 +580,51 @@ model ContactInquiry {
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
+  user             User?              @relation("UserContactInquiries", fields: [userId], references: [id], onDelete: SetNull)
+  roleApplications RoleApplication[]
+
+  @@index([userId, createdAt(sort: Desc)], map: "idx_inquiries_user_created")
   @@index([status, createdAt(sort: Desc), id(sort: Desc)], map: "idx_inquiries_status_created")
   @@map("contact_inquiries")
+}
+
+model UserCapability {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String             @map("user_id") @db.Uuid
+  capability      PlatformCapability
+  status          CapabilityStatus   @default(ACTIVE)
+  activatedAt     DateTime?          @map("activated_at") @db.Timestamptz
+  rejectionReason String?            @map("rejection_reason")
+  metadata        Json               @default("{}")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, capability], map: "uq_user_capabilities_user_capability")
+  @@index([userId, status], map: "idx_user_capabilities_user_status")
+  @@map("user_capabilities")
+}
+
+model RoleApplication {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String                @map("user_id") @db.Uuid
+  capability       PlatformCapability
+  status           RoleApplicationStatus @default(SUBMITTED)
+  payload          Json                  @default("{}")
+  contactInquiryId String?               @map("contact_inquiry_id") @db.Uuid
+  reviewedAt       DateTime?             @map("reviewed_at") @db.Timestamptz
+  reviewedByUserId String?               @map("reviewed_by_user_id") @db.Uuid
+  rejectionReason  String?               @map("rejection_reason")
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactInquiry ContactInquiry? @relation(fields: [contactInquiryId], references: [id], onDelete: SetNull)
+  reviewedBy     User?           @relation("RoleApplicationReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, capability, status], map: "idx_role_applications_user_cap_status")
+  @@map("role_applications")
 }
 
 model TeacherProfile {
@@ -1274,6 +1371,7 @@ model StoreReview {
 
 model VoiceArtist {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String?  @unique @map("user_id") @db.Uuid
   slug           String   @unique
   name           String
   gender         String
@@ -1292,12 +1390,15 @@ model VoiceArtist {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
+  user User? @relation("VoiceArtistUser", fields: [userId], references: [id], onDelete: SetNull)
+
   @@index([isActive, sortOrder], map: "idx_voice_artists_active")
   @@map("voice_artists")
 }
 
 model ScriptWriter {
   id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String?  @unique @map("user_id") @db.Uuid
   slug               String   @unique
   name               String
   category           String
@@ -1312,6 +1413,8 @@ model ScriptWriter {
   sortOrder          Int      @default(0) @map("sort_order")
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User? @relation("ScriptWriterUser", fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([isActive, sortOrder], map: "idx_script_writers_active")
   @@map("script_writers")

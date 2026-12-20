@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Veyomint — Visual User Flow Diagrams</title>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.dataset.theme !== "light";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: isDark ? "dark" : "default",
+      securityLevel: "loose",
+      flowchart: { curve: "basis", htmlLabels: false },
+    });
+    window.__mermaid = mermaid;
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --border: rgba(255,255,255,0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00e575;
+      --tech: #00d4ff;
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: rgba(15,23,42,0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --tech: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header span { color: var(--tech); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #070b14; border-color: transparent; }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    section h2 { margin: 0 0 6px; font-size: 17px; }
+    section p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .mermaid { display: flex; justify-content: center; min-width: 320px; }
+    @media print {
+      header .actions { display: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Veyomint <span>Visual User Flow Diagrams</span></h1>
+    </div>
+    <div class="actions">
+      <button onclick="window.print()" class="primary">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Master Platform Entry &amp; Role Routing</h2>
+      <p>Dual-domain routing (veyomint.com vs store.veyomint.com) and the 3 locked RBAC roles.</p>
+      <div class="mermaid">
+flowchart TD
+    V["Visitor arrives"] --> HOST{"Which domain?"}
+    HOST -->|"veyomint.com"| PUB["Main Marketing, Studios, Portfolio, Blog, Academy"]
+    HOST -->|"store.veyomint.com"| STORE["Middleware rewrites to /store/*"]
+    PUB --> AUTH{"Protected route?"}
+    STORE --> AUTH
+    AUTH -->|"No"| VIEW["Render Public / Store Page"]
+    AUTH -->|"Yes, no cookie"| LOGIN["Redirect 307 to /login?callbackUrl=..."]
+    LOGIN --> ROLE{"User Role"}
+    ROLE -->|"STUDENT"| SDASH["/academy/dashboard or callbackUrl"]
+    ROLE -->|"ACADEMY_ADMIN"| AADASH["/academy-admin (Tenant-Scoped)"]
+    ROLE -->|"SUPER_ADMIN"| SADASH["/super-admin (Platform-Wide)"]
+    SDASH --> STOREACC["Cross-link: My Store Downloads (/store/account)"]
+    STOREACC --> SDASH
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Public Discovery, Project Inquiry &amp; Careers Flow</h2>
+      <p>Dual studio phones: Technology Studio (+91 74711 78742) and Creator Studio &amp; Store (+91 88158 28455).</p>
+      <div class="mermaid">
+flowchart LR
+    HOME["/ (3D Hero & Showcase)"] --> TECH["/services/technology (+91 74711 78742)"]
+    HOME --> CREA["/services/creative (+91 88158 28455)"]
+    HOME --> PROD["/products/slug (Privacy & Support)"]
+    HOME --> BLOG["/blog/slug (SEO Articles)"]
+    HOME --> LOC["/locations/city"]
+    TECH -->|"Start a Project"| CON["/contact?service=..."]
+    CREA -->|"Start a Creative Project"| CON
+    CREA -->|"Browse Asset Store"| STHOME["/store"]
+    PROD -->|"Support Form"| SUP["POST /api/inquiries"]
+    CON -->|"POST /api/inquiries"| DB["contact_inquiries + outbox_jobs"]
+    DB --> EMAIL["Admin Alert Email (Resend)"]
+    CAR["/careers/slug"] -->|"POST /api/careers/slug/apply"| APP["job_applications + outbox_jobs"]
+    APP --> EMAIL
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Authentication &amp; Email Verification Sequence</h2>
+      <p>Complete registration, Resend primary inbox email delivery, token verification, and login flow.</p>
+      <div class="mermaid">
+sequenceDiagram
+    actor User
+    participant UI as Next.js Auth UI
+    participant API as /api/auth/*
+    participant DB as PostgreSQL + Outbox
+    participant Email as Resend (noreply@veyomint.com)
+
+    User->>UI: Submit /register
+    UI->>API: POST /api/auth/register
+    API->>DB: Create User + VerificationToken + OutboxJob
+    API->>Email: tryDispatchOutboxJobNow()
+    Email-->>User: Primary Inbox: Verify Email Link
+    API-->>UI: 201 Created -> /verify-email?sent=1
+    User->>UI: Try /login before verifying
+    UI->>API: POST /api/auth/login
+    API-->>UI: 403 EMAIL_NOT_VERIFIED + Resend button
+    User->>UI: Click link /verify-email?token=...
+    UI->>API: POST /api/auth/verify-email
+    API->>DB: Consume token + stamp emailVerifiedAt
+    API-->>UI: 200 OK -> Continue to Sign In
+    User->>UI: Sign in at /login?verified=1
+    UI->>API: POST /api/auth/login
+    API->>DB: Create Session
+    API-->>UI: 200 OK + HttpOnly veyomint_session
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Password Reset State Diagram</h2>
+      <div class="mermaid">
+stateDiagram-v2
+    [*] --> ForgotForm: Click Forgot password
+    ForgotForm --> TokenQueued: POST /api/auth/forgot-password (200)
+    TokenQueued --> ResetPage: Click link (/reset-password?token=...)
+    ResetPage --> MissingToken: No token in URL
+    MissingToken --> ForgotForm: Click Request a new reset link
+    ResetPage --> PasswordUpdated: POST /api/auth/reset-password (200)
+    PasswordUpdated --> Login: Redirect /login?reset=1 (old sessions revoked)
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Veyomint Academy — Student Enrollment &amp; Workspace</h2>
+      <div class="mermaid">
+flowchart TD
+    CAT["/academy (Course Catalog)"] --> DET["/academy/courses/slug"]
+    DET -->|"Already Enrolled"| WS["/academy/dashboard/courseSlug"]
+    DET -->|"Not Enrolled"| CHK["/academy/checkout/slug"]
+    CHK --> SEATS{"Open & seats left?"}
+    SEATS -->|"No"| CLOSED["Closed / Full Notice"]
+    SEATS -->|"Yes"| LOGGED{"Signed in?"}
+    LOGGED -->|"No"| GATE["Inline Create Account / Sign In"]
+    GATE --> CHK
+    LOGGED -->|"Yes"| PAY["POST /api/academy/checkout -> Razorpay"]
+    PAY --> VER["POST /api/academy/checkout/verify"]
+    VER -->|"HMAC Valid"| GRANT["TX: Order PAID + Enrollment ACTIVE + Email"]
+    GRANT --> WS
+    WS --> RES1["WhatsApp & Telegram Invites"]
+    WS --> RES2["Live & Recorded Classes"]
+    WS --> RES3["Lessons, Materials, Assignments, Quizzes"]
+    DET --> BILL["/academy/billing (Invoices + Print / Save PDF)"]
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Creative Store (store.veyomint.com) — Buyer Journey</h2>
+      <div class="mermaid">
+flowchart TD
+    ENTRY["veyomint.com Studios -> Creative Store"] --> SHOP["/store/shop (Search, Pills, Auto-Sort)"]
+    SHOP --> PDP["/store/shop/slug (Specs, object-contain, EN+HI License)"]
+    PDP -->|"Add to Cart"| DRAWER["Slide-Over Cart Drawer (localStorage)"]
+    DRAWER --> CART["/store/cart (Step 1: Cart)"]
+    CART --> CHK["/store/checkout (Step 2: Checkout)"]
+    CHK --> AUTH{"Signed in?"}
+    AUTH -->|"No"| INLINE["Inline Create Account / Sign In"]
+    INLINE --> CHK
+    AUTH -->|"Yes"| PREFILL["Name & Email Auto-Filled"]
+    PREFILL --> CPN{"Apply Coupon?"}
+    CPN -->|"Valid 1st code"| APPLIED["Discount Pill + Remove Button"]
+    CPN -->|"2nd code attempted"| REJECT["400 Red Alert: Non-stackable"]
+    APPLIED --> PAY["POST /api/store/checkout -> Razorpay"]
+    PAY --> VERIFY["POST /api/store/checkout/verify"]
+    VERIFY --> LIC["TX: StoreOrder PAID + AssetLicense Key"]
+    LIC --> DOWN["/store/account -> /api/store/download/id"]
+    LIC --> PUBVER["/store/verify-license (Masked Name + YT Dispute)"]
+      </div>
+    </section>
+
+    <section>
+      <h2>7. Creator Onboarding Flow (Voice Artists &amp; Script Writers)</h2>
+      <div class="mermaid">
+flowchart LR
+    VA["/store/voice-artists"] --> VAA["/store/voice-artists/apply"]
+    SW["/store/script-writers"] --> SWA["/store/script-writers/apply"]
+    VAA -->|"POST /api/store/creators/apply"| API["Zod + Honeypot + Rate Limit"]
+    SWA -->|"POST /api/store/creators/apply"| API
+    API --> DB["contact_inquiries + Outbox Email"]
+    DB --> REV["Super Admin reviews in /admin/cms"]
+    REV --> PUB["Super Admin publishes in /admin/store"]
+    PUB --> LIVE["Live on Store Talent Marketplace"]
+      </div>
+    </section>
+
+    <section>
+      <h2>8. Multi-Role Admin Operations &amp; Shared Razorpay Webhook</h2>
+      <div class="mermaid">
+flowchart TD
+    SA["SUPER_ADMIN (/super-admin)"] --> SA1["Academies & Subscriptions"]
+    SA --> SA2["Academy Admin Accounts"]
+    SA --> SA3["Announcements & Audit Logs"]
+    SA --> SA4["SEO Manager (/super-admin/seo)"]
+    SA --> SA5["Store Manager (/admin/store)"]
+    SA --> SA6["Website & Team CMS (/admin/cms)"]
+    SA --> SA7["Academy Ops (/academy-admin)"]
+    AA["ACADEMY_ADMIN (/academy-admin)"] --> AA1["Assigned Academy Branding"]
+    AA --> AA2["Students & Batches (Tenant Guards)"]
+    AA --> AA3["Courses, Classes, Teachers, Fees, CSV"]
+    SA5 --> ST1["Assets, Coupons, Licenses, Voice, Writers"]
+      </div>
+    </section>
+
+    <section>
+      <h2>9. Shared Razorpay Webhook Sequence</h2>
+      <div class="mermaid">
+sequenceDiagram
+    participant RZP as Razorpay Server
+    participant WH as POST /api/webhooks/razorpay
+    participant DB as PostgreSQL
+
+    RZP->>WH: Webhook Event + x-razorpay-signature
+    WH->>WH: Verify HMAC-SHA256 (RAZORPAY_WEBHOOK_SECRET)
+    alt Invalid signature
+        WH-->>RZP: 401 Unauthorized
+    else Valid signature
+        WH->>DB: Lookup Academy Order by providerOrderId
+        alt Found in orders (Academy)
+            WH->>DB: fulfillPaidOrder() or processOrderRefund()
+            WH-->>RZP: 200 OK
+        else Found in store_orders (Store)
+            WH->>DB: fulfillStoreOrderTransaction()
+            WH-->>RZP: 200 OK (scope: store)
+        end
+    end
+      </div>
+    </section>
+  </main>
+</body>
+</html>

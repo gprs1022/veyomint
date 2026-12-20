@@ -4,7 +4,22 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 
-type TabId = "overview" | "academies" | "admins" | "announcements";
+type TabId = "overview" | "academies" | "admins" | "users" | "announcements";
+
+interface ManageUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  customerRole: string | null;
+  staffAcademyId: string | null;
+  isActive: boolean;
+  emailVerifiedAt: string | null;
+  updatedAt: string;
+  staffAcademy: { id: string; name: string; slug: string } | null;
+  capabilities?: { capability: string; status: string; rejectionReason?: string | null }[];
+  roleApplications?: { id: string; capability: string; status: string }[];
+}
 
 interface AcademyRow {
   id: string;
@@ -64,6 +79,66 @@ export interface SuperAdminInitialData {
 const INPUT_CLASS =
   "mt-1 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--focus-ring)] focus:outline-none";
 
+function UserAccessControls({
+  user,
+  academies,
+  disabled,
+  onApply,
+}: {
+  user: ManageUserRow;
+  academies: AcademyRow[];
+  disabled: boolean;
+  onApply: (
+    user: ManageUserRow,
+    role: "USER" | "ACADEMY_ADMIN" | "SUPER_ADMIN",
+    staffAcademyId: string | null,
+  ) => Promise<void>;
+}) {
+  const [role, setRole] = useState<"USER" | "ACADEMY_ADMIN" | "SUPER_ADMIN">(
+    user.role as "USER" | "ACADEMY_ADMIN" | "SUPER_ADMIN",
+  );
+  const [academyId, setAcademyId] = useState(user.staffAcademyId ?? academies[0]?.id ?? "");
+
+  return (
+    <>
+      <select
+        value={role}
+        onChange={(e) => setRole(e.target.value as typeof role)}
+        className="rounded border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 py-1.5"
+        aria-label={`Role for ${user.email}`}
+      >
+        <option value="USER">Personal (USER)</option>
+        <option value="ACADEMY_ADMIN">Academy Admin</option>
+        <option value="SUPER_ADMIN">Super Admin</option>
+      </select>
+      {role === "ACADEMY_ADMIN" && (
+        <select
+          value={academyId}
+          onChange={(e) => setAcademyId(e.target.value)}
+          className="rounded border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 py-1.5"
+          aria-label={`Academy for ${user.email}`}
+        >
+          {academies.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+      )}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() =>
+          void onApply(user, role, role === "ACADEMY_ADMIN" ? academyId : null)
+        }
+        className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-semibold hover:bg-[var(--bg-surface-hover)] disabled:opacity-50"
+      >
+        Apply access
+      </button>
+    </>
+  );
+}
+
 export function SuperAdminPortalClient({
   initialData,
 }: {
@@ -97,6 +172,10 @@ export function SuperAdminPortalClient({
     academyId: "",
     isPinned: false,
   });
+
+  const [userSearchEmail, setUserSearchEmail] = useState("");
+  const [userResults, setUserResults] = useState<ManageUserRow[]>([]);
+  const [accessReason, setAccessReason] = useState("");
 
   async function refreshOverview() {
     const res = await fetch("/api/super-admin/overview", { cache: "no-store" });
@@ -161,11 +240,107 @@ export function SuperAdminPortalClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setError(json?.error?.message ?? "Failed to create Academy Admin.");
+        const msg = json?.error?.message ?? "Failed to create Academy Admin.";
+        setError(msg);
+        if (res.status === 409 || /already exists/i.test(msg)) {
+          setUserSearchEmail(newAdmin.email);
+          setTab("users");
+        }
         return;
       }
       setFeedback(`Created Academy Admin account for ${json.data.academyAdmin.email}.`);
       setNewAdmin((prev) => ({ ...prev, name: "", email: "", password: "" }));
+      await refreshOverview();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function searchUsers() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/super-admin/users?email=${encodeURIComponent(userSearchEmail)}`,
+        { cache: "no-store" },
+      );
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json?.error?.message ?? "User search failed.");
+        return;
+      }
+      const rows = (json.data.users as ManageUserRow[]).map((u) => ({
+        ...u,
+        updatedAt:
+          typeof u.updatedAt === "string" ? u.updatedAt : new Date(u.updatedAt).toISOString(),
+        emailVerifiedAt: u.emailVerifiedAt
+          ? typeof u.emailVerifiedAt === "string"
+            ? u.emailVerifiedAt
+            : new Date(u.emailVerifiedAt).toISOString()
+          : null,
+      }));
+      setUserResults(rows);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function patchUserCapability(
+    userId: string,
+    capability: string,
+    decision: "APPROVE" | "REJECT" | "REVOKE",
+  ) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/super-admin/users/${userId}/capabilities`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ capability, decision }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json?.error?.message ?? "Capability update failed.");
+        return;
+      }
+      setFeedback(`Updated ${capability} for user.`);
+      await searchUsers();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyUserAccess(
+    user: ManageUserRow,
+    role: "USER" | "ACADEMY_ADMIN" | "SUPER_ADMIN",
+    staffAcademyId: string | null,
+  ) {
+    if (accessReason.trim().length < 3) {
+      setError("Enter a short reason for the access change.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/super-admin/users/${user.id}/access`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role,
+          staffAcademyId,
+          reason: accessReason.trim(),
+          expectedUpdatedAt: user.updatedAt,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json?.error?.message ?? "Access update failed.");
+        return;
+      }
+      setFeedback(`Updated access for ${user.email}.`);
+      setAccessReason("");
+      await searchUsers();
       await refreshOverview();
     } finally {
       setBusy(false);
@@ -252,6 +427,7 @@ export function SuperAdminPortalClient({
             { id: "overview", label: "Platform Overview & Audit" },
             { id: "academies", label: "Academies & Subscriptions" },
             { id: "admins", label: "Academy Admins" },
+            { id: "users", label: "Manage access" },
             { id: "announcements", label: "Announcements" },
           ] as const
         ).map((item) => (
@@ -475,6 +651,105 @@ export function SuperAdminPortalClient({
             )}
           </section>
         </div>
+      )}
+
+      {tab === "users" && (
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h2 className="text-base font-bold">Search accounts &amp; manage access</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Find a verified account by email. Use this when Create Admin reports a duplicate email.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <input
+              type="email"
+              value={userSearchEmail}
+              onChange={(e) => setUserSearchEmail(e.target.value)}
+              placeholder="email@example.com"
+              className={`${INPUT_CLASS} max-w-md flex-1`}
+            />
+            <button
+              type="button"
+              disabled={busy || userSearchEmail.trim().length < 3}
+              onClick={() => void searchUsers()}
+              className="rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50"
+            >
+              Search
+            </button>
+          </div>
+          <div className="mt-4">
+            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+              Reason (required for each change)
+            </label>
+            <input
+              type="text"
+              value={accessReason}
+              onChange={(e) => setAccessReason(e.target.value)}
+              className={INPUT_CLASS}
+              placeholder="e.g. Promote to Academy B admin"
+            />
+          </div>
+          <div className="mt-6 space-y-4">
+            {userResults.map((user) => (
+              <div
+                key={user.id}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-4 text-xs"
+              >
+                <p className="font-bold text-[var(--text-primary)]">
+                  {user.name} — {user.email}
+                </p>
+                <p className="mt-1 text-[var(--text-muted)]">
+                  Role: {user.role}
+                  {user.customerRole ? ` • Interest: ${user.customerRole}` : ""}
+                  {user.staffAcademy ? ` • Staff: ${user.staffAcademy.name}` : ""}
+                  {!user.isActive ? " • Suspended" : ""}
+                </p>
+                {user.capabilities && user.capabilities.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {user.capabilities.map((c) => (
+                      <li
+                        key={c.capability}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[10px]"
+                      >
+                        {c.capability}: {c.status}
+                        {c.status === "PENDING" && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              className="text-[var(--accent-creative-ink)] hover:underline"
+                              onClick={() => void patchUserCapability(user.id, c.capability, "APPROVE")}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              className="text-red-600 hover:underline"
+                              onClick={() => void patchUserCapability(user.id, c.capability, "REJECT")}
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-3 flex flex-wrap items-end gap-2">
+                  <UserAccessControls
+                    academies={data.academies}
+                    user={user}
+                    disabled={busy}
+                    onApply={applyUserAccess}
+                  />
+                </div>
+              </div>
+            ))}
+            {userResults.length === 0 && userSearchEmail.length >= 3 && (
+              <p className="text-[var(--text-muted)]">Run search to load accounts.</p>
+            )}
+          </div>
+        </section>
       )}
 
       {tab === "announcements" && (

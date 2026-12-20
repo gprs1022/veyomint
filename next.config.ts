@@ -59,6 +59,11 @@ const nextConfig: NextConfig = {
         destination: "/products/kagazgo/privacy",
         permanent: true,
       },
+      {
+        source: "/academy/profile",
+        destination: "/account/profile",
+        permanent: false,
+      },
     ];
   },
 };

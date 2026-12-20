@@ -19,6 +19,19 @@ This repository (`d:\veyomint`) is the full-stack web platform for **Veyomint** 
 4. **Honest Attribution & Zero Slop:** Never invent fake team members, fake client logos, fake testimonials, or unverified metrics. Follow `docs/05-CLEAN-SEED-DATA.md`.
 5. **Modular Boundaries:** Keep route handlers and pages thin. Domain logic belongs in `src/modules/<domain>/`, database queries in `src/modules/<domain>/*.repo.ts`, and validation in `src/modules/<domain>/*.schema.ts`.
 
+## Cursor agent rules (Ponytail + Unslop)
+
+Vendored upstream clones live under `vendor/` (see [vendor/README.md](./vendor/README.md)). Cursor loads:
+
+| Rule | Purpose |
+|------|---------|
+| `.cursor/rules/veyomint-agent-stack.mdc` | Precedence: this file and security win over minimal diffs |
+| `.cursor/rules/ponytail.mdc` | Smallest complete change ([Ponytail](https://github.com/DietrichGebert/ponytail)) |
+| `.cursor/rules/veyomint-*.mdc` | Next.js/Postgres + Veyomint anti-slop (mirrors `.agents/rules/`) |
+| `.cursor/rules/unslop-ui-craft.mdc` | UI craft on `*.tsx` / `*.css` ([unslop](https://github.com/heydamir/unslop)) |
+
+Skills: `.cursor/skills/unslop` → `vendor/unslop/skills/unslop`. Run `.agents/skills/anti-slop-review/SKILL.md` before sign-off.
+
 ## Documentation Index
 
 - [README.md](./README.md) — Setup, environment, and project structure

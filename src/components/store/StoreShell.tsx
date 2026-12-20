@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Check, Copy, Menu, MessageSquare, ShoppingBag, Sparkles, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Menu, MessageSquare, ShoppingBag, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
 
 const STORE_LINKS = [
@@ -17,8 +19,10 @@ const STORE_LINKS = [
 
 export function StoreHeader({
   promoCoupon,
+  user,
 }: {
   promoCoupon?: { code: string; description: string } | null;
+  user: AccountMenuUser | null;
 }) {
   const { items, openCart } = useStoreCart();
   const [copied, setCopied] = useState(false);
@@ -61,8 +65,19 @@ export function StoreHeader({
       )}
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link href="/store" className="inline-flex shrink-0 items-center gap-2 text-sm font-bold tracking-tight sm:text-base">
-          <Sparkles className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+        <Link
+          href="/"
+          title="Back to Veyomint.com"
+          className="inline-flex shrink-0 items-center gap-2.5 rounded-lg py-1 text-sm font-bold tracking-tight sm:text-base"
+        >
+          <Image
+            src="/logo.png"
+            alt="Veyomint"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-full object-contain"
+            priority
+          />
           <span>
             Veyomint <span className="text-[var(--accent-tech-ink)]">Store</span>
           </span>
@@ -75,6 +90,14 @@ export function StoreHeader({
               {item.label}
             </Link>
           ))}
+          <Link
+            href="/"
+            prefetch={false}
+            className="inline-flex items-center gap-1 text-[var(--text-primary)] hover:underline"
+          >
+            Veyomint.com
+            <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
+          </Link>
           <Link href="/academy" prefetch={false} className="text-[var(--accent-creative-ink)] hover:underline">
             Academy
           </Link>
@@ -85,6 +108,16 @@ export function StoreHeader({
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          {user ? (
+            <AccountMenu user={user} />
+          ) : (
+            <Link
+              href="/login?callbackUrl=%2Fstore%2Fcheckout"
+              className="hidden rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold sm:inline-flex"
+            >
+              Sign in
+            </Link>
+          )}
           <button
             type="button"
             onClick={openCart}
@@ -124,6 +157,16 @@ export function StoreHeader({
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/"
+                prefetch={false}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+              >
+                Veyomint.com (main site)
+              </Link>
+            </li>
             <li className="border-t border-[var(--border-subtle)] pt-2">
               <Link
                 href="/academy"

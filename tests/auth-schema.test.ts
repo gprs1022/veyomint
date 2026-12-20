@@ -1,3 +1,4 @@
+import { CustomerRole } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import {
   loginSchema,
@@ -23,6 +24,7 @@ describe("auth schemas & open-redirect sanitization", () => {
       name: "Pradeep Singh",
       email: "  Student@Veyomint.COM ",
       password: "strong-password-123",
+      customerRole: CustomerRole.BOTH,
     });
     expect(reg.email).toBe("student@veyomint.com");
 

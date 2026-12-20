@@ -1,6 +1,7 @@
 import Razorpay from "razorpay";
 import { verifyHmacSha256Hex } from "@/lib/crypto";
 import { AppError } from "@/lib/http";
+import { logger } from "@/lib/logger";
 
 export type RazorpayKeyMode = "test" | "live" | "unconfigured";
 
@@ -78,12 +79,28 @@ export class RazorpayPaymentProvider implements PaymentProvider {
       key_secret: this.keySecret,
     });
 
-    const created = await client.orders.create({
-      amount: params.amountMinor,
-      currency: params.currency.trim().toUpperCase(),
-      receipt: params.receipt,
-      notes: params.notes,
-    });
+    let created: { id: string };
+    try {
+      created = (await client.orders.create({
+        amount: params.amountMinor,
+        currency: params.currency.trim().toUpperCase(),
+        receipt: params.receipt.slice(0, 40),
+        notes: params.notes,
+      })) as { id: string };
+    } catch (err) {
+      logger.error({ err, receipt: params.receipt, amountMinor: params.amountMinor }, "Razorpay order create failed");
+      const detail =
+        err && typeof err === "object" && "error" in err && err.error && typeof err.error === "object"
+          ? String((err.error as { description?: string }).description ?? "")
+          : "";
+      throw new AppError(
+        502,
+        "INTERNAL_ERROR",
+        detail
+          ? `Payment could not be started: ${detail}`
+          : "Payment could not be started. Check Razorpay test keys in .env or try again.",
+      );
+    }
 
     return {
       provider: "razorpay",

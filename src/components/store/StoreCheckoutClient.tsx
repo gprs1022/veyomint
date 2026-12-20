@@ -108,7 +108,10 @@ export function StoreCheckoutClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setError(json?.error?.message ?? "Unable to start checkout.");
+        const detail = Array.isArray(json?.error?.details)
+          ? json.error.details.map((d: { message?: string }) => d.message).filter(Boolean).join(" ")
+          : "";
+        setError(detail || json?.error?.message || "Unable to start checkout.");
         setBusy(false);
         return;
       }
@@ -128,6 +131,12 @@ export function StoreCheckoutClient({
         amountMinor: number;
         currency: string;
       };
+
+      if (!order.publicKeyId?.trim() || !order.providerOrderId?.trim()) {
+        setError("Payment gateway returned an incomplete order. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.");
+        setBusy(false);
+        return;
+      }
 
       const rzp = new window.Razorpay({
         key: order.publicKeyId,

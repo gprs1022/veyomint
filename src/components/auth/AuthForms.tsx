@@ -3,6 +3,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CustomerRole } from "@prisma/client";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+
+const REGISTER_INTERESTS: { value: CustomerRole; label: string; detail: string }[] = [
+  { value: CustomerRole.BUYER, label: "Buy digital assets", detail: "Store characters, backgrounds and bundles" },
+  { value: CustomerRole.STUDENT, label: "Take a course", detail: "Veyomint Academy classes" },
+  { value: CustomerRole.BOTH, label: "Both", detail: "Store and Academy with one account" },
+];
+
+function defaultCustomerRole(callbackUrl?: string): CustomerRole {
+  if (callbackUrl?.startsWith("/store")) return CustomerRole.BUYER;
+  if (callbackUrl?.includes("/academy")) return CustomerRole.STUDENT;
+  return CustomerRole.BOTH;
+}
 
 interface AuthFormProps {
   callbackUrl?: string;
@@ -182,6 +196,11 @@ export function LoginForm({ callbackUrl, initialEmail = "", verified = false }: 
         {submitting ? "Signing in..." : "Sign In"}
       </button>
 
+      <div className="relative py-2">
+        <span className="block text-center text-xs text-[var(--text-muted)]">or</span>
+      </div>
+      <GoogleSignInButton callbackUrl={callbackUrl} />
+
       <p className="text-center text-sm text-[var(--text-muted)]">
         {callbackUrl?.startsWith("/store") ? "New to Veyomint Store?" : "New to Veyomint?"}{" "}
         <Link
@@ -195,14 +214,28 @@ export function LoginForm({ callbackUrl, initialEmail = "", verified = false }: 
   );
 }
 
+const OPTIONAL_APPLY_OPTIONS = [
+  { value: "SELLER", label: "Seller / Creator" },
+  { value: "SCRIPT_WRITER", label: "Story Writer" },
+  { value: "VOICE_ARTIST", label: "Voice Artist" },
+] as const;
+
 export function RegisterForm({ callbackUrl }: AuthFormProps) {
   const router = useRouter();
+  const [customerRole, setCustomerRole] = useState(() => defaultCustomerRole(callbackUrl));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [optionalApplies, setOptionalApplies] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  function toggleApply(value: string) {
+    setOptionalApplies((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
+    );
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -218,6 +251,8 @@ export function RegisterForm({ callbackUrl }: AuthFormProps) {
           email,
           phone,
           password,
+          customerRole,
+          ...(optionalApplies.length ? { optionalApplies } : {}),
           ...(callbackUrl ? { callbackUrl } : {}),
         }),
       });
@@ -249,6 +284,53 @@ export function RegisterForm({ callbackUrl }: AuthFormProps) {
           {error}
         </div>
       )}
+
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium text-[var(--text-secondary)]">What would you like to do?</legend>
+        {REGISTER_INTERESTS.map((opt) => {
+          const active = customerRole === opt.value;
+          return (
+            <label
+              key={opt.value}
+              className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-3 transition-colors ${
+                active
+                  ? "border-[var(--accent-creative)] bg-[var(--accent-creative-bg)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+              }`}
+            >
+              <input
+                type="radio"
+                name="customerRole"
+                required
+                className="mt-0.5 h-4 w-4 accent-[var(--accent-creative)]"
+                checked={active}
+                onChange={() => setCustomerRole(opt.value)}
+              />
+              <span>
+                <span className="block text-sm font-medium text-[var(--text-primary)]">{opt.label}</span>
+                <span className="block text-sm text-[var(--text-muted)]">{opt.detail}</span>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+
+      <fieldset className="space-y-2 rounded-lg border border-[var(--border-subtle)] p-3">
+        <legend className="text-sm font-medium text-[var(--text-secondary)]">
+          Also apply as (optional, pending approval)
+        </legend>
+        {OPTIONAL_APPLY_OPTIONS.map((opt) => (
+          <label key={opt.value} className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={optionalApplies.includes(opt.value)}
+              onChange={() => toggleApply(opt.value)}
+              className="h-4 w-4 accent-[var(--accent-creative)]"
+            />
+            {opt.label}
+          </label>
+        ))}
+      </fieldset>
 
       <div>
         <label htmlFor="register-name" className="block text-sm font-medium text-[var(--text-secondary)]">
@@ -322,6 +404,11 @@ export function RegisterForm({ callbackUrl }: AuthFormProps) {
       >
         {submitting ? "Creating account..." : "Create Account"}
       </button>
+
+      <div className="relative py-2">
+        <span className="block text-center text-xs text-[var(--text-muted)]">or</span>
+      </div>
+      <GoogleSignInButton callbackUrl={callbackUrl} customerRole={customerRole} />
 
       <p className="text-center text-sm text-[var(--text-muted)]">
         Already registered?{" "}

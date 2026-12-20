@@ -1,0 +1,119 @@
+# 13. Environment, Deployment & Operations Runbook
+
+Practical runbook for running, verifying, deploying, and troubleshooting **Veyomint (`veyomint.com` & `store.veyomint.com`)**.
+
+---
+
+## 1. Environment Variables Matrix
+
+*(Never commit `.env` or secret values to Git. `.env` and `.env*.local` are gitignored.)*
+
+| Variable | Local Development (`.env`) | Vercel Production (`Environment Variables`) | Notes |
+| --- | --- | --- | --- |
+| `NODE_ENV` | `development` | `production` (auto) | Controls secure cookies & strict outbox errors |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | `https://veyomint.com` | Used in email verification & reset URLs |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://veyomint.com` | Used for canonicals, sitemap, JSON-LD |
+| `DATABASE_URL` | `postgresql://postgres:...@localhost:5432/veyomint` | Neon pooled URL | App runtime DB connection |
+| `DIRECT_URL` | `postgresql://postgres:...@localhost:5432/veyomint` | Neon direct URL | Required by Prisma migrations |
+| `AUTH_SECRET` | Random 32+ char secret | Distinct prod secret | Session signing/crypto |
+| `AUTH_COOKIE_DOMAIN` | *(unset locally)* | **`.veyomint.com`** | Enables SSO across `veyomint.com` & `store.veyomint.com` |
+| `CRON_SECRET` | Random secret | Distinct prod secret | Protects `POST /api/internal/outbox/process` |
+| `RESEND_API_KEY` | Active Resend key | Active Resend key | **Required in prod** — outbox throws if unset |
+| `EMAIL_FROM` | `Veyomint <noreply@veyomint.com>` | `Veyomint <noreply@veyomint.com>` | Code reads `EMAIL_FROM` (not `RESEND_FROM`) |
+| `EMAIL_REPLY_TO` | `veyomint@gmail.com` | `veyomint@gmail.com` | Reply-to header for transactional mail |
+| `RAZORPAY_KEY_ID` | `rzp_test_...` (Test Mode) | `rzp_live_...` (Live Mode) | Keep test keys locally so real money is never charged |
+| `RAZORPAY_KEY_SECRET` | Test secret | Live secret | Never expose to client |
+| `RAZORPAY_WEBHOOK_SECRET` | *(optional locally)* | Live webhook secret | Verifies `x-razorpay-signature` on `/api/webhooks/razorpay` |
+
+---
+
+## 2. Local Development & Verification Commands
+
+```powershell
+# Install & generate Prisma client
+pnpm install
+pnpm exec prisma migrate deploy
+pnpm exec prisma generate
+
+# Seed base platform + starter Store assets (local only)
+pnpm run db:seed
+pnpm exec tsx prisma/seed-store-samples.ts
+
+# Start dev server
+pnpm run dev
+
+# Full quality gate (must pass before pushing to main)
+pnpm exec tsc --noEmit
+pnpm run lint
+pnpm run test
+```
+
+---
+
+## 3. DNS & External Services Setup
+
+### Hostinger DNS (`veyomint.com`)
+| Type | Name | Target / Value | Purpose |
+| --- | --- | --- | --- |
+| `A` | `@` | `216.198.79.1` | Vercel apex domain |
+| `CNAME` | `www` | Vercel DNS target | `www.veyomint.com` |
+| `CNAME` | `store` | `cname.vercel-dns.com` | `store.veyomint.com` subdomain |
+| `CNAME` | `send` | `send.forge.rmta.net` | Resend SPF/sending |
+| `CNAME` | `rsend` | `rsend-apne1.forge.rmta.net` | Resend Tokyo region sending |
+| `TXT` | `resend._domainkey` | *(Resend DKIM public key)* | Resend DKIM signing |
+| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:veyomint@gmail.com` | Recommended Gmail DMARC policy |
+
+### Razorpay Live Webhook
+- **URL:** `https://veyomint.com/api/webhooks/razorpay`
+- **Events:** `payment.captured`, `order.paid`, `refund.processed`
+- **Alert Email:** `veyomint@gmail.com`
+
+---
+
+## 4. Postman API Testing
+Import all 3 files from `d:\veyomint\postman\`:
+1. [veyomint.postman_collection.json](file:///d:/veyomint/postman/veyomint.postman_collection.json) (**10 folders · 100 requests · 65/65 unique API routes**)
+2. [veyomint.local.postman_environment.json](file:///d:/veyomint/postman/veyomint.local.postman_environment.json)
+3. [veyomint.prod.postman_environment.json](file:///d:/veyomint/postman/veyomint.prod.postman_environment.json)
+
+Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) using the top-right Postman Environment dropdown or `baseUrl` collection variable.
+
+---
+
+## 5. Vercel + Neon deploy (account hub / Final release)
+
+1. **Commit and push** all app code and `prisma/migrations/0006_*` + `0007_*` to `main` (production is whatever Git `main` last deployed).
+2. **Vercel → Project → Settings → Environment Variables (Production)**  
+   - `DATABASE_URL` — Neon **pooled** connection string  
+   - `DIRECT_URL` — Neon **direct** connection string (required for `prisma migrate deploy` in build)  
+   - `AUTH_COOKIE_DOMAIN` = `.veyomint.com` (store + main SSO)  
+   - `RESEND_API_KEY`, `EMAIL_FROM`, Razorpay live keys as applicable  
+3. **Build** uses [`vercel.json`](../vercel.json) → `pnpm run vercel-build`:  
+   `prisma generate` → **`migrate deploy`** (applies `0007` capability tables + backfill) → `seed --if-empty` (skips base seed on existing DB; still syncs QA users per seed rules) → `next build`.
+4. After deploy succeeds, verify:  
+   ```powershell
+   $env:QA_BASE_URL='https://veyomint.com'
+   pnpm qa:smoke
+   ```  
+   Expect: `GET /account` → **307** (not 404), register UX **FINAL_interests+optional_roles**, `GET /api/super-admin/users` (anon) → **401** (not 404).
+5. **Preview deployments:** use Neon branch or staging DB; set `SEED_DEV_ROLE_USERS=1` only if you intentionally want QA `@veyomint.local` users on that database.
+
+| Migration | Purpose |
+| --- | --- |
+| `0006_user_customer_role_staff_academy` | `customerRole`, `staffAcademyId`, `USER` role |
+| `0007_platform_capabilities_account_profile` | Capabilities, profile fields, inquiry `userId` |
+
+---
+
+## 6. Troubleshooting Playbook
+
+| Symptom | Root Cause | Fix |
+| --- | --- | --- |
+| Verification email not received on `veyomint.com` | `EMAIL_FROM` or `RESEND_API_KEY` missing/stale in Vercel Production | Set both in Vercel → Production env and **Redeploy** |
+| Local verification email logs `"invalid_from_address"` | `.env` still uses `onboarding@resend.dev` | Set `EMAIL_FROM="Veyomint <noreply@veyomint.com>"` and restart `next dev` |
+| `prisma generate` fails with `EPERM` on Windows | Running `next dev` Node process locks `query_engine-windows.dll.node` | Stop dev server, re-run `prisma generate`, restart |
+| Blog detail page crashes on cached request | `unstable_cache` serializes `Date` to ISO string | Always pass `Date \| string` through `toIsoDate()` helper |
+| `store.veyomint.com` RSC prefetch `404` on `/academy` / `/services` / `/contact` | Hostname middleware rewrites un-listed paths to `/store/*` | Keep shared prefixes in `STORE_PASSTHROUGH_PREFIXES` and use `<Link prefetch={false}>` |
+| Razorpay webhook returns `401` | `RAZORPAY_WEBHOOK_SECRET` missing or mismatched | Match exact secret between Razorpay Dashboard & Vercel Production env |
+| Rotating default admin password | Seed account uses `ChangeMeImmediately!2026` | Update via `/academy/profile` after first login |
+| Role-wise QA logins (local) | — | [15-LOCAL-DEV-ROLE-CREDENTIALS.md](./15-LOCAL-DEV-ROLE-CREDENTIALS.md); run `pnpm db:seed` |

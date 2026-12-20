@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { PublishStatus, StoreDiscountType, StoreOrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { NotFoundError, ValidationError } from "@/lib/http";
+import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/http";
 import { RazorpayPaymentProvider } from "@/modules/billing/payment-provider";
 import type { z } from "zod";
 import type { storeCheckoutSchema, storeVerifyPaymentSchema } from "@/modules/store/store.schema";
@@ -112,7 +112,15 @@ export async function createStoreCheckoutOrder(
     couponCode = validated.code;
   }
 
-  const totalAmountMinor = Math.max(100, subtotalMinor - discountMinor);
+  const netMinor = subtotalMinor - discountMinor;
+  if (netMinor < 100) {
+    throw new ValidationError(
+      netMinor <= 0
+        ? "This order total would be free. Remove the coupon or contact support."
+        : "This coupon would bring the total below ₹1. Remove it or choose a smaller discount.",
+    );
+  }
+  const totalAmountMinor = netMinor;
   const orderNumber = `VST-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
 
   const providerOrder = await provider.createOrder({
@@ -182,6 +190,10 @@ export async function fulfillStoreOrderTransaction(params: {
     });
     if (!order) throw new NotFoundError("Store order not found.");
 
+    if (order.providerOrderId && order.providerOrderId !== params.providerOrderId) {
+      throw new ValidationError("Payment order does not match this checkout.");
+    }
+
     if (order.status === StoreOrderStatus.PAID && order.licenses.length > 0) {
       return { order, licenses: order.licenses };
     }
@@ -241,7 +253,25 @@ export async function fulfillStoreOrderTransaction(params: {
 
 export async function verifyAndFulfillStorePayment(
   input: z.infer<typeof storeVerifyPaymentSchema>,
+  sessionUserId: string,
 ) {
+  const pending = await prisma.storeOrder.findUnique({
+    where: { id: input.orderId },
+    select: { userId: true, providerOrderId: true, status: true },
+  });
+  if (!pending) {
+    throw new NotFoundError("Store order not found.");
+  }
+  if (pending.userId && pending.userId !== sessionUserId) {
+    throw new ForbiddenError("This order belongs to another signed-in account.");
+  }
+  if (
+    pending.providerOrderId &&
+    pending.providerOrderId !== input.providerOrderId
+  ) {
+    throw new ValidationError("Payment order ID does not match this checkout.");
+  }
+
   const provider = new RazorpayPaymentProvider();
   const valid = provider.verifyCheckoutSignature({
     providerOrderId: input.providerOrderId,
@@ -256,6 +286,34 @@ export async function verifyAndFulfillStorePayment(
     orderId: input.orderId,
     providerOrderId: input.providerOrderId,
     providerPaymentId: input.providerPaymentId,
+  });
+}
+
+export async function processStoreOrderRefund(params: {
+  providerOrderId: string;
+  providerEventId: string;
+  rawPayload: import("@prisma/client").Prisma.InputJsonValue;
+}) {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.storeOrder.findUnique({
+      where: { providerOrderId: params.providerOrderId },
+      select: { id: true },
+    });
+    if (!order) {
+      return { processed: false };
+    }
+
+    const now = new Date();
+    await tx.storeOrder.update({
+      where: { id: order.id },
+      data: { status: StoreOrderStatus.REFUNDED, refundedAt: now },
+    });
+    await tx.assetLicense.updateMany({
+      where: { orderId: order.id, isRevoked: false },
+      data: { isRevoked: true },
+    });
+
+    return { processed: true };
   });
 }
 

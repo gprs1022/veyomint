@@ -40,6 +40,7 @@ import {
   ToolkitTabs,
 } from "@/components/home/HomeInteractiveSections";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
+import { HomeStudioInquiryPanel } from "@/components/home/HomeStudioInquiryPanel";
 
 const AI_ARCHITECTURES = [
   {
@@ -614,7 +615,7 @@ export default async function HomePage() {
       </section>
 
       {/* Section 11: Contact, FAQs & Project Inquiry */}
-      <section className="bg-[var(--bg-canvas)] py-20 lg:py-24">
+      <section id="inquiry" className="bg-[var(--bg-canvas)] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {faqs.length > 0 && (
             <div className="mb-16">
@@ -627,31 +628,28 @@ export default async function HomePage() {
             </div>
           )}
 
-          <div className="grid items-center gap-8 rounded-3xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-7 sm:p-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <span className="text-xs font-bold tracking-widest text-[var(--accent-creative-ink)] uppercase">
-                Start a Conversation
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Ready to Build Your Next Platform or Visual Story?
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                Partner with Veyomint across mobile &amp; web engineering, 2D/3D animation, or
-                join a live Academy cohort.
-              </p>
+          <div className="mb-12 rounded-3xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-7 sm:p-10">
+            <HomeStudioInquiryPanel />
+          </div>
 
-              <div className="mt-7 flex flex-wrap gap-3.5">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-creative)] px-6 py-3 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
-                >
-                  Start a Project <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+          <div className="grid items-center gap-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 sm:p-12 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h2 className="text-xl font-bold sm:text-2xl">Explore Veyomint Academy</h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                Live cohorts in 2D animation and production skills — or browse the Creative Store for rigs and assets.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3.5">
                 <Link
                   href="/academy"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-creative)] px-6 py-3 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
+                >
+                  Explore Academy <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/store/shop"
                   className="rounded-xl border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-6 py-3 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
                 >
-                  Explore Academy
+                  Creative Store
                 </Link>
               </div>
             </div>

@@ -6,6 +6,14 @@
 
 ---
 
+## Deploy (Vercel + Neon)
+
+1. Set **Production** env: `DATABASE_URL` (pooled), **`DIRECT_URL`** (direct — required for migrations), `AUTH_COOKIE_DOMAIN=.veyomint.com`, secrets per [docs/13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md](./docs/13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md).  
+2. Push to `main` — Vercel runs `pnpm run vercel-build` (`migrate deploy` through **`0007`**, then `next build`).  
+3. Verify: `QA_BASE_URL=https://veyomint.com pnpm qa:smoke`
+
+---
+
 ## Core Architecture Summary
 
 - **Frontend & BFF:** Next.js (App Router, React Server Components, Server Actions, Route Handlers)
@@ -24,7 +32,9 @@
 veyomint/
 ├── .agents/
 │   ├── rules/                  # Workspace anti-slop & Next.js/Postgres rules
-│   └── skills/                 # Review & verification skills
+│   └── skills/                 # anti-slop-review + unslop (→ vendor/unslop)
+├── .cursor/rules/              # Cursor always-on rules (Ponytail + Veyomint + UI unslop)
+├── vendor/                     # Shallow clones: ponytail, heydamir/unslop (see vendor/README.md)
 ├── docs/                       # Engineering specs, architecture, DB schema, seed data
 ├── prisma/
 │   ├── schema.prisma           # PostgreSQL models & constraints

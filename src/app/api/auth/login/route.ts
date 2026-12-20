@@ -7,9 +7,9 @@ import {
 } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { buildSessionCookieOptions } from "@/lib/auth/session";
-import { getRoleHomePath } from "@/lib/auth/guards";
-import { loginSchema, sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
+import { loginSchema } from "@/modules/auth/auth.schema";
 import { loginWithPassword } from "@/modules/auth/auth.service";
+import { resolvePostLoginPath } from "@/lib/auth/post-login";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +31,12 @@ export async function POST(req: NextRequest) {
       userAgent: req.headers.get("user-agent"),
     });
 
-    const defaultTarget = getRoleHomePath(user.role);
-    const redirectTo = sanitizeCallbackUrl(input.callbackUrl, defaultTarget);
+    const redirectTo = await resolvePostLoginPath({
+      userId: user.id,
+      role: user.role,
+      customerRole: user.customerRole,
+      callbackUrl: input.callbackUrl,
+    });
 
     const response = apiOk(
       { user, redirectTo },

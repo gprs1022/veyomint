@@ -7,16 +7,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, GraduationCap, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
+import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 
 export interface NavProductItem {
   slug: string;
   name: string;
 }
 
-export interface NavUser {
-  name: string;
-  role: "STUDENT" | "ACADEMY_ADMIN" | "SUPER_ADMIN";
-}
+export type NavUser = AccountMenuUser;
 
 interface NavChild {
   label: string;
@@ -180,41 +178,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             <SocialIconRow variant="compact" className="hidden sm:flex" />
             <ThemeToggle />
             {user ? (
-              <>
-                <Link
-                  href="/academy/dashboard"
-                  className="font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent-creative-ink)]"
-                >
-                  My Courses
-                </Link>
-                {user.role === "SUPER_ADMIN" && (
-                  <Link
-                    href="/super-admin"
-                    className="inline-flex items-center gap-1 font-medium text-[var(--accent-tech-ink)] transition hover:opacity-80"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Super Admin
-                  </Link>
-                )}
-                {user.role === "ACADEMY_ADMIN" && (
-                  <Link
-                    href="/academy-admin"
-                    className="inline-flex items-center gap-1 font-medium text-[var(--accent-tech-ink)] transition hover:opacity-80"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Academy Admin
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  disabled={signingOut}
-                  className="inline-flex items-center gap-1 text-[var(--text-muted)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  {signingOut ? "Signing out..." : "Sign Out"}
-                </button>
-              </>
+              <AccountMenu user={user} />
             ) : (
               <Link
                 href="/login"

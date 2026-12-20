@@ -4,6 +4,7 @@ const SESSION_COOKIE_NAME = "veyomint_session";
 
 const PROTECTED_PAGE_PREFIXES = [
   "/admin",
+  "/account",
   "/super-admin",
   "/academy-admin",
   "/academy/dashboard",
@@ -13,6 +14,7 @@ const PROTECTED_PAGE_PREFIXES = [
 
 const NOINDEX_PREFIXES = [
   "/admin",
+  "/account",
   "/super-admin",
   "/academy-admin",
   "/academy/dashboard",

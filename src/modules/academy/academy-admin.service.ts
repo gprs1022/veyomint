@@ -71,14 +71,14 @@ async function assertTeacherInAcademy(academyId: string, teacherId: string) {
 }
 
 async function assertUserInAcademy(academyId: string, userId: string) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId, academyId },
-    select: { id: true, name: true, email: true },
+  const enrollment = await prisma.enrollment.findFirst({
+    where: { userId, academyId, status: EnrollmentStatus.ACTIVE },
+    select: { user: { select: { id: true, name: true, email: true } } },
   });
-  if (!user) {
+  if (!enrollment?.user) {
     throw new ForbiddenError("Student does not belong to your assigned academy.");
   }
-  return user;
+  return enrollment.user;
 }
 
 export async function getAcademyAdminWorkspaceData(academyId: string) {
@@ -113,7 +113,11 @@ export async function getAcademyAdminWorkspaceData(academyId: string) {
       },
     }),
     prisma.user.findMany({
-      where: { role: UserRole.STUDENT, academyId },
+      where: {
+        enrollments: {
+          some: { academyId, status: EnrollmentStatus.ACTIVE },
+        },
+      },
       orderBy: { createdAt: "desc" },
       take: 100,
       select: {
@@ -395,8 +399,8 @@ export async function registerStudentInAcademy(
           phone: input.phone || null,
           passwordHash,
           emailVerifiedAt: new Date(),
-          role: UserRole.STUDENT,
-          academyId,
+          role: UserRole.USER,
+          academyId: null,
           isActive: true,
         },
         select: { id: true, name: true, email: true, academyId: true },
@@ -441,7 +445,10 @@ export async function updateStudentInAcademy(
   input: z.infer<typeof updateAcademyStudentSchema>,
 ) {
   const student = await prisma.user.findFirst({
-    where: { id: studentId, academyId, role: UserRole.STUDENT },
+    where: {
+      id: studentId,
+      enrollments: { some: { academyId, status: EnrollmentStatus.ACTIVE } },
+    },
     select: { id: true },
   });
   if (!student) {

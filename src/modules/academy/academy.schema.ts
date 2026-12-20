@@ -61,6 +61,34 @@ export const updateAcademyAdminSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const superAdminUserSearchSchema = z.object({
+  email: z.string().trim().min(3).max(200),
+});
+
+export const patchUserAccessSchema = z
+  .object({
+    role: z.nativeEnum(UserRole),
+    staffAcademyId: z.string().uuid().nullable().optional(),
+    reason: z.string().trim().min(3).max(500),
+    expectedUpdatedAt: z.string().datetime(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === UserRole.ACADEMY_ADMIN && !data.staffAcademyId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Academy Admin requires staffAcademyId.",
+        path: ["staffAcademyId"],
+      });
+    }
+    if (data.role !== UserRole.ACADEMY_ADMIN && data.staffAcademyId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "staffAcademyId only applies to Academy Admin.",
+        path: ["staffAcademyId"],
+      });
+    }
+  });
+
 export const createAnnouncementSchema = z.object({
   title: z.string().trim().min(3).max(180),
   body: z.string().trim().min(5).max(3000),

@@ -1,5 +1,9 @@
 import {
   AcademyStatus,
+  CapabilityStatus,
+  CustomerRole,
+  PlatformCapability,
+  Prisma,
   PrismaClient,
   PublishStatus,
   SessionPlatform,
@@ -23,8 +27,10 @@ async function seedAdminUser() {
     update: {
       name: "Pradeep Singh",
       role: UserRole.SUPER_ADMIN,
+      customerRole: null,
       isActive: true,
       emailVerifiedAt: new Date(),
+      passwordHash,
     },
     create: {
       name: "Pradeep Singh",
@@ -35,6 +41,146 @@ async function seedAdminUser() {
       isActive: true,
     },
   });
+}
+
+/** Vercel-safe capability sync (no imports from `src/`). */
+async function syncSeedUserCapabilities(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  customerRole: CustomerRole,
+) {
+  const now = new Date();
+  await tx.userCapability.upsert({
+    where: {
+      userId_capability: { userId, capability: PlatformCapability.BUYER },
+    },
+    create: {
+      userId,
+      capability: PlatformCapability.BUYER,
+      status: CapabilityStatus.ACTIVE,
+      activatedAt: now,
+    },
+    update: { status: CapabilityStatus.ACTIVE, activatedAt: now },
+  });
+  const wantsStudent =
+    customerRole === CustomerRole.STUDENT || customerRole === CustomerRole.BOTH;
+  if (wantsStudent) {
+    await tx.userCapability.upsert({
+      where: {
+        userId_capability: { userId, capability: PlatformCapability.STUDENT },
+      },
+      create: {
+        userId,
+        capability: PlatformCapability.STUDENT,
+        status: CapabilityStatus.ACTIVE,
+        activatedAt: now,
+      },
+      update: { status: CapabilityStatus.ACTIVE, activatedAt: now },
+    });
+  }
+}
+
+/** Local/staging QA logins — upserted on every seed (see docs/15-LOCAL-DEV-ROLE-CREDENTIALS.md). */
+async function seedDevRoleUsers() {
+  if (process.env.VERCEL_ENV === "production") {
+    console.log("[seed] Skipping QA role accounts on Vercel production (set SEED_DEV_ROLE_USERS=1 to override).");
+    if (process.env.SEED_DEV_ROLE_USERS !== "1") {
+      return;
+    }
+  }
+
+  const academy = await prisma.academy.findUnique({
+    where: { slug: "veyomint" },
+    select: { id: true },
+  });
+  if (!academy) {
+    return;
+  }
+
+  const devPassword = process.env.SEED_DEV_PASSWORD ?? "LocalDevOnly!2026";
+  const devPasswordHash = await hashPassword(devPassword);
+
+  const accounts: {
+    email: string;
+    name: string;
+    role: UserRole;
+    customerRole: CustomerRole | null;
+    staffAcademyId: string | null;
+  }[] = [
+    {
+      email: (process.env.SEED_ACADEMY_ADMIN_EMAIL ?? "academy-admin@veyomint.local").toLowerCase(),
+      name: "QA Academy Admin",
+      role: UserRole.ACADEMY_ADMIN,
+      customerRole: null,
+      staffAcademyId: academy.id,
+    },
+    {
+      email: (process.env.SEED_USER_BUYER_EMAIL ?? "buyer@veyomint.local").toLowerCase(),
+      name: "QA Store Buyer",
+      role: UserRole.USER,
+      customerRole: CustomerRole.BUYER,
+      staffAcademyId: null,
+    },
+    {
+      email: (process.env.SEED_USER_STUDENT_EMAIL ?? "student@veyomint.local").toLowerCase(),
+      name: "QA Academy Student",
+      role: UserRole.USER,
+      customerRole: CustomerRole.STUDENT,
+      staffAcademyId: null,
+    },
+    {
+      email: (process.env.SEED_USER_BOTH_EMAIL ?? "both@veyomint.local").toLowerCase(),
+      name: "QA Store & Academy",
+      role: UserRole.USER,
+      customerRole: CustomerRole.BOTH,
+      staffAcademyId: null,
+    },
+  ];
+
+  for (const account of accounts) {
+    const user = await prisma.user.upsert({
+      where: { email: account.email },
+      update: {
+        name: account.name,
+        role: account.role,
+        customerRole: account.customerRole,
+        staffAcademyId: account.staffAcademyId,
+        passwordHash: devPasswordHash,
+        isActive: true,
+        emailVerifiedAt: new Date(),
+        academyId: null,
+      },
+      create: {
+        email: account.email,
+        name: account.name,
+        role: account.role,
+        customerRole: account.customerRole,
+        staffAcademyId: account.staffAcademyId,
+        passwordHash: devPasswordHash,
+        isActive: true,
+        emailVerifiedAt: new Date(),
+      },
+      select: { id: true, customerRole: true },
+    });
+    const interest = account.customerRole ?? CustomerRole.BUYER;
+    await prisma.$transaction(async (tx) => {
+      await syncSeedUserCapabilities(tx, user.id, interest);
+    });
+  }
+
+  const superEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@veyomint.com").toLowerCase();
+  await prisma.user.updateMany({
+    where: { email: superEmail, role: UserRole.SUPER_ADMIN, staffAcademyId: null },
+    data: { staffAcademyId: academy.id },
+  });
+
+  console.log("\n[seed] Role-wise dev credentials → docs/15-LOCAL-DEV-ROLE-CREDENTIALS.md");
+  console.log(`  SUPER_ADMIN     ${superEmail}  (password: SEED_ADMIN_PASSWORD)`);
+  for (const account of accounts) {
+    const interest =
+      account.customerRole === null ? "" : `, interest ${account.customerRole}`;
+    console.log(`  ${account.role.padEnd(14)} ${account.email}${interest}  (password: SEED_DEV_PASSWORD)`);
+  }
 }
 
 async function seedSiteSettings() {
@@ -1606,7 +1752,7 @@ async function seedStarterCourses() {
         academyId: academy.id,
         title: "Welcome to Veyomint Academy",
         body: "All enrolled students receive automatic cohort batch placement, WhatsApp & Telegram community access, and weekly live session schedules.",
-        targetRole: UserRole.STUDENT,
+        targetRole: UserRole.USER,
         isPinned: true,
       },
     });
@@ -1979,6 +2125,7 @@ async function main() {
     if (existingUsers > 0) {
       console.log("Veyomint PostgreSQL database already seeded; skipping base seed.");
       await seedSeoStarterOnceIfNeeded();
+      await seedDevRoleUsers();
       return;
     }
   }
@@ -2002,6 +2149,7 @@ async function main() {
       value: { seededAt: new Date().toISOString() },
     },
   });
+  await seedDevRoleUsers();
   console.log("Veyomint PostgreSQL seed completed.");
 }
 

@@ -11,7 +11,10 @@ import type {
  * Persists a contact or product support inquiry and enqueues an async admin alert in `outbox_jobs`.
  * Silently discards honeypot bot submissions while returning a clean synthetic receipt.
  */
-export async function submitContactInquiry(input: CreateInquiryInput) {
+export async function submitContactInquiry(
+  input: CreateInquiryInput,
+  opts?: { userId?: string },
+) {
   if (input.website && input.website.trim().length > 0) {
     return {
       inquiryId: "accepted",
@@ -22,6 +25,7 @@ export async function submitContactInquiry(input: CreateInquiryInput) {
   const created = await prisma.$transaction(async (tx) => {
     const inquiry = await tx.contactInquiry.create({
       data: {
+        userId: opts?.userId ?? null,
         name: input.name,
         email: input.email,
         phone: input.phone ? input.phone : null,

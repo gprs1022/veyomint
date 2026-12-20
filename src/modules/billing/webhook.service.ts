@@ -145,11 +145,19 @@ export async function handleRazorpayWebhook(params: {
     (eventType === "refund.created" || eventType === "refund.processed") &&
     paymentEntity?.order_id
   ) {
-    await processOrderRefund({
+    const academyRefund = await processOrderRefund({
       providerOrderId: paymentEntity.order_id,
       providerEventId,
       rawPayload: parsed as Prisma.InputJsonValue,
     });
+    if (!academyRefund.processed) {
+      const { processStoreOrderRefund } = await import("@/modules/store/store.service");
+      await processStoreOrderRefund({
+        providerOrderId: paymentEntity.order_id,
+        providerEventId,
+        rawPayload: parsed as Prisma.InputJsonValue,
+      });
+    }
     return { handled: true, eventType };
   }
 

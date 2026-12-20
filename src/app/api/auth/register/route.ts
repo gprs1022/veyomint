@@ -7,7 +7,7 @@ import {
 } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { registerSchema } from "@/modules/auth/auth.schema";
-import { registerStudent } from "@/modules/auth/auth.service";
+import { registerUser } from "@/modules/auth/auth.service";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const input = registerSchema.parse(body);
 
-    const { user, verificationRequired } = await registerStudent(input);
+    const { user, verificationRequired } = await registerUser(input);
 
     return apiOk(
       {

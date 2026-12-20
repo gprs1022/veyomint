@@ -1,4 +1,9 @@
+import { CustomerRole, PlatformCapability } from "@prisma/client";
 import { z } from "zod";
+
+const customerRoleSchema = z.nativeEnum(CustomerRole, {
+  errorMap: () => ({ message: "Choose Buyer, Student, or Both." }),
+});
 
 /**
  * Validates relative same-origin redirect targets to prevent open-redirect attacks.
@@ -30,8 +35,29 @@ export const registerSchema = z.object({
     .max(20, "Phone number is too long")
     .optional()
     .or(z.literal("")),
+  customerRole: customerRoleSchema,
+  optionalApplies: z
+    .array(
+      z.enum([
+        PlatformCapability.SELLER,
+        PlatformCapability.SCRIPT_WRITER,
+        PlatformCapability.VOICE_ARTIST,
+      ]),
+    )
+    .max(3)
+    .optional(),
   callbackUrl: z.string().optional(),
-});
+}).strict();
+
+export const updateInterestsSchema = z.object({
+  customerRole: customerRoleSchema,
+}).strict();
+
+export const googleSignInSchema = z.object({
+  credential: z.string().min(20, "Missing Google credential"),
+  customerRole: z.nativeEnum(CustomerRole).optional(),
+  callbackUrl: z.string().optional(),
+}).strict();
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address").toLowerCase(),
@@ -61,6 +87,7 @@ export const resendVerificationSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type UpdateInterestsInput = z.infer<typeof updateInterestsSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;

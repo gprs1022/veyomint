@@ -95,6 +95,7 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
 
       // 3. Student registers -> verifies email via outbox link -> signs in -> blocked before enrollment
       await studentPage.goto("/register");
+      await studentPage.getByRole("radio", { name: /Take a course/i }).check();
       await studentPage.getByLabel("Full name").fill("E2E Student");
       await studentPage.getByLabel("Email address").fill(studentEmail);
       await studentPage.getByLabel(/Password/).fill("StudentPass#2026");
@@ -134,7 +135,10 @@ test.describe.serial("Live PostgreSQL End-to-End Journeys", () => {
 
       await studentPage.getByLabel("Password").fill("StudentPass#2026");
       await studentPage.getByRole("button", { name: "Sign In" }).click();
-      await expect(studentPage).toHaveURL(/\/academy\/dashboard$/);
+      await expect(studentPage).toHaveURL(/\/academy$/);
+      await expect(studentPage.getByRole("heading", { name: /Learn Animation/i })).toBeVisible();
+
+      await studentPage.goto("/academy/dashboard");
       await expect(
         studentPage.getByRole("heading", { name: "Veyomint Academy", exact: true }),
       ).toBeVisible();

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import type { AcademyStatus, UserRole } from "@prisma/client";
+import type { AcademyStatus, CustomerRole, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { generateOpaqueToken, sha256Hex } from "@/lib/crypto";
 
@@ -14,8 +14,17 @@ export interface AuthenticatedSession {
     name: string;
     email: string;
     role: UserRole;
+    customerRole: CustomerRole | null;
     academyId: string | null;
+    staffAcademyId: string | null;
     academy: {
+      id: string;
+      slug: string;
+      name: string;
+      status: AcademyStatus;
+      logoUrl: string | null;
+    } | null;
+    staffAcademy: {
       id: string;
       slug: string;
       name: string;
@@ -89,8 +98,19 @@ export async function getCurrentSession(): Promise<AuthenticatedSession | null> 
           name: true,
           email: true,
           role: true,
+          customerRole: true,
           academyId: true,
+          staffAcademyId: true,
           academy: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              status: true,
+              logoUrl: true,
+            },
+          },
+          staffAcademy: {
             select: {
               id: true,
               slug: true,

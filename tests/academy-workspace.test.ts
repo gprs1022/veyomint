@@ -85,7 +85,7 @@ describe("Academy workspace gating", () => {
     });
     mockRequireEnrolledStudent.mockResolvedValue({
       sessionId: "sess-1",
-      user: { id: "stu-1", name: "Ananya", email: "ananya@example.com", role: "STUDENT" },
+      user: { id: "stu-1", name: "Ananya", email: "ananya@example.com", role: "USER" },
     });
     mockEnrollmentFindUnique.mockResolvedValue({
       batch: {

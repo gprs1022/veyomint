@@ -62,11 +62,17 @@ export async function getSuperAdminOverviewData() {
         email: true,
         isActive: true,
         academyId: true,
+        staffAcademyId: true,
         createdAt: true,
-        academy: { select: { id: true, name: true, slug: true, status: true } },
+        staffAcademy: { select: { id: true, name: true, slug: true, status: true } },
       },
     }),
-    prisma.user.count({ where: { role: UserRole.STUDENT } }),
+    prisma.user.count({
+      where: {
+        role: UserRole.USER,
+        enrollments: { some: { status: EnrollmentStatus.ACTIVE } },
+      },
+    }),
     prisma.course.count(),
     prisma.enrollment.count({ where: { status: EnrollmentStatus.ACTIVE } }),
     prisma.order.aggregate({
@@ -213,7 +219,8 @@ export async function createAcademyAdminAccount(
           passwordHash,
           emailVerifiedAt: new Date(),
           role: UserRole.ACADEMY_ADMIN,
-          academyId: academy.id,
+          staffAcademyId: academy.id,
+          academyId: null,
           isActive: true,
         },
         select: {
@@ -221,7 +228,7 @@ export async function createAcademyAdminAccount(
           name: true,
           email: true,
           role: true,
-          academyId: true,
+          staffAcademyId: true,
           isActive: true,
         },
       });
@@ -258,14 +265,16 @@ export async function updateAcademyAdminAccount(
       where: { id: userId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.academyId !== undefined ? { academyId: input.academyId } : {}),
+        ...(input.academyId !== undefined
+          ? { staffAcademyId: input.academyId, academyId: null }
+          : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
       },
       select: {
         id: true,
         name: true,
         email: true,
-        academyId: true,
+        staffAcademyId: true,
         isActive: true,
       },
     });

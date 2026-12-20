@@ -1,6 +1,6 @@
 # 08 — Project Completion Status & Launch Checklist (`veyomint.com`)
 
-> **Status Summary:** **In-repo engineering is production-ready** (Dec 16, 2026): premium homepage (3D hero, division showcase, GSAP/motion), official Instagram/LinkedIn, creative portfolio assets (`public/creative/`), team roster + `/team/[slug]`, Super Admin / Academy Admin portals, Prisma migrations `0002`–`0003`, and full verification (`typecheck`, `lint`, 37 Vitest, 7 Playwright E2E, clean `next build`). **After pushing this commit:** run `prisma migrate deploy` on Neon, redeploy Vercel, re-seed or sync CMS team rows, then complete the external ops items below (Resend domain, Razorpay live, Academy invite URLs, secret rotation).
+> **Status Summary:** **In-repo engineering is production-ready** (Dec 16, 2026). **Dec 20, 2026:** Central account hub + migrations `0006`–`0007` are local-only until **push + Vercel redeploy** (see [13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md](./13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md) §5). premium homepage (3D hero, division showcase, GSAP/motion), official Instagram/LinkedIn, creative portfolio assets (`public/creative/`), team roster + `/team/[slug]`, Super Admin / Academy Admin portals, Prisma migrations `0002`–`0003`, and full verification (`typecheck`, `lint`, 37 Vitest, 7 Playwright E2E, clean `next build`). **After pushing this commit:** run `prisma migrate deploy` on Neon, redeploy Vercel, re-seed or sync CMS team rows, then complete the external ops items below (Resend domain, Razorpay live, Academy invite URLs, secret rotation).
 
 ---
 

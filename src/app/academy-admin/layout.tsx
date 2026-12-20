@@ -76,6 +76,12 @@ export default async function AcademyAdminLayout({
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Academy Catalog
           </Link>
+          <Link
+            href="/account"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+          >
+            My account
+          </Link>
         </nav>
         <AdminSidebarControls />
       </aside>

@@ -16,7 +16,7 @@ export interface AcademyAdminContext {
 }
 
 /**
- * Returns the default home dashboard path for one of the 3 canonical roles.
+ * @deprecated Use resolvePostLoginPath for customers after login; kept for tests and staff defaults.
  */
 export function getRoleHomePath(role: UserRole): string {
   switch (role) {
@@ -24,9 +24,9 @@ export function getRoleHomePath(role: UserRole): string {
       return "/super-admin";
     case UserRole.ACADEMY_ADMIN:
       return "/academy-admin";
-    case UserRole.STUDENT:
+    case UserRole.USER:
     default:
-      return "/academy/dashboard";
+      return "/account";
   }
 }
 
@@ -91,22 +91,25 @@ export async function requireAcademyAdmin(
     throw new ForbiddenError("Academy administrator access is required.");
   }
 
-  if (!session.user.academyId || !session.user.academy) {
+  const staffAcademyId = session.user.staffAcademyId;
+  const staffAcademy = session.user.staffAcademy;
+
+  if (!staffAcademyId || !staffAcademy) {
     throw new ForbiddenError("Your Academy Admin account is not assigned to an academy.");
   }
 
-  if (requestedAcademyId && requestedAcademyId !== session.user.academyId) {
+  if (requestedAcademyId && requestedAcademyId !== staffAcademyId) {
     throw new ForbiddenError("Cross-academy access is forbidden.");
   }
 
-  if (session.user.academy.status !== AcademyStatus.ACTIVE) {
+  if (staffAcademy.status !== AcademyStatus.ACTIVE) {
     throw new ForbiddenError("Your assigned academy is currently suspended or inactive.");
   }
 
   return {
     session,
-    academyId: session.user.academyId,
-    academy: session.user.academy,
+    academyId: staffAcademyId,
+    academy: staffAcademy,
   };
 }
 
@@ -126,7 +129,7 @@ export async function requireEnrolledStudent(
     const ownedCourse = await prisma.course.findFirst({
       where: {
         id: courseId,
-        academyId: session.user.academyId ?? "__none__",
+        academyId: session.user.staffAcademyId ?? "__none__",
       },
       select: { id: true },
     });

@@ -1,6 +1,7 @@
 import { PublishStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth/session";
+import { buildAccountMenuUser } from "@/lib/auth/account-menu-user";
 import { HeaderNav, type NavProductItem, type NavUser } from "@/components/layout/HeaderNav";
 
 async function loadHeaderContext(): Promise<{
@@ -22,15 +23,9 @@ async function loadHeaderContext(): Promise<{
       }),
     ]);
 
-    return {
-      user: session
-        ? {
-            name: session.user.name,
-            role: session.user.role,
-          }
-        : null,
-      products,
-    };
+    const user: NavUser | null = session ? await buildAccountMenuUser(session) : null;
+
+    return { user, products };
   } catch {
     return { user: null, products: [] };
   }

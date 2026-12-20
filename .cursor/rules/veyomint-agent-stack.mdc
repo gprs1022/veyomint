@@ -1,0 +1,18 @@
+---
+description: Veyomint stack contract — precedence over generic minimalism rules
+alwaysApply: true
+---
+
+# Veyomint agent stack
+
+When writing or editing code in this repo, apply rules in this order (later items win on conflict):
+
+1. **[AGENTS.md](../../AGENTS.md)** — locked stack, security, payments, modular boundaries.
+2. **`.cursor/rules/veyomint-nextjs-postgres.mdc`** and **`veyomint-unslop-quality.mdc`** — mirror of `.agents/rules/`.
+3. **[docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md](../../docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md)** — tokens, layout, UI states (marketing and Academy UI).
+4. **`ponytail.mdc`** — smallest complete change; never skip Zod, `requireAdmin()`, enrollment gates, migrations, or accessibility to save lines.
+5. **UI work on `*.tsx` / `*.css`:** follow **`unslop-ui-craft.mdc`**; for full redline passes read **`vendor/unslop/skills/unslop/SKILL.md`** (or invoke the `unslop` skill). Credit: [@heydamir](https://github.com/heydamir/unslop) (CC BY 4.0).
+
+Before marking UI or feature work done, run **`.agents/skills/anti-slop-review/SKILL.md`** (security, data, states, brand honesty).
+
+Update vendored clones: see [vendor/README.md](../../vendor/README.md).

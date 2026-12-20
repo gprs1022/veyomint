@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { requireUser } from "@/lib/auth/guards";
 import { apiOk, getClientIp, handleApiError, PRIVATE_NO_STORE_HEADERS } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { storeVerifyPaymentSchema } from "@/modules/store/store.schema";
@@ -10,9 +11,10 @@ export async function POST(req: NextRequest) {
   const requestId = req.headers.get("x-request-id") ?? undefined;
   try {
     enforceRateLimit({ key: `store:verify:${getClientIp(req)}`, limit: 15, windowMs: 5 * 60_000 });
+    const session = await requireUser();
     const body = await req.json();
     const input = storeVerifyPaymentSchema.parse(body);
-    const { order, licenses } = await verifyAndFulfillStorePayment(input);
+    const { order, licenses } = await verifyAndFulfillStorePayment(input, session.user.id);
     return apiOk(
       {
         orderNumber: order.orderNumber,

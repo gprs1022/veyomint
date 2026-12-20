@@ -30,19 +30,21 @@ export async function GET(
     if (license.isRevoked || license.order.status !== "PAID") {
       throw new ForbiddenError("This license is no longer active.");
     }
-    if (license.downloadCount >= license.maxDownloads) {
-      throw new ForbiddenError("Download limit reached. Contact support to reset your quota.");
-    }
-
     const targetUrl = toSafeExternalUrl(license.asset.downloadUrlOrKey);
     if (!targetUrl) {
       throw new NotFoundError("Asset download file is being prepared. Contact support with your license code.");
     }
 
-    await prisma.assetLicense.update({
-      where: { id: license.id },
-      data: { downloadCount: { increment: 1 } },
-    });
+    const consumed = await prisma.$executeRaw`
+      UPDATE asset_licenses
+      SET download_count = download_count + 1
+      WHERE id = ${license.id}::uuid
+        AND is_revoked = false
+        AND download_count < max_downloads
+    `;
+    if (consumed < 1) {
+      throw new ForbiddenError("Download limit reached or license inactive.");
+    }
 
     return NextResponse.redirect(targetUrl, { headers: PRIVATE_NO_STORE_HEADERS });
   } catch (err) {
