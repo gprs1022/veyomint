@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Veyomint Full-Stack API Collection (All 65 Routes)",
+    "name": "Veyomint Full-Stack API Collection (102 route handlers)",
     "_postman_id": "veyomint-fullstack-api-v1",
-    "description": "Complete Postman v2.1 collection for Veyomint (veyomint.com, store.veyomint.com, Academy, Admin, and Super Admin). Import with veyomint.local or veyomint.prod environment. Login once to store the HttpOnly veyomint_session cookie automatically in Postman Cookie Jar.",
+    "description": "Complete Postman v2.1 collection for Veyomint (veyomint.com, store.veyomint.com, Academy, Admin, and Super Admin). 11 folders, 112 requests covering 102 exported HTTP handlers under src/app/api. Import with veyomint.local or veyomint.prod environment. Login once to store the HttpOnly veyomint_session cookie in Postman Cookie Jar. Regenerate gaps with: node scripts/sync-postman-collection.mjs",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -60,6 +60,16 @@
     {
       "key": "entityId",
       "value": "00000000-0000-4000-8000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "00000000-0000-4000-8000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "googleIdToken",
+      "value": "REPLACE_WITH_GOOGLE_ID_TOKEN",
       "type": "string"
     }
   ],
@@ -122,7 +132,7 @@
           }
         },
         {
-          "name": "Process Outbox Queue (Cron)",
+          "name": "Process Outbox Queue (POST)",
           "request": {
             "method": "POST",
             "header": [
@@ -144,6 +154,26 @@
               ]
             },
             "description": "Internal cron endpoint protected by CRON_SECRET."
+          }
+        },
+        {
+          "name": "Process Outbox Queue (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/internal/outbox/process",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "internal",
+                "outbox",
+                "process"
+              ]
+            },
+            "description": "Same as POST — Vercel Cron may use GET or POST with Bearer CRON_SECRET."
           }
         }
       ]
@@ -376,6 +406,39 @@
                 "auth",
                 "logout"
               ]
+            }
+          }
+        },
+        {
+          "name": "Google Sign-In",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google"
+              ]
+            },
+            "description": "Requires GOOGLE_CLIENT_ID on server. credential is a Google ID token from the client GIS button.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{googleIdToken}}\",\n  \"customerRole\": \"BUYER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
@@ -644,24 +707,6 @@
           }
         },
         {
-          "name": "Academy Admin Students (GET)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/academy-admin/students",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "academy-admin",
-                "students"
-              ]
-            }
-          }
-        },
-        {
           "name": "Academy Admin Students (POST)",
           "request": {
             "method": "POST",
@@ -684,30 +729,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"action\": \"REGISTER\",\n  \"name\": \"New Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"TempPassword!123\"\n}",
+              "raw": "{\n  \"name\": \"New Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"TempPassword!123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          }
-        },
-        {
-          "name": "Academy Admin Academics (GET)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/academy-admin/academics",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "academy-admin",
-                "academics"
-              ]
             }
           }
         },
@@ -734,7 +761,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"action\": \"CREATE_BATCH\",\n  \"courseId\": \"{{entityId}}\",\n  \"name\": \"Batch 2\",\n  \"code\": \"B2\"\n}",
+              "raw": "{\n  \"action\": \"CREATE_BATCH\",\n  \"data\": {\n    \"courseId\": \"{{entityId}}\",\n    \"name\": \"Batch 2\",\n    \"code\": \"B2\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -790,6 +817,38 @@
                 "academy-admin",
                 "reports"
               ]
+            }
+          }
+        },
+        {
+          "name": "Academy Admin Students (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/academy-admin/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "academy-admin",
+                "students"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{userId}}\",\n  \"name\": \"Renamed Student\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
@@ -1365,9 +1424,9 @@
           }
         },
         {
-          "name": "List Media",
+          "name": "Upload Media Asset",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/admin/media",
@@ -1379,7 +1438,19 @@
                 "admin",
                 "media"
               ]
-            }
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "PNG, JPEG, or WebP · max 512 KB"
+                }
+              ]
+            },
+            "description": "Multipart upload. Returns slug and /api/media/{slug} URL."
           }
         },
         {
@@ -2426,6 +2497,66 @@
               }
             }
           }
+        },
+        {
+          "name": "Inquiry Role Application Decision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/inquiries/{{entityId}}/role-decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inquiries",
+                "{{entityId}}",
+                "role-decision"
+              ]
+            },
+            "description": "For CREATOR_ROLE inquiries linked to a userId + capability in metadata.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Academy Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/academy/enrollments?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "academy",
+                "enrollments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2451,21 +2582,22 @@
           }
         },
         {
-          "name": "List Academies",
+          "name": "Academies (use Overview)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/super-admin/academies",
+              "raw": "{{baseUrl}}/api/super-admin/overview",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "super-admin",
-                "academies"
+                "overview"
               ]
-            }
+            },
+            "description": "Academy list is included in the overview payload. POST /api/super-admin/academies creates an academy."
           }
         },
         {
@@ -2534,21 +2666,22 @@
           }
         },
         {
-          "name": "List Academy Admins",
+          "name": "Academy Admins (use Overview)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/super-admin/academy-admins",
+              "raw": "{{baseUrl}}/api/super-admin/overview",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "super-admin",
-                "academy-admins"
+                "overview"
               ]
-            }
+            },
+            "description": "Use overview for directory data. POST /api/super-admin/academy-admins creates an account."
           }
         },
         {
@@ -2613,24 +2746,6 @@
                   "language": "json"
                 }
               }
-            }
-          }
-        },
-        {
-          "name": "List Announcements",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/super-admin/announcements",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "super-admin",
-                "announcements"
-              ]
             }
           }
         },
@@ -2707,7 +2822,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kind\": \"redirect\",\n  \"fromPath\": \"/old\",\n  \"toPath\": \"/new\",\n  \"statusCode\": 308\n}",
+              "raw": "{\n  \"action\": \"redirect\",\n  \"data\": {\n    \"fromPath\": \"/old-path\",\n    \"toPath\": \"/new-path\",\n    \"statusCode\": 308,\n    \"isActive\": true\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2740,7 +2855,282 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kind\": \"location\",\n  \"isPublished\": true\n}",
+              "raw": "{\n  \"action\": \"location\",\n  \"data\": {\n    \"isPublished\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Search Users by Email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/users?email=student@example.com",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "student@example.com"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Patch User Access (role)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/users/{{userId}}/access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "users",
+                "{{userId}}",
+                "access"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ACADEMY_ADMIN\",\n  \"staffAcademyId\": \"{{entityId}}\",\n  \"reason\": \"Promoted via Postman\",\n  \"expectedUpdatedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Patch User Capability Decision",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/users/{{userId}}/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "users",
+                "{{userId}}",
+                "capabilities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"SELLER\",\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Location or Redirect",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/seo/{{entityId}}?type=redirect",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "seo",
+                "{{entityId}}"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "redirect"
+                }
+              ]
+            },
+            "description": "Requires ?type=location or ?type=redirect"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Account, Profile & Capabilities",
+      "item": [
+        {
+          "name": "Get Account Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/account/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "account",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Account Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/account/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "account",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"bio\": \"Short bio\",\n  \"country\": \"IN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Capabilities & Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/account/capabilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "account",
+                "capabilities"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Apply for Capability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/account/capabilities/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "account",
+                "capabilities",
+                "apply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capability\": \"SELLER\",\n  \"payload\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Customer Interests",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/account/interests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "account",
+                "interests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerRole\": \"BOTH\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

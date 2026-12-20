@@ -72,7 +72,7 @@ pnpm run test
 
 ## 4. Postman API Testing
 Import all 3 files from `d:\veyomint\postman\`:
-1. [veyomint.postman_collection.json](file:///d:/veyomint/postman/veyomint.postman_collection.json) (**10 folders · 100 requests · 65/65 unique API routes**)
+1. [veyomint.postman_collection.json](file:///d:/veyomint/postman/veyomint.postman_collection.json) (**11 folders · 112 requests · 102 HTTP handlers** under `src/app/api`; refresh with `node scripts/sync-postman-collection.mjs`)
 2. [veyomint.local.postman_environment.json](file:///d:/veyomint/postman/veyomint.local.postman_environment.json)
 3. [veyomint.prod.postman_environment.json](file:///d:/veyomint/postman/veyomint.prod.postman_environment.json)
 

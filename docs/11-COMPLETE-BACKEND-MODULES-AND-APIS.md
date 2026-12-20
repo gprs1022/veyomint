@@ -37,7 +37,7 @@ This document catalogs all backend domain modules (`src/modules/`), shared libra
 
 ## 3. Complete API Endpoint Matrix (65 Routes)
 
-*(Every protected endpoint enforces server-side RBAC. All private responses include `Cache-Control: no-store, private`. Import [veyomint.postman_collection.json](file:///d:/veyomint/postman/veyomint.postman_collection.json) to test all 65 routes / 100 actions directly.)*
+*(Every protected endpoint enforces server-side RBAC. All private responses include `Cache-Control: no-store, private`. Import [veyomint.postman_collection.json](file:///d:/veyomint/postman/veyomint.postman_collection.json) to exercise the API surface (**102 handlers**, **112 Postman requests** in **11 folders**). Re-sync after API changes: `node scripts/sync-postman-collection.mjs`.)*
 
 ### A. Health, Media & Internal Cron (4 routes)
 | Method | Endpoint | Guard | Purpose |
