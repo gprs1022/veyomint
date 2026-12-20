@@ -31,7 +31,17 @@ const NOINDEX_PREFIXES = [
 ];
 
 const STORE_HOSTS = new Set(["store.veyomint.com", "store.localhost:3000"]);
-const STORE_PASSTHROUGH_PREFIXES = ["/store", "/api", "/_next", "/login", "/register", "/creative"];
+const STORE_PASSTHROUGH_PREFIXES = [
+  "/store",
+  "/api",
+  "/_next",
+  "/login",
+  "/register",
+  "/creative",
+  "/academy",
+  "/services",
+  "/contact",
+];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(

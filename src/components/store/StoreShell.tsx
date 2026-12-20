@@ -75,10 +75,10 @@ export function StoreHeader({
               {item.label}
             </Link>
           ))}
-          <Link href="/academy" className="text-[var(--accent-creative-ink)] hover:underline">
+          <Link href="/academy" prefetch={false} className="text-[var(--accent-creative-ink)] hover:underline">
             Academy
           </Link>
-          <Link href="/services/creative" className="text-[var(--accent-tech-ink)] hover:underline">
+          <Link href="/services/creative" prefetch={false} className="text-[var(--accent-tech-ink)] hover:underline">
             Studio
           </Link>
         </nav>
@@ -127,6 +127,7 @@ export function StoreHeader({
             <li className="border-t border-[var(--border-subtle)] pt-2">
               <Link
                 href="/academy"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-lg px-3 py-2 text-[var(--accent-creative-ink)] hover:bg-[var(--bg-surface-hover)]"
               >
@@ -136,6 +137,7 @@ export function StoreHeader({
             <li>
               <Link
                 href="/services/creative"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-lg px-3 py-2 text-[var(--accent-tech-ink)] hover:bg-[var(--bg-surface-hover)]"
               >
@@ -174,9 +176,9 @@ export function StoreFooter() {
           <Link href="/store/account" className="hover:text-[var(--text-primary)]">My Downloads</Link>
           <Link href="/store/voice-artists/apply" className="hover:text-[var(--text-primary)]">Join as Voice Artist</Link>
           <Link href="/store/script-writers/apply" className="hover:text-[var(--text-primary)]">Join as Writer</Link>
-          <Link href="/services/creative" className="hover:text-[var(--text-primary)]">Creative Studio</Link>
-          <Link href="/academy" className="hover:text-[var(--text-primary)]">Academy</Link>
-          <Link href="/contact?studio=creative" className="hover:text-[var(--text-primary)]">Support</Link>
+          <Link href="/services/creative" prefetch={false} className="hover:text-[var(--text-primary)]">Creative Studio</Link>
+          <Link href="/academy" prefetch={false} className="hover:text-[var(--text-primary)]">Academy</Link>
+          <Link href="/contact?studio=creative" prefetch={false} className="hover:text-[var(--text-primary)]">Support</Link>
         </div>
       </div>
     </footer>
