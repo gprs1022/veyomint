@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PageBackdrop } from "@/components/layout/PageBackdrop";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export default function AcademyLayout({
@@ -26,7 +27,10 @@ export default function AcademyLayout({
           </nav>
         </div>
       </div>
-      <div className="flex-1">{children}</div>
+      <div className="relative isolate flex-1">
+        <PageBackdrop />
+        {children}
+      </div>
       <SiteFooter />
     </div>
   );

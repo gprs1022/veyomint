@@ -91,7 +91,7 @@ export function AnalyticsScripts({ gtmId, gaId }: AnalyticsScriptsProps) {
             <button
               type="button"
               onClick={() => handleConsent("granted")}
-              className="rounded-lg bg-[var(--accent-tech)] px-3 py-1.5 font-semibold text-[var(--text-inverse)]"
+              className="rounded-lg bg-[var(--accent-tech)] px-3 py-1.5 font-semibold text-[var(--bg-canvas)]"
             >
               Accept
             </button>

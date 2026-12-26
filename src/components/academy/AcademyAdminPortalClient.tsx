@@ -417,7 +417,7 @@ export function AcademyAdminPortalClient({
                     <option key={b.id} value={b.id}>{b.name} ({b.course.title})</option>
                   ))}
                 </select>
-                <button type="submit" disabled={busy} className="rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-xs font-semibold text-white">
+                <button type="submit" disabled={busy} className="rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)]">
                   Assign Enrollment &amp; Batch
                 </button>
               </form>
@@ -745,7 +745,7 @@ export function AcademyAdminPortalClient({
                           "Support reply sent.",
                         )
                       }
-                      className="shrink-0 rounded-lg bg-[var(--accent-tech)] px-3 py-1.5 text-[11px] font-semibold text-white"
+                      className="shrink-0 rounded-lg bg-[var(--accent-tech)] px-3 py-1.5 text-[11px] font-semibold text-[var(--bg-canvas)]"
                     >
                       Reply
                     </button>

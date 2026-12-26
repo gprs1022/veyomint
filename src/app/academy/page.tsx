@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarClock, MessageCircle, Send, Video } from "lucide-react";
+import { ArrowUpRight, CalendarClock, MessageCircle, Send, Video } from "lucide-react";
 import { getPublishedCourses } from "@/modules/academy/academy.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildOrganizationGraphJsonLd } from "@/lib/seo/schema";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { CardArrow } from "@/components/home/SectionHeading";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -21,7 +22,7 @@ export default async function AcademyCatalogPage() {
   const courses = await getPublishedCourses();
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildOrganizationGraphJsonLd({
           email: VEYOMINT_CONTACT_EMAIL,
@@ -29,85 +30,85 @@ export default async function AcademyCatalogPage() {
           locality: "Noida, Uttar Pradesh",
         })}
       />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Academy" }]} className="mb-5" />
-      <div className="max-w-3xl">
-        <span className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-          Veyomint Academy
-        </span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-          Learn Animation With Real Studio Workflows
-        </h1>
-        <p className="mt-3 text-base text-[var(--text-secondary)]">
-          Choose a course, complete checkout, and immediately unlock your Student Dashboard with WhatsApp Community, Telegram Community, and regular live + recorded classes.
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-3 text-xs text-[var(--text-secondary)]">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-            WhatsApp Community
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
-            <Send className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-            Telegram Community
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5">
-            <Video className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-            Regular Live Classes &amp; Replays
-          </span>
-        </div>
-      </div>
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Academy" }]}
+        label="Veyomint Academy"
+        title={
+          <>
+            Learn animation
+            <span className="block text-[var(--text-secondary)]">with real studio workflows.</span>
+          </>
+        }
+        lead="Choose a course, complete checkout, and your Student Dashboard unlocks right away."
+      >
+        <ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-[var(--text-secondary)]">
+          {[
+            { icon: MessageCircle, label: "WhatsApp community" },
+            { icon: Send, label: "Telegram community" },
+            { icon: Video, label: "Live classes & replays" },
+          ].map((item) => (
+            <li key={item.label} className="inline-flex items-center gap-2">
+              <item.icon className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      </PageHeader>
 
       {courses.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-base font-medium">Courses are being prepared.</p>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Published courses from PostgreSQL will appear here automatically.
-          </p>
-        </div>
+        <p className="border-t border-[var(--border-subtle)] py-16 text-center text-[var(--text-secondary)]">
+          Courses are being prepared. Check back soon.
+        </p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`grid gap-6 md:grid-cols-2 ${courses.length >= 3 ? "lg:grid-cols-3" : ""}`}>
           {courses.map((course) => (
-            <Link
+            <article
               key={course.id}
-              href={`/academy/courses/${course.slug}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition hover:border-emerald-400/40 hover:bg-[var(--bg-surface-hover)]"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-medium)]"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[var(--bg-elevated)]">
+              <div className="relative aspect-video w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                 <Image
                   src={course.thumbnailUrl}
-                  alt={course.title}
+                  alt=""
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover transition duration-300 group-hover:scale-[1.02]"
+                  sizes="(max-width: 768px) 100vw, 640px"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               </div>
 
-              <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-medium text-emerald-300">
+              <div className="flex flex-1 flex-col p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
                     {course.level}
                   </span>
-                  <span className="font-[var(--font-jetbrains-mono)] text-base font-bold text-[var(--text-primary)]">
+                  <span className="font-[var(--font-jetbrains-mono)] text-base text-[var(--text-primary)]">
                     {formatMinorCurrency(course.priceMinor, course.currency)}
                   </span>
                 </div>
 
-                <h2 className="mt-3 text-lg font-bold group-hover:text-emerald-200">
-                  {course.title}
+                <h2 className="mt-4 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                  <Link href={`/academy/courses/${course.slug}`} className="after:absolute after:inset-0">
+                    {course.title}
+                  </Link>
                 </h2>
-                <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-secondary)]">
+                <p className="mt-2 line-clamp-2 text-base leading-relaxed text-[var(--text-secondary)]">
                   {course.subtitle}
                 </p>
 
-                <div className="mt-auto space-y-1.5 pt-5 text-xs text-[var(--text-muted)]">
-                  <p className="flex items-center gap-1.5">
-                    <CalendarClock className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-                    {course.durationLabel} • {course.scheduleSummary}
-                  </p>
-                  <p>Instructor: {course.instructorName}</p>
+                <div className="mt-auto flex items-end justify-between gap-4 pt-8">
+                  <div className="space-y-1.5 text-sm text-[var(--text-muted)]">
+                    <p className="flex items-center gap-2">
+                      <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                      {course.durationLabel} · {course.scheduleSummary}
+                    </p>
+                    <p>Instructor: {course.instructorName}</p>
+                  </div>
+                  <CardArrow>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </CardArrow>
                 </div>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
       )}

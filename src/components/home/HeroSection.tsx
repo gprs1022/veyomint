@@ -1,266 +1,170 @@
-"use client";
-
-import React, { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
-import { ArrowRight, Clapperboard, Code2, GraduationCap, Layers, Sparkles } from "lucide-react";
-import { MagneticLink } from "@/components/motion/MotionPrimitives";
-import type { HeroDivisionFocus } from "@/components/home/Hero3DCanvas";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Box,
+  Code2,
+  FolderKanban,
+  GraduationCap,
+  Play,
+  Smartphone,
+  type LucideIcon,
+} from "lucide-react";
+import { RollingText } from "@/components/motion/MotionPrimitives";
 
-const LazyHero3DCanvas = dynamic(() => import("@/components/home/Hero3DCanvas"), {
-  ssr: false,
-  loading: () => <HeroStaticBackdrop />,
-});
+const DIVISIONS: Array<{ icon: LucideIcon; label: string; detail: string; href: string }> = [
+  { icon: Code2, label: "Technology", detail: "Apps, SaaS & AI platforms", href: "/services/technology" },
+  { icon: Box, label: "Creative Studio", detail: "2D/3D animation & motion", href: "/services/creative" },
+  { icon: GraduationCap, label: "Academy", detail: "Cohort learning & upskilling", href: "/academy" },
+];
 
-function HeroStaticBackdrop() {
-  return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 42%, var(--accent-tech-bg) 0%, transparent 52%), radial-gradient(circle at 48% 58%, var(--accent-creative-bg) 0%, transparent 48%)",
-        }}
-      />
-      <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-gradient-to-b from-[var(--bg-surface)] to-[var(--bg-elevated)] shadow-[0_24px_64px_rgba(15,23,42,0.35)] sm:h-64 sm:w-64">
-        <div className="absolute inset-[18%] rounded-full border border-[var(--border-tech)]/60 opacity-80" />
-        <div className="absolute inset-[8%] rounded-full border border-[var(--border-creative)]/40 opacity-60" />
-        <Image
-          src="/logo.png"
-          alt="Veyomint brand emblem"
-          width={112}
-          height={112}
-          priority
-          className="relative z-10 h-[4.5rem] w-[4.5rem] rounded-full object-contain drop-shadow-lg sm:h-28 sm:w-28"
-        />
-      </div>
-    </div>
-  );
+/** Tools the studios actually ship with, named as text rather than shown as client logos. */
+const TOOLKIT = ["Next.js", "Flutter", "PostgreSQL", "Kotlin", "Blender", "Adobe Animate", "After Effects"];
+
+export interface HeroStats {
+  projects: number;
+  products: number;
+  courses: number;
 }
 
-const DIVISION_STAGE_META: Record<
-  HeroDivisionFocus,
-  { badge: string; title: string; subtitle: string }
-> = {
-  all: {
-    badge: "Unified Studio Core",
-    title: "Technology • Creative Studio • Academy",
-    subtitle: "Interact with the orbital nodes or select a division below.",
-  },
-  technology: {
-    badge: "Veyomint Technology",
-    title: "Mobile, Web SaaS, AI & Systems",
-    subtitle: "Flutter, Next.js App Router, PostgreSQL & practical AI pipelines.",
-  },
-  creative: {
-    badge: "Veyomint Creative Studio",
-    title: "2D/3D Animation & Motion Craft",
-    subtitle: "Character rigging, atmospheric storytelling, product visuals & reels.",
-  },
-  academy: {
-    badge: "Veyomint Academy",
-    title: "Cohorts, Mentorship & Live Classes",
-    subtitle: "Structured creative & engineering programs with batch communities.",
-  },
-};
-
-export function HeroSection() {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const [focusDivision, setFocusDivision] = useState<HeroDivisionFocus>("all");
-  const [inView, setInView] = useState(true);
-  const [webglSupported, setWebglSupported] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobileQuery = window.matchMedia("(max-width: 767px)");
-    setReducedMotion(motionQuery.matches);
-    setIsMobile(mobileQuery.matches);
-
-    const onMotionChange = () => setReducedMotion(motionQuery.matches);
-    const onMobileChange = () => setIsMobile(mobileQuery.matches);
-    motionQuery.addEventListener("change", onMotionChange);
-    mobileQuery.addEventListener("change", onMobileChange);
-
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
-        canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
-      setWebglSupported(Boolean(gl));
-    } catch {
-      setWebglSupported(false);
-    }
-
-    return () => {
-      motionQuery.removeEventListener("change", onMotionChange);
-      mobileQuery.removeEventListener("change", onMobileChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) setInView(entry.isIntersecting);
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const stageMeta = DIVISION_STAGE_META[focusDivision];
+export function HeroSection({ stats, showreelHref }: { stats: HeroStats; showreelHref: string }) {
+  const statItems = [
+    { icon: FolderKanban, value: stats.projects, label: "Projects in portfolio" },
+    { icon: Smartphone, value: stats.products, label: "Apps live on Play" },
+    { icon: GraduationCap, value: stats.courses, label: "Academy courses" },
+  ].filter((s) => s.value > 0);
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-      {/* Subtle architectural grid aura (respects theme tokens) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 75% 32%, var(--accent-tech-bg) 0%, transparent 48%), radial-gradient(circle at 20% 80%, var(--accent-creative-bg) 0%, transparent 45%)",
-        }}
-      />
+    <section className="relative overflow-hidden border-b border-[var(--border-subtle)]">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pt-12 pb-16 sm:px-6 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pt-20 lg:pb-20">
+        {/* Copy */}
+        <div className="lg:col-span-7">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-sm text-[var(--text-secondary)]">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-creative)]" />
+            Technology · Creative Studio · Academy
+          </p>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-24">
-        {/* Left Editorial Hero Copy */}
-        <div className="lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-tech)] bg-[var(--accent-tech-bg)] px-3.5 py-1 text-xs font-bold tracking-wider text-[var(--accent-tech-ink)] uppercase">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Multidisciplinary Studio &amp; Academy
-          </div>
-
-          <h1 className="mt-6 text-4xl leading-[1.06] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.5rem]">
-            Engineering Technology.{" "}
-            <span className="block text-[var(--accent-tech-ink)]">Designing Experiences.</span>
-            <span className="block text-[var(--accent-creative-ink)]">Creating the Future.</span>
+          <h1 className="mt-8 text-[2.75rem] leading-[1.04] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]">
+            Engineering technology.
+            <span className="block">
+              Designing <em className="text-[var(--accent-creative-ink)]">experiences.</em>
+            </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
             Veyomint brings software engineering, artificial intelligence, creative production and
             professional education together to build meaningful digital experiences.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <MagneticLink
+          <div className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <Link
               href="/portfolio"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] px-6 text-sm font-semibold text-[var(--text-primary)] shadow-sm transition hover:border-[var(--border-tech)] hover:bg-[var(--bg-surface-hover)]"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] sm:px-6 sm:text-base"
             >
-              <Layers className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-              Explore Our Work
-            </MagneticLink>
-
-            <MagneticLink
-              href="/contact"
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent-creative)] px-6 text-sm font-semibold text-[var(--text-inverse)] shadow-sm transition hover:opacity-90"
-            >
-              Start a Project
+              <RollingText>Explore our work</RollingText>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </MagneticLink>
-
-            <MagneticLink
-              href="/academy"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-5 text-sm font-semibold text-[var(--accent-creative-ink)] transition hover:opacity-90"
+            </Link>
+            <Link
+              href={showreelHref}
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)] sm:px-6 sm:text-base"
             >
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              Explore Veyomint Academy
-            </MagneticLink>
+              <Play className="h-4 w-4" aria-hidden="true" />
+              <RollingText>Watch showreel</RollingText>
+            </Link>
           </div>
 
-          {/* Grounded Discipline Anchors */}
-          <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-[var(--border-subtle)] pt-6 text-xs">
-            <div>
-              <p className="font-bold text-[var(--text-primary)]">Technology</p>
-              <p className="mt-0.5 text-[var(--text-muted)]">Apps, SaaS &amp; AI</p>
-            </div>
-            <div>
-              <p className="font-bold text-[var(--text-primary)]">Creative Studio</p>
-              <p className="mt-0.5 text-[var(--text-muted)]">2D/3D &amp; Motion</p>
-            </div>
-            <div>
-              <p className="font-bold text-[var(--text-primary)]">Academy</p>
-              <p className="mt-0.5 text-[var(--text-muted)]">Cohort Learning</p>
-            </div>
-          </div>
+          {statItems.length > 0 && (
+            <dl className="mt-12 grid grid-cols-3 sm:flex sm:flex-wrap sm:gap-y-6">
+              {statItems.map((s) => (
+                <div
+                  key={s.label}
+                  className="flex items-center gap-3 border-l border-[var(--border-subtle)] px-4 first:border-l-0 first:pl-0 sm:px-6"
+                >
+                  <s.icon className="hidden h-5 w-5 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
+                  <div className="flex flex-col-reverse">
+                    <dt className="text-sm text-[var(--text-muted)]">{s.label}</dt>
+                    <dd className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                      {s.value}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
-        {/* Right Interactive Three.js 3D Experience Stage */}
-        <div className="lg:col-span-6">
+        {/* Visual */}
+        <figure className="relative lg:col-span-5">
           <div
-            ref={stageRef}
-            className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 shadow-2xl"
-          >
-            <div className="h-[340px] w-full sm:h-[420px] lg:h-[460px]">
-              {webglSupported && !reducedMotion ? (
-                <LazyHero3DCanvas
-                  focusDivision={focusDivision}
-                  onSelectDivision={setFocusDivision}
-                  inView={inView}
-                  reducedMotion={reducedMotion}
-                  isMobile={isMobile}
-                />
-              ) : (
-                <HeroStaticBackdrop />
-              )}
-            </div>
-
-            {/* Bottom Interactive Division Switcher Overlay */}
-            <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-4 backdrop-blur-md">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="text-[10px] font-bold tracking-wider text-[var(--accent-tech-ink)] uppercase">
-                    {stageMeta.badge}
-                  </span>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{stageMeta.title}</p>
-                  <p className="text-xs text-[var(--text-muted)]">{stageMeta.subtitle}</p>
-                </div>
-
-                <div
-                  className="flex flex-wrap gap-1.5"
-                  role="group"
-                  aria-label="Inspect 3D division satellite"
-                >
-                  {(
-                    [
-                      { id: "all", label: "Core", icon: Sparkles },
-                      { id: "technology", label: "Tech", icon: Code2 },
-                      { id: "creative", label: "Creative", icon: Clapperboard },
-                      { id: "academy", label: "Academy", icon: GraduationCap },
-                    ] as const
-                  ).map((item) => {
-                    const Icon = item.icon;
-                    const active = focusDivision === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setFocusDivision(item.id)}
-                        aria-pressed={active}
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                          active
-                            ? "border-[var(--border-tech)] bg-[var(--accent-tech-bg)] text-[var(--accent-tech-ink)]"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        <Icon className="h-3 w-3" aria-hidden="true" />
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            aria-hidden="true"
+            className="hero-shape absolute -top-6 -left-6 h-[70%] w-[75%] rounded-[3rem] bg-[var(--accent-creative-bg)]"
+          />
+          <div
+            aria-hidden="true"
+            className="hero-shape hero-shape--late absolute -right-4 -bottom-6 h-[45%] w-[55%] rounded-[3rem] border border-[var(--border-creative)]"
+          />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tl-[7rem] rounded-br-[7rem] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:aspect-[5/6]">
+            <Image
+              src="/home/hero-architecture.jpg"
+              alt="Glass tower among trees"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 520px"
+              className="hero-photo object-cover"
+            />
           </div>
+          <figcaption className="relative mt-3 text-right text-[11px] text-[var(--text-muted)]">
+            Photo: AGC Glass Europe,{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/2.0"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-[var(--text-primary)]"
+            >
+              CC BY 2.0
+            </a>
+          </figcaption>
+        </figure>
+      </div>
+
+      {/* Toolkit strip */}
+      <div className="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]/40">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:gap-10 lg:px-8">
+          <p className="shrink-0 font-[var(--font-jetbrains-mono)] text-xs tracking-wider text-[var(--text-muted)] uppercase md:border-r md:border-[var(--border-subtle)] md:pr-10">
+            Our toolkit
+          </p>
+          <ul className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 md:justify-between md:gap-x-8">
+            {TOOLKIT.map((tool) => (
+              <li key={tool} className="text-base font-semibold sm:text-lg tracking-[-0.02em] text-[var(--text-secondary)]">
+                {tool}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+
+      {/* Divisions */}
+      <nav aria-label="Divisions" className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
+        {DIVISIONS.map((d) => (
+          <Link
+            key={d.label}
+            href={d.href}
+            className="group flex items-center gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 transition-colors hover:border-[var(--border-creative)] hover:bg-[var(--accent-creative-bg)]"
+          >
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors group-hover:border-[var(--border-creative)] group-hover:text-[var(--accent-creative-ink)]">
+              <d.icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-semibold text-[var(--text-primary)]">{d.label}</span>
+              <span className="block text-sm text-[var(--text-muted)]">{d.detail}</span>
+            </span>
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-medium)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--accent-creative)] group-hover:bg-[var(--accent-creative)] group-hover:text-[var(--text-inverse)]">
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 }

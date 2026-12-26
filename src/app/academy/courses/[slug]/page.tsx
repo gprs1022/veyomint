@@ -67,7 +67,7 @@ export default async function CourseDetailPage({
   const enrollmentUnavailable = !course.isEnrollmentOpen || seatsFull;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildCourseJsonLd({
           name: course.title,
@@ -100,7 +100,7 @@ export default async function CourseDetailPage({
             <span className="text-[var(--text-muted)]">{course.durationLabel}</span>
           </div>
 
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{course.title}</h1>
+          <h1 className="mt-3 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{course.title}</h1>
           <p className="mt-3 text-base text-[var(--text-secondary)]">{course.subtitle}</p>
 
           <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
@@ -115,21 +115,21 @@ export default async function CourseDetailPage({
           </div>
 
           <section className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-emerald-400/25 bg-[var(--bg-surface)] p-4">
+            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
               <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Direct peer feedback and batch updates unlocked on enrollment.
               </p>
             </div>
-            <div className="rounded-xl border border-cyan-400/25 bg-[var(--bg-surface)] p-4">
+            <div className="rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4">
               <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Course announcements, asset packs, and community discussion.
               </p>
             </div>
-            <div className="rounded-xl border border-emerald-400/25 bg-[var(--bg-surface)] p-4">
+            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
               <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
               <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -139,14 +139,14 @@ export default async function CourseDetailPage({
           </section>
 
           <section className="mt-10">
-            <h2 className="text-2xl font-bold">Course Overview</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Course Overview</h2>
             <div className="mt-3">
               <MarkdownContent markdown={course.descriptionMd} />
             </div>
           </section>
 
           <section className="mt-10">
-            <h2 className="text-2xl font-bold">Curriculum</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Curriculum</h2>
             <div className="mt-4 space-y-4">
               {course.modules.map((mod) => (
                 <div
@@ -178,7 +178,7 @@ export default async function CourseDetailPage({
         </div>
 
         <aside className="lg:col-span-4">
-          <div className="sticky top-28 rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6">
+          <div className="sticky top-24 rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6">
             <div className="font-[var(--font-jetbrains-mono)] text-3xl font-bold">
               {formatMinorCurrency(course.priceMinor, course.currency)}
             </div>
@@ -197,7 +197,7 @@ export default async function CourseDetailPage({
             {isEnrolled ? (
               <Link
                 href={`/academy/dashboard/${course.slug}`}
-                className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
+                className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
               >
                 <LockOpen className="h-4 w-4" aria-hidden="true" />
                 Open Course Workspace

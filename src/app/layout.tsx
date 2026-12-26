@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/outfit";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";

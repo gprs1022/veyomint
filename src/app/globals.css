@@ -1,71 +1,113 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * VoltAgent design system — see DESIGN.md at the repo root.
+ * Dark is the default; light mode is a Veyomint extension with the same rules: hairline
+ * borders instead of shadows and a single green accent (--accent-creative*) reserved for
+ * primary actions and status.
+ * Legacy --accent-tech* names are kept so existing components keep working; they now
+ * resolve to neutral ink, because VoltAgent has no second accent colour.
+ */
 :root {
-  --font-outfit: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-jetbrains-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-inter: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Mono substitute for SF Mono (see DESIGN.md): JetBrains Mono everywhere. */
+  --font-jetbrains-mono: "JetBrains Mono Variable", SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  /* Third-party brand marks keep their official colours in both themes. */
+  --brand-instagram-1: #feda75;
+  --brand-instagram-2: #fa7e1e;
+  --brand-instagram-3: #d62976;
+  --brand-instagram-4: #962fbf;
+  --brand-instagram-5: #4f5bd5;
+  --brand-linkedin: #0a66c2;
+  --brand-on-mark: #ffffff;
 }
 
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #070b14;
-  --bg-elevated: #0b1120;
-  --bg-surface: #0f172a;
-  --bg-surface-hover: #162238;
-  --bg-subtle: rgba(255, 255, 255, 0.05);
-  --bg-code: #060b14;
+  --backdrop-dot-base: 0.3;
+  --backdrop-dot-boost: 0.6;
+  --bg-canvas: #101010;
+  --bg-elevated: #101010;
+  --bg-surface: #101010;
+  --bg-surface-hover: #1a1a1a;
+  --bg-subtle: #1a1a1a;
+  --bg-code: #1a1a1a;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.16);
-  --border-tech: rgba(0, 212, 255, 0.32);
-  --border-creative: rgba(0, 229, 117, 0.32);
+  --border-subtle: #3d3a39;
+  --border-medium: #5a5655;
+  --border-tech: #5a5655;
+  --border-creative: #00d992;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-inverse: #070b14;
+  --text-primary: #f2f2f2;
+  --text-secondary: #bdbdbd;
+  --text-muted: #8b949e;
+  --text-inverse: #101010;
 
-  --accent-tech: #00d4ff;
-  --accent-tech-ink: #67e8f9;
-  --accent-tech-bg: rgba(0, 212, 255, 0.12);
-  --accent-tech-deep: #0066ff;
-  --accent-creative: #00e575;
-  --accent-creative-ink: #6ee7b7;
-  --accent-creative-bg: rgba(0, 229, 117, 0.12);
-  --accent-lime: #a3e635;
-  --focus-ring: #38bdf8;
+  --accent-tech: #f2f2f2;
+  --accent-tech-ink: #f2f2f2;
+  --accent-tech-bg: #1a1a1a;
+  --accent-tech-deep: #f2f2f2;
+  --accent-creative: #00d992;
+  --accent-creative-ink: #2fd6a1;
+  --accent-creative-bg: rgba(0, 217, 146, 0.1);
+  --accent-lime: #2fd6a1;
+  --focus-ring: #2fd6a1;
 }
 
+/* Light counterpart: same hairline + single-green system on a white canvas. */
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f8fafc;
+  --backdrop-dot-base: 0.12;
+  --backdrop-dot-boost: 0.55;
+  --bg-canvas: #ffffff;
   --bg-elevated: #ffffff;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #f1f5f9;
-  --bg-subtle: rgba(15, 23, 42, 0.04);
-  --bg-code: #0f172a;
+  --bg-surface-hover: #f5f5f4;
+  --bg-subtle: #f5f5f4;
+  --bg-code: #f5f5f4;
 
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-medium: rgba(15, 23, 42, 0.18);
-  --border-tech: rgba(2, 132, 199, 0.35);
-  --border-creative: rgba(5, 150, 105, 0.35);
+  --border-subtle: #e2dfdd;
+  --border-medium: #b8b3b0;
+  --border-tech: #b8b3b0;
+  --border-creative: #00a874;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
-  --text-inverse: #070b14;
+  --text-primary: #101010;
+  --text-secondary: #3d3a39;
+  --text-muted: #5f6670;
+  --text-inverse: #101010;
 
-  --accent-tech: #0284c7;
-  --accent-tech-ink: #0369a1;
-  --accent-tech-bg: rgba(2, 132, 199, 0.1);
-  --accent-tech-deep: #0369a1;
-  --accent-creative: #00e575;
+  --accent-tech: #101010;
+  --accent-tech-ink: #101010;
+  --accent-tech-bg: #f5f5f4;
+  --accent-tech-deep: #101010;
+  --accent-creative: #00d992;
+  /* #00d992 is too light for text on white; this deep green keeps >= 5:1 contrast. */
   --accent-creative-ink: #047857;
-  --accent-creative-bg: rgba(16, 185, 129, 0.12);
-  --accent-lime: #65a30d;
-  --focus-ring: #0284c7;
+  --accent-creative-bg: rgba(0, 217, 146, 0.12);
+  --accent-lime: #047857;
+  --focus-ring: #047857;
+}
+
+@theme {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* VoltAgent radii: 6px buttons/inputs, 8px cards; pills stay 9999px. */
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+
+  /* Hairlines, not shadows. Only overlays (menus, drawers, dialogs) get the modal stack. */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.1) inset;
+  --shadow-2xl: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(148, 163, 184, 0.1) inset;
 }
 
 @layer base {
@@ -79,24 +121,43 @@ html[data-theme="light"] {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    line-height: 1.6;
+    line-height: 1.65;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 180ms ease, color 180ms ease;
+    font-feature-settings: "calt", "rlig";
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-inter);
     letter-spacing: -0.02em;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-jetbrains-mono);
   }
 
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
+}
+
+/*
+ * VoltAgent display type is calm: headlines at regular weight, never 700+.
+ * Unlayered on purpose so it wins over font-bold/extrabold utilities. Small h2 card
+ * titles keep their authored weight (DESIGN.md display-md/sm are 700/600).
+ */
+h1,
+h2[class*="text-3xl"],
+h2[class*="text-4xl"],
+h2[class*="text-5xl"] {
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -108,4 +169,164 @@ html[data-theme="light"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Rolling link text (RollingText): the label slides up to a copy of itself on hover. */
+.rolling-text {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1lh;
+  overflow: hidden;
+}
+
+.rolling-text__line {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.group:hover .rolling-text__line,
+.group:focus-visible .rolling-text__line {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .rolling-text__line,
+  .group:focus-visible .rolling-text__line {
+    transform: none;
+  }
+}
+
+/* Page dot field: strongest top-right, fading out behind headings and toward the bottom. */
+.page-backdrop {
+  -webkit-mask-image: radial-gradient(ellipse 65% 85% at 85% 35%, black 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+  mask-image: radial-gradient(ellipse 65% 85% at 85% 35%, black 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+}
+
+/* Brand story: words fill from muted to primary in sequence; connectors fill with the accent. */
+.brand-story__word {
+  color: transparent;
+  background-image: linear-gradient(to right, var(--text-primary) 50%, var(--border-medium) 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.brand-story__word[data-on="true"] {
+  background-position: 0 0;
+}
+
+.brand-story__link > span {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.brand-story__link[data-on="true"] > span {
+  transform: scaleX(1);
+}
+
+/* Division card fallback media: dot grid with an outlined numeral when no image is set. */
+.division-card__media {
+  background-color: var(--bg-subtle);
+  background-image: radial-gradient(var(--border-medium) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.division-card__numeral {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--text-muted);
+}
+
+.group\/card:hover .division-card__numeral {
+  -webkit-text-stroke-color: var(--accent-creative);
+}
+
+/* Header: translucent glass bar and dropdown panels over the page. */
+.site-header {
+  background-color: color-mix(in srgb, var(--bg-canvas) 78%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+}
+
+.site-header__panel {
+  background-color: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+@keyframes nav-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-pop {
+  animation: nav-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-item {
+  animation: nav-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Filter chips on inner pages (links or buttons). Active via aria-current / aria-pressed. */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.filter-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+.filter-chip[aria-current="page"],
+.filter-chip[aria-pressed="true"],
+.filter-chip[aria-selected="true"] {
+  color: var(--text-inverse);
+  background-color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+/* Homepage hero: soft drifting shapes behind the framed photo. */
+@keyframes hero-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+  50% { transform: translate3d(10px, -12px, 0) rotate(-3deg); }
+}
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.hero-shape {
+  animation: hero-drift 12s ease-in-out infinite;
+}
+.hero-shape--late {
+  animation-delay: -6s;
+}
+.hero-photo {
+  animation: hero-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-shape,
+  .hero-photo {
+    animation: none;
+  }
+}
+
+/* Auth split layout: darken the bottom of the studio still so its copy stays legible. */
+.auth-shell__scrim {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.1));
 }

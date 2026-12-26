@@ -68,7 +68,7 @@ export default async function AccountOverviewPage() {
           </p>
           <Link
             href={session.user.role === "SUPER_ADMIN" ? "/super-admin" : "/academy-admin"}
-            className="mt-3 inline-flex rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-sm font-semibold text-[var(--text-inverse)]"
+            className="mt-3 inline-flex rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-sm font-semibold text-[var(--bg-canvas)]"
           >
             Go to work dashboard
           </Link>

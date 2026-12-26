@@ -44,7 +44,7 @@ export default async function CertificateVerifyPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border-2 border-[var(--border-creative)] bg-[var(--bg-surface)] p-8 text-center shadow-xl sm:p-12">
+      <div className="rounded-3xl border-2 border-[var(--border-creative)] bg-[var(--bg-surface)] p-8 text-center sm:p-12">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)]">
           <Award className="h-8 w-8" aria-hidden="true" />
         </div>

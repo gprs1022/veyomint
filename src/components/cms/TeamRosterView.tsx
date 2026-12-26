@@ -47,7 +47,7 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
   }
 
   return (
-    <div className="mt-8">
+    <div>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Team departments">
         {departments.map((dept) => {
           const active = dept === selectedDept;
@@ -58,11 +58,7 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedDept(dept)}
-              className={`rounded-lg border px-4 py-2 text-xs font-semibold transition ${
-                active
-                  ? "border-[var(--border-tech)] bg-[var(--accent-tech-bg)] text-[var(--accent-tech-ink)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-              }`}
+              className="filter-chip"
             >
               {dept}
             </button>
@@ -80,7 +76,7 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
           return (
             <article
               key={member.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition hover:border-[var(--border-medium)]"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--border-medium)] sm:p-8"
             >
               <div>
                 <div className="flex items-start gap-4">
@@ -106,7 +102,7 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[var(--accent-tech-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-tech-ink)]">
+                      <span className="font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
                         {member.department}
                       </span>
                       {member.location && (
@@ -116,12 +112,12 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-1.5 text-xl font-bold text-[var(--text-primary)]">
+                    <h2 className="mt-1.5 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
                       <Link href={`/team/${member.slug}`} className="hover:text-[var(--accent-tech-ink)]">
                         {member.name}
                       </Link>
                     </h2>
-                    <p className="text-sm font-medium text-[var(--accent-creative-ink)]">{member.role}</p>
+                    <p className="text-sm text-[var(--text-secondary)]">{member.role}</p>
                   </div>
                 </div>
 
@@ -131,14 +127,14 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
                   </p>
                 )}
 
-                <p className="mt-3 text-sm text-[var(--text-secondary)]">{member.bio}</p>
+                <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">{member.bio}</p>
 
                 {member.capabilities.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {member.capabilities.slice(0, 6).map((cap) => (
                       <span
                         key={cap}
-                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
+                        className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--text-secondary)]"
                       >
                         {cap}
                       </span>
@@ -164,9 +160,9 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
                 </div>
                 <Link
                   href={`/team/${member.slug}`}
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-tech-ink)] hover:underline"
+                  className="group inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]"
                 >
-                  Full Profile <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  Full profile <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               </div>
             </article>

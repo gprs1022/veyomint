@@ -137,7 +137,7 @@ export default async function EnrolledCourseWorkspacePage({
               href={safeTelegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-4 text-sm font-semibold text-white"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-4 text-sm font-semibold text-[var(--bg-canvas)]"
             >
               Join Telegram Community <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>

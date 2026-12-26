@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/AuthForms";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
@@ -19,16 +20,11 @@ export default async function RegisterPage({
     : undefined;
 
   return (
-    <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Create your account</h1>
-        <p className="mt-2 text-sm text-[var(--text-muted)]">
-          One sign-in for the Creative Store and Academy. We email a verification link before your first sign-in.
-        </p>
-        <div className="mt-6">
-          <RegisterForm callbackUrl={safeCallback} />
-        </div>
-      </div>
-    </main>
+    <AuthShell
+      title="Create your account."
+      subtitle="One sign-in for the Creative Store and the Academy. We email a verification link before your first sign-in."
+    >
+      <RegisterForm callbackUrl={safeCallback} />
+    </AuthShell>
   );
 }

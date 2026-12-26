@@ -4,9 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, GraduationCap, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  GraduationCap,
+  Menu,
+  X,
+} from "lucide-react";
+import { RollingText } from "@/components/motion/MotionPrimitives";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { SocialIconRow } from "@/components/layout/SocialLinks";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 
 export interface NavProductItem {
@@ -41,6 +47,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedMobile, setExpandedMobile] = useState<Record<string, boolean>>({});
   const [signingOut, setSigningOut] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -95,6 +102,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
       ],
     },
   ];
+  const mobileGroups: NavGroup[] = [...navGroups, { id: "academy", label: "Academy", href: "/academy" }];
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -146,6 +154,13 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
   }, [drawerOpen]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = drawerOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -166,36 +181,15 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 backdrop-blur-md"
+      className={`site-header sticky top-0 z-40 border-b transition-[border-color,background-color] duration-300 ${
+        scrolled || drawerOpen ? "border-[var(--border-subtle)]" : "border-transparent"
+      }`}
     >
-      {/* Slim Utility Bar for Portal Links (keeps primary marketing nav uncluttered) */}
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80">
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-xs text-[var(--text-muted)] sm:px-6 lg:px-8">
-          <span className="truncate">
-            Veyomint <span className="hidden sm:inline">• Technology Company &amp; Creator Studio</span>
-          </span>
-          <div className="flex items-center gap-3 whitespace-nowrap">
-            <SocialIconRow variant="compact" className="hidden sm:flex" />
-            <ThemeToggle />
-            {user ? (
-              <AccountMenu user={user} />
-            ) : (
-              <Link
-                href="/login"
-                className="font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
-              >
-                Sign In
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Main 7-item Navigation Row */}
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-lg py-1 pr-2 text-lg font-bold tracking-tight text-[var(--text-primary)]"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg py-1 pr-2 text-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
         >
           <Image
             src="/logo.png"
@@ -209,7 +203,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 xl:flex">
           {navGroups.map((group) => {
             const active = isActive(group.href);
             const hasChildren = Boolean(group.children?.length);
@@ -234,13 +228,20 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                 <div className="flex items-center">
                   <Link
                     href={group.href}
-                    className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-                      active
-                        ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    aria-current={active ? "page" : undefined}
+                    className={`relative whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors ${
+                      active || isOpen
+                        ? "text-[var(--text-primary)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {group.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--accent-creative)]"
+                      />
+                    )}
                   </Link>
                   {hasChildren && (
                     <button
@@ -264,14 +265,15 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                 {hasChildren && isOpen && (
                   <div
                     id={`nav-menu-${group.id}`}
-                    className="absolute left-0 top-full mt-1.5 w-64 rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-2 shadow-xl"
+                    className="nav-pop site-header__panel absolute top-full left-0 mt-3 w-72 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] p-1.5 shadow-xl"
                   >
                     {group.children?.map((child) => (
                       <Link
                         key={child.href}
                         href={child.href}
-                        className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[var(--bg-surface-hover)]"
+                        className="group/item flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-[var(--bg-surface-hover)]"
                       >
+                        <span>
                         <span className="block font-medium text-[var(--text-primary)]">
                           {child.label}
                         </span>
@@ -280,6 +282,11 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                             {child.description}
                           </span>
                         )}
+                        </span>
+                        <ArrowRight
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 -translate-x-1 text-[var(--accent-creative-ink)] opacity-0 transition-all duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100"
+                          aria-hidden="true"
+                        />
                       </Link>
                     ))}
                   </div>
@@ -293,8 +300,8 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             href="/academy"
             className={`ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
               isActive("/academy")
-                ? "border-[var(--border-creative)] bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)]"
-                : "border-[var(--border-creative)] bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)] hover:opacity-90"
+                ? "border-[var(--border-medium)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-medium)]"
             }`}
           >
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -302,13 +309,30 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
           </Link>
         </nav>
 
-        {/* Primary CTA + Mobile Toggle */}
-        <div className="flex items-center gap-3">
+        {/* Theme + account, then the primary CTA (desktop) or menu button (mobile) */}
+        <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle iconOnly />
+          <div className="hidden sm:block">
+            {user ? (
+              <AccountMenu user={user} />
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
           <Link
             href="/contact"
-            className="hidden whitespace-nowrap rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90 lg:inline-flex"
+            className="group ml-2 hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] xl:inline-flex"
           >
-            Start a Project
+            <RollingText>Start a Project</RollingText>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
 
           <button
@@ -318,7 +342,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             aria-label={drawerOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav-drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+            className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] xl:hidden"
           >
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -332,25 +356,37 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 top-[109px] z-50 flex h-[calc(100dvh-109px)] flex-col justify-between overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-5 lg:hidden"
+          className="nav-pop fixed inset-x-0 top-[73px] z-50 flex h-[calc(100dvh-73px)] flex-col justify-between overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-5 xl:hidden"
         >
-          <nav aria-label="Mobile links" className="space-y-1">
-            {navGroups.map((group) => {
+          <nav aria-label="Mobile links" className="border-t border-[var(--border-subtle)]">
+            {mobileGroups.map((group, index) => {
               const hasChildren = Boolean(group.children?.length);
               const isExpanded = Boolean(expandedMobile[group.id]);
 
               return (
-                <div key={group.id} className="rounded-lg border border-transparent">
+                <div
+                  key={group.id}
+                  className="drawer-item border-b border-[var(--border-subtle)]"
+                  style={{ animationDelay: `${60 + index * 45}ms` }}
+                >
                   <div className="flex items-center justify-between">
                     <Link
                       href={group.href}
-                      className={`flex-1 rounded-lg px-3 py-3 text-base font-medium ${
-                        isActive(group.href)
-                          ? "text-[var(--text-primary)] bg-white/8"
-                          : "text-[var(--text-secondary)]"
-                      }`}
+                      aria-current={isActive(group.href) ? "page" : undefined}
+                      className="flex flex-1 items-baseline gap-4 py-4"
                     >
-                      {group.label}
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span
+                        className={`text-2xl font-medium tracking-[-0.02em] ${
+                          isActive(group.href)
+                            ? "text-[var(--accent-creative-ink)]"
+                            : "text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {group.label}
+                      </span>
                     </Link>
                     {hasChildren && (
                       <button
@@ -363,7 +399,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                             [group.id]: !prev[group.id],
                           }))
                         }
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       >
                         <ChevronDown
                           className={`h-4 w-4 transition-transform ${
@@ -376,12 +412,12 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                   </div>
 
                   {hasChildren && isExpanded && (
-                    <div className="mb-2 ml-4 space-y-1 border-l border-[var(--border-subtle)] pl-3">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 pb-4 pl-9">
                       {group.children?.map((child) => (
                         <Link
                           key={child.href}
                           href={child.href}
-                          className="block rounded-md px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+                          className="py-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           {child.label}
                         </Link>
@@ -391,23 +427,16 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                 </div>
               );
             })}
-
-            <Link
-              href="/academy"
-              className="mt-2 flex items-center gap-2 rounded-lg border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-3 py-3 text-base font-semibold text-[var(--accent-creative-ink)]"
-            >
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
-              Academy
-            </Link>
           </nav>
 
           {/* Sticky Mobile Drawer Footer */}
           <div className="mt-6 space-y-3 border-t border-[var(--border-subtle)] pt-4">
             <Link
               href="/contact"
-              className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-creative)] px-4 text-base font-semibold text-[var(--text-inverse)]"
             >
               Start a Project
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
               <div className="flex items-center gap-4">
@@ -441,7 +470,6 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
                   </Link>
                 )}
               </div>
-              <SocialIconRow variant="compact" />
             </div>
           </div>
         </div>

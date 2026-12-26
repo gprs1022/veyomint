@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Copy, ExternalLink, Menu, MessageSquare, ShoppingBag, X } from "lucide-react";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
 
 const STORE_LINKS = [
@@ -40,7 +40,7 @@ export function StoreHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
       {promoCoupon && (
         <div className="border-b border-[var(--border-subtle)] bg-[var(--accent-creative-bg)] px-3 py-1.5 text-center text-[11px] font-medium text-[var(--accent-creative-ink)]">
           <span className="hidden sm:inline">{promoCoupon.description || "Special Offer — use code:"} </span>

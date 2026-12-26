@@ -39,7 +39,7 @@ export default async function ProductDetailPage({
   const faqSchema = buildFaqPageJsonLd(product.faqs);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={[
           buildSoftwareApplicationJsonLd({
@@ -74,7 +74,7 @@ export default async function ProductDetailPage({
           />
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold uppercase text-emerald-300">
+              <span className="rounded-full bg-[var(--accent-creative-bg)] px-2.5 py-0.5 font-semibold uppercase text-[var(--accent-creative-ink)]">
                 {product.productStatus}
               </span>
               {product.packageName && (
@@ -83,7 +83,7 @@ export default async function ProductDetailPage({
                 </span>
               )}
             </div>
-            <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{product.name}</h1>
+            <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)]">{product.name}</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">{product.tagline}</p>
           </div>
         </div>
@@ -103,14 +103,14 @@ export default async function ProductDetailPage({
             href={`/products/${product.slug}/privacy`}
             className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
           >
-            <ShieldCheck className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
             Privacy Policy
           </Link>
           <Link
             href={`/products/${product.slug}/support`}
             className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
           >
-            <LifeBuoy className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+            <LifeBuoy className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
             Support
           </Link>
         </div>
@@ -118,16 +118,16 @@ export default async function ProductDetailPage({
 
       <section className="mt-10 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <h2 className="text-xl font-bold">Overview</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Overview</h2>
           <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
             {product.description}
           </p>
 
-          <h2 className="mt-8 text-xl font-bold">Key Features</h2>
+          <h2 className="mt-8 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Key Features</h2>
           <ul className="mt-4 space-y-2.5">
             {product.features.map((feature) => (
               <li key={feature} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-creative-ink)]" aria-hidden="true" />
                 <span>{feature}</span>
               </li>
             ))}
@@ -137,7 +137,7 @@ export default async function ProductDetailPage({
         <div className="lg:col-span-5">
           {product.screenshots.length > 0 && (
             <div>
-              <h2 className="text-xl font-bold">Screenshots</h2>
+              <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Screenshots</h2>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 {product.screenshots.map((shot, idx) => (
                   <div

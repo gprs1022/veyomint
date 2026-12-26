@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Code2, Clapperboard } from "lucide-react";
+import { ArrowRight, Code2, Clapperboard } from "lucide-react";
 
 export interface HomeServiceItem {
   id: string;
@@ -399,36 +399,66 @@ export function FaqAccordion({ faqs }: { faqs: HomeFaqItem[] }) {
   if (faqs.length === 0) return null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3">
-      {faqs.map((faq) => {
+    <ul className="border-t border-[var(--border-subtle)]">
+      {faqs.map((faq, i) => {
         const isOpen = openId === faq.id;
+        const panelId = `faq-panel-${faq.id}`;
         return (
-          <div
-            key={faq.id}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-          >
+          <li key={faq.id} className="border-b border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? null : faq.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[var(--text-primary)]"
+              aria-controls={panelId}
+              className="group flex w-full items-start gap-5 py-6 text-left sm:gap-8 sm:py-7"
             >
-              <span>{faq.question}</span>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${
-                  isOpen ? "rotate-180" : ""
+              <span className="pt-1.5 font-[var(--font-jetbrains-mono)] text-xs text-[var(--text-muted)]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span
+                className={`flex-1 text-lg leading-snug tracking-[-0.01em] transition-colors sm:text-xl ${
+                  isOpen
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                 }`}
+              >
+                {faq.question}
+              </span>
+              <span
                 aria-hidden="true"
-              />
+                className={`relative mt-0.5 h-8 w-8 shrink-0 rounded-full border transition-colors duration-300 ${
+                  isOpen
+                    ? "border-[var(--accent-creative)] bg-[var(--accent-creative)] text-[var(--text-inverse)]"
+                    : "border-[var(--border-medium)] text-[var(--text-secondary)] group-hover:border-[var(--text-secondary)]"
+                }`}
+              >
+                <span
+                  className={`absolute inset-0 m-auto h-px w-3 bg-current transition-transform duration-300 ${
+                    isOpen ? "rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`absolute inset-0 m-auto h-3 w-px bg-current transition-transform duration-300 ${
+                    isOpen ? "rotate-45" : ""
+                  }`}
+                />
+              </span>
             </button>
-            {isOpen && (
-              <div className="border-t border-[var(--border-subtle)] px-5 py-4 text-sm text-[var(--text-secondary)]">
-                {faq.answer}
+            <div
+              id={panelId}
+              className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <p className="max-w-2xl pr-12 pb-7 pl-10 text-base leading-relaxed text-[var(--text-secondary)] sm:pl-[3.25rem]">
+                  {faq.answer}
+                </p>
               </div>
-            )}
-          </div>
+            </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

@@ -373,7 +373,7 @@ export function SuperAdminSeoClient({
       </div>
 
       {statusMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-4 py-3 text-xs text-[var(--accent-creative-ink)]">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           {statusMsg}
         </div>
@@ -392,7 +392,7 @@ export function SuperAdminSeoClient({
           </p>
 
           {initialData.healthIssues.length === 0 ? (
-            <p className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+            <p className="mt-6 rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] p-4 text-sm text-[var(--accent-creative-ink)]">
               No SEO warnings detected across currently published records.
             </p>
           ) : (
@@ -467,10 +467,10 @@ export function SuperAdminSeoClient({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Google Search Snippet Preview
                 </p>
-                <p className="mt-2 truncate text-xs text-emerald-300">
+                <p className="mt-2 truncate text-xs text-[var(--accent-creative-ink)]">
                   https://veyomint.com{selectedEntity.path}
                 </p>
-                <p className="mt-0.5 text-base font-semibold text-blue-300">
+                <p className="mt-0.5 text-base font-semibold text-[var(--accent-tech-ink)]">
                   {previewTitle} | Veyomint
                 </p>
                 <p className="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">
@@ -553,7 +553,7 @@ export function SuperAdminSeoClient({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-lg bg-[var(--accent-tech)] px-5 py-2.5 text-sm font-semibold text-[var(--text-inverse)] disabled:opacity-60"
+                  className="rounded-lg bg-[var(--accent-tech)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-canvas)] disabled:opacity-60"
                 >
                   {busy ? "Saving..." : "Save Page SEO"}
                 </button>
@@ -697,7 +697,7 @@ export function SuperAdminSeoClient({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-[var(--accent-tech)] px-3 py-2 text-xs font-semibold text-[var(--text-inverse)]"
+                className="rounded-lg bg-[var(--accent-tech)] px-3 py-2 text-xs font-semibold text-[var(--bg-canvas)]"
               >
                 Add 308
               </button>

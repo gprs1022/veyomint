@@ -170,7 +170,7 @@ export function WhereTechMeetsCreativity() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden rounded-3xl border border-[var(--border-medium)] bg-[var(--bg-surface)] shadow-xl"
+                className="overflow-hidden rounded-3xl border border-[var(--border-medium)] bg-[var(--bg-surface)]"
               >
                 {/* Interactive Architectural Visual Header */}
                 <div className="relative border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 sm:p-8">
