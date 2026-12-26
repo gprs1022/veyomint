@@ -114,7 +114,7 @@ export function AdminAcademyClient({
   return (
     <div className="space-y-8">
       {feedback && (
-        <div role="status" className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-200">
+        <div role="status" className="rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] p-3 text-sm text-[var(--accent-creative-ink)]">
           {feedback}
         </div>
       )}
@@ -341,7 +341,7 @@ export function AdminAcademyClient({
             </label>
             <button
               type="submit"
-              className="w-full rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
+              className="w-full rounded-lg bg-[var(--accent-creative)] px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
             >
               Save Community Links
             </button>
@@ -502,7 +502,7 @@ export function AdminAcademyClient({
           />
           <button
             type="submit"
-            className="mt-1 rounded-lg bg-cyan-400 px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"
+            className="mt-1 rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"
           >
             Apply Access Change
           </button>

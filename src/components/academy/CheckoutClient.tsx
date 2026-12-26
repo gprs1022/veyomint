@@ -194,7 +194,7 @@ export function CheckoutClient({
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-base font-bold">
           <span>Total Due</span>
-          <span className="font-[var(--font-jetbrains-mono)] text-emerald-300">
+          <span className="font-[var(--font-jetbrains-mono)] text-[var(--accent-creative-ink)]">
             {formattedPrice}
           </span>
         </div>
@@ -216,7 +216,7 @@ export function CheckoutClient({
       </button>
 
       <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--text-muted)]">
-        <ShieldCheck className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+        <ShieldCheck className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
         Server-verified checkout • Immediate access to WhatsApp, Telegram &amp; Classes
       </p>
     </div>

@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { getPublishedProducts } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { ArrowUpRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { CardArrow } from "@/components/home/SectionHeading";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Products — Mobile Apps & Games",
@@ -28,100 +30,105 @@ export default async function ProductsPage({
   const products = await getPublishedProducts(activeCategory);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} className="mb-6" />
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-          Owned Software &amp; Apps
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Veyomint Products</h1>
-        <p className="mt-3 text-base text-[var(--text-secondary)]">
-          Privacy-first utilities and family-friendly mobile games live on Google Play.
-        </p>
-      </div>
-
-      <nav aria-label="Product categories" className="mt-8 flex flex-wrap gap-2">
-        {PRODUCT_FILTERS.map((filter) => {
-          const isActive = activeCategory === filter.key;
-          return (
+    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
+        label="Owned software & apps"
+        title={
+          <>
+            Apps we build
+            <span className="block text-[var(--text-secondary)]">and run ourselves.</span>
+          </>
+        }
+        lead="Privacy-first utilities and family-friendly mobile games, live on Google Play."
+      >
+        <nav aria-label="Product categories" className="flex flex-wrap gap-2">
+          {PRODUCT_FILTERS.map((filter) => (
             <Link
               key={filter.key}
               href={filter.key === "all" ? "/products" : `/products?category=${filter.key}`}
-              className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${
-                isActive
-                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-200"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
-              }`}
+              aria-current={activeCategory === filter.key ? "page" : undefined}
+              className="filter-chip"
             >
               {filter.label}
             </Link>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+      </PageHeader>
 
       {products.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-sm text-[var(--text-secondary)]">
-            No published products found in this category.
-          </p>
-        </div>
+        <p className="border-t border-[var(--border-subtle)] py-16 text-center text-[var(--text-secondary)]">
+          No published products in this category yet.
+        </p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
-            >
-              <div>
-                <div className="flex items-start gap-4">
-                  <Image
-                    src={product.iconUrl}
-                    alt={product.name}
-                    width={64}
-                    height={64}
-                    className="h-16 w-16 shrink-0 rounded-2xl object-cover"
-                  />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold uppercase text-emerald-300">
+        <div className="grid gap-6 md:grid-cols-2">
+          {products.map((product) => {
+            const cover = product.featureGraphic ?? product.screenshots[0];
+            return (
+              <article
+                key={product.id}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-medium)]"
+              >
+                <div className="relative aspect-[2/1] overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                  {cover ? (
+                    <Image
+                      src={cover}
+                      alt=""
+                      fill
+                      sizes="(max-width: 768px) 100vw, 640px"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="division-card__media h-full w-full" />
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col p-6 sm:p-8">
+                  <div className="flex items-start gap-4">
+                    <Image
+                      src={product.iconUrl}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="relative -mt-14 h-14 w-14 shrink-0 rounded-2xl border-4 border-[var(--bg-surface)] object-cover sm:-mt-16"
+                    />
+                    <div className="flex flex-wrap items-center gap-2 font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--accent-creative-ink)]">
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-creative)]" />
                         {product.productStatus}
                       </span>
                       {product.platforms.map((platform) => (
-                        <span
-                          key={platform}
-                          className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 uppercase text-[var(--text-muted)]"
-                        >
-                          {platform}
-                        </span>
+                        <span key={platform}>· {platform}</span>
                       ))}
                     </div>
-                    <h2 className="mt-2 text-xl font-bold">{product.name}</h2>
-                    <p className="text-xs text-[var(--text-muted)]">{product.tagline}</p>
+                  </div>
+                  <h2 className="mt-4 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                    <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
+                      {product.name}
+                    </Link>
+                  </h2>
+                  {product.tagline && (
+                    <p className="mt-1 text-sm text-[var(--text-muted)]">{product.tagline}</p>
+                  )}
+                  <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                    {product.shortDescription}
+                  </p>
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-8 text-sm">
+                    <div className="relative z-10 flex gap-5 text-[var(--text-muted)]">
+                      <Link href={`/products/${product.slug}/privacy`} className="hover:text-[var(--text-primary)]">
+                        Privacy
+                      </Link>
+                      <Link href={`/products/${product.slug}/support`} className="hover:text-[var(--text-primary)]">
+                        Support
+                      </Link>
+                    </div>
+                    <CardArrow>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </CardArrow>
                   </div>
                 </div>
-                <p className="mt-4 text-sm text-[var(--text-secondary)]">
-                  {product.shortDescription}
-                </p>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
-                <div className="flex gap-4 text-[var(--text-muted)]">
-                  <Link href={`/products/${product.slug}/privacy`} className="hover:text-[var(--text-primary)]">
-                    Privacy Policy
-                  </Link>
-                  <Link href={`/products/${product.slug}/support`} className="hover:text-[var(--text-primary)]">
-                    Support
-                  </Link>
-                </div>
-                <Link
-                  href={`/products/${product.slug}`}
-                  className="rounded-lg bg-[var(--accent-creative)] px-4 py-2 font-semibold text-[var(--text-inverse)]"
-                >
-                  View Product
-                </Link>
-              </div>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
     </main>

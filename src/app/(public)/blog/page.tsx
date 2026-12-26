@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedBlogPosts } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { IndexRow } from "@/components/layout/IndexRow";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Blog & Engineering Insights",
@@ -28,60 +29,48 @@ export default async function BlogListPage({
   const posts = await getPublishedBlogPosts(activeCategory);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog" }]} className="mb-6" />
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-          Veyomint Journal
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Blog &amp; Engineering Notes</h1>
-        <p className="mt-3 text-base text-[var(--text-secondary)]">
-          Practical guides across Next.js, PostgreSQL, mobile architecture, and 2D/3D animation.
-        </p>
-      </div>
-
-      <nav aria-label="Blog categories" className="mt-8 flex flex-wrap gap-2">
-        {BLOG_FILTERS.map((filter) => (
-          <Link
-            key={filter.key}
-            href={filter.key === "all" ? "/blog" : `/blog?category=${filter.key}`}
-            className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${
-              activeCategory === filter.key
-                ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
-            }`}
-          >
-            {filter.label}
-          </Link>
-        ))}
-      </nav>
-
-      {posts.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-base font-medium">No articles published yet.</p>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Articles published from the Admin Panel will appear here automatically.
-          </p>
-        </div>
-      ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
+    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
+        label="Veyomint Journal"
+        title="Notes from the studio."
+        lead="Practical guides across Next.js, PostgreSQL, mobile architecture and 2D/3D animation."
+      >
+        <nav aria-label="Blog categories" className="flex flex-wrap gap-2">
+          {BLOG_FILTERS.map((filter) => (
             <Link
-              key={post.id}
-              href={`/blog/${post.slug}`}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition hover:border-[var(--border-medium)] hover:bg-[var(--bg-surface-hover)]"
+              key={filter.key}
+              href={filter.key === "all" ? "/blog" : `/blog?category=${filter.key}`}
+              aria-current={activeCategory === filter.key ? "page" : undefined}
+              className="filter-chip"
             >
-              <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                <span className="uppercase">{post.category}</span>
-                <span>{post.readingTimeMinutes} min read</span>
-              </div>
-              <h2 className="mt-3 text-lg font-bold">{post.title}</h2>
-              <p className="mt-2 line-clamp-3 text-sm text-[var(--text-secondary)]">
-                {post.excerpt}
-              </p>
+              {filter.label}
             </Link>
           ))}
-        </div>
+        </nav>
+      </PageHeader>
+
+      {posts.length === 0 ? (
+        <p className="border-t border-[var(--border-subtle)] py-16 text-center text-[var(--text-secondary)]">
+          No articles published in this category yet.
+        </p>
+      ) : (
+        <ol>
+          {posts.map((post, idx) => (
+            <IndexRow
+              key={post.id}
+              index={idx}
+              href={`/blog/${post.slug}`}
+              title={post.title}
+              description={post.excerpt}
+              meta={
+                <p className="font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
+                  {post.category} · {post.readingTimeMinutes} min read
+                </p>
+              }
+            />
+          ))}
+        </ol>
       )}
     </main>
   );

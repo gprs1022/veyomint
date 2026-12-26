@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getPublishedFaqs } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildFaqPageJsonLd } from "@/lib/seo/schema";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { FaqAccordion } from "@/components/home/HomeInteractiveSections";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -23,41 +24,39 @@ export default async function FaqsPage({
   const faqs = await getPublishedFaqs(activeScope);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-4xl px-4 pb-24 sm:px-6 lg:px-8">
       <JsonLd data={buildFaqPageJsonLd(faqs)} />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "FAQs" }]} className="mb-6" />
-      <h1 className="text-3xl font-bold sm:text-4xl">Frequently Asked Questions</h1>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {[
-          { key: "all", label: "All" },
-          { key: "studio", label: "Studios" },
-          { key: "academy", label: "Academy" },
-        ].map((tab) => (
-          <Link
-            key={tab.key}
-            href={tab.key === "all" ? "/faqs" : `/faqs?scope=${tab.key}`}
-            className={`rounded-lg border px-4 py-2 text-sm font-medium ${
-              activeScope === tab.key
-                ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
-            }`}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </div>
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "FAQs" }]}
+        label="FAQ"
+        title="Questions, answered."
+        lead="How our studios work, and what you get inside the Academy."
+      >
+        <nav aria-label="FAQ topics" className="flex flex-wrap gap-2">
+          {[
+            { key: "all", label: "All" },
+            { key: "studio", label: "Studios" },
+            { key: "academy", label: "Academy" },
+          ].map((tab) => (
+            <Link
+              key={tab.key}
+              href={tab.key === "all" ? "/faqs" : `/faqs?scope=${tab.key}`}
+              aria-current={activeScope === tab.key ? "page" : undefined}
+              className="filter-chip"
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </nav>
+      </PageHeader>
 
-      <div className="mt-8 space-y-4">
-        {faqs.map((faq) => (
-          <div
-            key={faq.id}
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
-          >
-            <h2 className="text-base font-semibold">{faq.question}</h2>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">{faq.answer}</p>
-          </div>
-        ))}
-      </div>
+      {faqs.length === 0 ? (
+        <p className="border-t border-[var(--border-subtle)] py-16 text-center text-[var(--text-secondary)]">
+          No questions published for this topic yet.
+        </p>
+      ) : (
+        <FaqAccordion faqs={faqs} />
+      )}
     </main>
   );
 }

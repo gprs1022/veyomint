@@ -45,7 +45,7 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:px-6">
       <JsonLd
         data={buildBlogPostingJsonLd({
           headline: post.title,
@@ -79,7 +79,7 @@ export default async function BlogPostPage({
           </>
         )}
       </div>
-      <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{post.title}</h1>
+      <h1 className="mt-3 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{post.title}</h1>
       <p className="mt-3 text-base text-[var(--text-secondary)]">{post.excerpt}</p>
 
       <article className="mt-8 border-t border-[var(--border-subtle)] pt-6">

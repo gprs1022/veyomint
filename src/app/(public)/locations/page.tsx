@@ -16,7 +16,7 @@ export default async function LocationsIndexPage() {
   const locations = await getPublishedLocations();
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Locations" }]} className="mb-6" />
 
       <div className="max-w-3xl">
@@ -24,7 +24,7 @@ export default async function LocationsIndexPage() {
           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
           Regional Delivery &amp; Partnerships
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
+        <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
           Serving Delhi NCR, Madhya Pradesh &amp; Founders Across India
         </h1>
         <p className="mt-3 text-base text-[var(--text-secondary)]">
@@ -34,7 +34,7 @@ export default async function LocationsIndexPage() {
 
       {locations.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
-          <h2 className="text-lg font-semibold">National &amp; Regional Service Inquiries</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">National &amp; Regional Service Inquiries</h2>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Regional landing hubs are managed from Super Admin SEO Manager. Reach out directly for project scoping across Delhi NCR, Madhya Pradesh, or pan-India remote engagements.
           </p>
@@ -57,7 +57,7 @@ export default async function LocationsIndexPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)]">
                   {loc.region}
                 </span>
-                <h2 className="mt-1.5 text-xl font-bold text-[var(--text-primary)]">
+                <h2 className="mt-1.5 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
                   {loc.city}
                 </h2>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">

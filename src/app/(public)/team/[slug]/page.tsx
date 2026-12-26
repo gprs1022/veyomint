@@ -45,7 +45,7 @@ export default async function TeamMemberProfilePage({
     .filter((item): item is { label: string; url: string; safeUrl: string } => Boolean(item.safeUrl));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildProfilePageJsonLd({
           name: member.name,
@@ -108,7 +108,7 @@ export default async function TeamMemberProfilePage({
               )}
             </div>
 
-            <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="mt-2.5 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
               {member.name}
             </h1>
             <p className="mt-1 text-base font-semibold text-[var(--accent-creative-ink)]">
@@ -145,7 +145,7 @@ export default async function TeamMemberProfilePage({
         <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2">
             <Wrench className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-            <h2 className="text-lg font-bold">Technical Skills &amp; Expertise</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Technical Skills &amp; Expertise</h2>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {member.capabilities.map((skill) => (
@@ -165,7 +165,7 @@ export default async function TeamMemberProfilePage({
         <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2">
             <Briefcase className="h-4 w-4 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-            <h2 className="text-lg font-bold">Work Experience</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Work Experience</h2>
           </div>
           <div className="mt-5 space-y-6">
             {member.experience.map((exp, index) => (
@@ -201,7 +201,7 @@ export default async function TeamMemberProfilePage({
         <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            <h2 className="text-lg font-bold">Projects &amp; Achievements</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Projects &amp; Achievements</h2>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {member.achievements.map((item, idx) => {

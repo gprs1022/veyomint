@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PageBackdrop } from "@/components/layout/PageBackdrop";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildOrganizationGraphJsonLd } from "@/lib/seo/schema";
@@ -31,7 +32,10 @@ export default async function PublicLayout({
         })}
       />
       <SiteHeader />
-      <div className="flex-1">{children}</div>
+      <div className="relative isolate flex-1">
+        <PageBackdrop />
+        {children}
+      </div>
       <SiteFooter />
     </div>
   );

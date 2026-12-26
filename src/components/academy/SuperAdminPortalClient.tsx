@@ -671,7 +671,7 @@ export function SuperAdminPortalClient({
               type="button"
               disabled={busy || userSearchEmail.trim().length < 3}
               onClick={() => void searchUsers()}
-              className="rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50"
+              className="rounded-lg bg-[var(--accent-tech)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)] disabled:opacity-50"
             >
               Search
             </button>

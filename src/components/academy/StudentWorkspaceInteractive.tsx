@@ -396,7 +396,7 @@ export function StudentWorkspaceInteractive({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleSubmitQuiz(quiz.id, questions.length)}
-                    className="mt-4 rounded-lg bg-[var(--accent-tech)] px-4 py-2 font-semibold text-white"
+                    className="mt-4 rounded-lg bg-[var(--accent-tech)] px-4 py-2 font-semibold text-[var(--bg-canvas)]"
                   >
                     Submit Assessment
                   </button>

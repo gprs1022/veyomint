@@ -44,7 +44,7 @@ export default async function ProjectDetailPage({
   const characterSheets = project.caseStudy.characterSheets ?? [];
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-5xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildCreativeWorkJsonLd({
           name: project.title,
@@ -92,7 +92,7 @@ export default async function ProjectDetailPage({
         <span className="text-[var(--text-muted)]">{project.year}</span>
       </div>
 
-      <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{project.title}</h1>
+      <h1 className="mt-3 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{project.title}</h1>
       <p className="mt-3 text-base text-[var(--text-secondary)]">{project.summary}</p>
 
       {/* Embedded YouTube Player or High-Res Cover */}
@@ -125,7 +125,7 @@ export default async function ProjectDetailPage({
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {project.caseStudy.problemOrBrief && (
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-            <h2 className="text-lg font-semibold">Problem &amp; Brief</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Problem &amp; Brief</h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               {project.caseStudy.problemOrBrief}
             </p>
@@ -133,7 +133,7 @@ export default async function ProjectDetailPage({
         )}
         {project.caseStudy.outcome && (
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-            <h2 className="text-lg font-semibold">Outcome</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Outcome</h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               {project.caseStudy.outcome}
             </p>
@@ -146,7 +146,7 @@ export default async function ProjectDetailPage({
         <section className="mt-10">
           <div className="flex items-center gap-2">
             <Film className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            <h2 className="text-xl font-bold">Storyboard &amp; Production Stills</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Storyboard &amp; Production Stills</h2>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {gallery.map((item) => (
@@ -179,7 +179,7 @@ export default async function ProjectDetailPage({
         <section className="mt-10">
           <div className="flex items-center gap-2">
             <Clapperboard className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            <h2 className="text-xl font-bold">Character Designs &amp; Rigs</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Character Designs &amp; Rigs</h2>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {characterSheets.map((sheet) => (

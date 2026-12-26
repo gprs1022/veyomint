@@ -42,7 +42,7 @@ export default async function ServiceDetailPage({
   const inquiryType = service.studio === StudioType.CREATIVE ? "animation" : "web";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildServiceJsonLd({
           title: service.title,
@@ -62,33 +62,33 @@ export default async function ServiceDetailPage({
       />
       <Link
         href={`/services/${studioParam}`}
-        className="text-xs font-semibold uppercase tracking-wider text-cyan-300 hover:text-cyan-200"
+        className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)] hover:text-[var(--accent-tech-ink)]"
       >
         ← {studioLabel}
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">{service.title}</h1>
+          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{service.title}</h1>
           <p className="mt-4 text-base text-[var(--text-secondary)]">{service.fullDesc}</p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-              <h2 className="text-sm font-semibold text-cyan-300">Who this is for</h2>
+              <h2 className="text-sm font-semibold text-[var(--accent-tech-ink)]">Who this is for</h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">{service.targetAudience}</p>
             </div>
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-              <h2 className="text-sm font-semibold text-emerald-300">Problem solved</h2>
+              <h2 className="text-sm font-semibold text-[var(--accent-tech-ink)]">Problem solved</h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">{service.typicalProblem}</p>
             </div>
           </div>
 
           <section className="mt-8">
-            <h2 className="text-xl font-bold">Concrete Deliverables</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Concrete Deliverables</h2>
             <ul className="mt-4 space-y-2.5">
               {service.deliverables.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-creative-ink)]" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -96,7 +96,7 @@ export default async function ServiceDetailPage({
           </section>
 
           <section className="mt-8">
-            <h2 className="text-xl font-bold">Tools &amp; Stack</h2>
+            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Tools &amp; Stack</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {service.toolsAndTech.map((tool) => (
                 <span
@@ -111,8 +111,8 @@ export default async function ServiceDetailPage({
         </div>
 
         <aside className="lg:col-span-4">
-          <div className="sticky top-28 rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6">
-            <h2 className="text-lg font-bold">Start this engagement</h2>
+          <div className="sticky top-24 rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6">
+            <h2 className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Start this engagement</h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               Share your requirements and we will reply with scope, timeline, and next steps.
             </p>

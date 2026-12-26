@@ -25,7 +25,7 @@ export default function NotFoundPage() {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-5 py-2.5 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-canvas)] transition hover:opacity-90"
         >
           <Home className="h-4 w-4" aria-hidden="true" />
           Back to Home

@@ -110,7 +110,7 @@ export default async function ProductPrivacyPage({
                     href={tp.privacyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-block text-xs text-cyan-300 underline"
+                    className="mt-1 inline-block text-xs text-[var(--accent-tech-ink)] underline"
                   >
                     Provider Privacy Policy
                   </a>
@@ -139,12 +139,12 @@ export default async function ProductPrivacyPage({
             Questions about this policy can be sent to{" "}
             <a
               href={`mailto:${policy.contactEmail}`}
-              className="text-cyan-300 underline"
+              className="text-[var(--accent-tech-ink)] underline"
             >
               {policy.contactEmail}
             </a>{" "}
             or submitted via our{" "}
-            <Link href={`/products/${product.slug}/support`} className="text-cyan-300 underline">
+            <Link href={`/products/${product.slug}/support`} className="text-[var(--accent-tech-ink)] underline">
               Product Support page
             </Link>
             .

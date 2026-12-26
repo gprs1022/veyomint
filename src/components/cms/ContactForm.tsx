@@ -98,9 +98,9 @@ export function ContactForm({
     return (
       <div
         role="status"
-        className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6"
+        className="rounded-2xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] p-6"
       >
-        <div className="flex items-center gap-2.5 text-emerald-300">
+        <div className="flex items-center gap-2.5 text-[var(--accent-creative-ink)]">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           <h3 className="text-lg font-semibold">Inquiry received</h3>
         </div>

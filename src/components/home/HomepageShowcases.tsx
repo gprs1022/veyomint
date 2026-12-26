@@ -101,7 +101,7 @@ export function ProductDeviceShowcase({ products }: { products: HomepageProductI
       </div>
 
       {/* Right Hardware Device Mockup Frame */}
-      <div className="lg:col-span-6">
+      <div className="hidden lg:col-span-6 lg:block">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
@@ -109,11 +109,11 @@ export function ProductDeviceShowcase({ products }: { products: HomepageProductI
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25 }}
-            className="relative overflow-hidden rounded-3xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6 shadow-2xl sm:p-8"
+            className="relative overflow-hidden rounded-3xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6 sm:p-8"
           >
             <div className="grid items-center gap-6 sm:grid-cols-[210px_1fr]">
               {/* Phone Bezel Mockup */}
-              <div className="mx-auto w-[200px] overflow-hidden rounded-[2rem] border-4 border-[var(--border-medium)] bg-[var(--bg-code)] p-2 shadow-xl">
+              <div className="mx-auto w-[200px] overflow-hidden rounded-[2rem] border-4 border-[var(--border-medium)] bg-[var(--bg-code)] p-2">
                 <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-white/20" />
                 <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.4rem] bg-black">
                   <Image
@@ -186,7 +186,7 @@ export function CreativeShowreelSpotlight({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28 }}
-          className="grid overflow-hidden rounded-3xl border border-[var(--border-creative)] bg-[var(--bg-surface)] shadow-2xl lg:grid-cols-12"
+          className="grid overflow-hidden rounded-3xl border border-[var(--border-creative)] bg-[var(--bg-surface)] lg:grid-cols-12"
         >
           <div className="relative aspect-video bg-black lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
             <Image
@@ -261,7 +261,7 @@ export function CreativeShowreelSpotlight({
       </AnimatePresence>
 
       {/* Filmstrip Selector Thumbnails */}
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
         {productions.slice(0, 6).map((item, idx) => {
           const isSelected = idx === selectedIdx;
           return (
@@ -270,7 +270,7 @@ export function CreativeShowreelSpotlight({
               type="button"
               onClick={() => setSelectedIdx(idx)}
               aria-pressed={isSelected}
-              className={`group overflow-hidden rounded-xl border text-left transition ${
+              className={`group w-40 shrink-0 snap-start overflow-hidden rounded-xl border text-left transition sm:w-auto ${
                 isSelected
                   ? "border-[var(--border-creative)] bg-[var(--accent-creative-bg)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-medium)]"

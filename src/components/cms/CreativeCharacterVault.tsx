@@ -44,7 +44,7 @@ export function CreativeCharacterVault({
 
   return (
     <div>
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Character design categories">
+      <div className="mt-10 flex flex-wrap gap-2" role="tablist" aria-label="Character design categories">
         {categories.map((cat) => {
           const active = cat === activeCategory;
           return (
@@ -54,11 +54,7 @@ export function CreativeCharacterVault({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveCategory(cat)}
-              className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
-                active
-                  ? "border-[var(--border-creative)] bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-              }`}
+              className="filter-chip"
             >
               {cat}
             </button>
@@ -72,7 +68,7 @@ export function CreativeCharacterVault({
             key={`${sheet.category}-${sheet.name}`}
             type="button"
             onClick={() => setSelected(sheet)}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left transition hover:border-[var(--border-creative)] hover:bg-[var(--bg-surface-hover)]"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-medium)]"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-canvas)]">
               <Image
@@ -88,10 +84,10 @@ export function CreativeCharacterVault({
               </span>
             </div>
             <div className="p-4">
-              <span className="inline-block rounded-full bg-[var(--accent-creative-bg)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--accent-creative-ink)]">
+              <span className="font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
                 {sheet.category}
               </span>
-              <h3 className="mt-2 text-sm font-bold text-[var(--text-primary)]">{sheet.name}</h3>
+              <h3 className="mt-2 text-base font-medium text-[var(--text-primary)]">{sheet.name}</h3>
               {sheet.notes && (
                 <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">{sheet.notes}</p>
               )}

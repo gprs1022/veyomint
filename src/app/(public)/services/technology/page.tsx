@@ -4,7 +4,10 @@ import { StudioType } from "@prisma/client";
 import { getPublishedServices } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { IndexRow } from "@/components/layout/IndexRow";
+import { RollingText } from "@/components/motion/MotionPrimitives";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,7 +21,7 @@ export default async function TechnologyStudioPage() {
   const services = await getPublishedServices(StudioType.TECHNOLOGY);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={buildServiceJsonLd({
           title: "Veyomint Technology Studio",
@@ -28,58 +31,52 @@ export default async function TechnologyStudioPage() {
           serviceType: "Software Engineering & AI Development",
         })}
       />
-      <Breadcrumbs
-        items={[
+      <PageHeader
+        breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Services", href: "/services" },
           { label: "Technology Studio" },
         ]}
-        className="mb-6"
-      />
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-          Technology Studio
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Software Engineering Built for Longevity
-        </h1>
-        <p className="mt-3 text-base text-[var(--text-secondary)]">
-          From Flutter and Android apps to Next.js + PostgreSQL systems, we deliver maintainable codebases with clean architecture.
-        </p>
-      </div>
+        label="Technology Studio"
+        title={
+          <>
+            Software engineering
+            <span className="block text-[var(--text-secondary)]">built for longevity.</span>
+          </>
+        }
+        lead="From Flutter and Android apps to Next.js and PostgreSQL systems, we deliver maintainable codebases with clean architecture."
+      >
+        <Link
+          href="/contact?studio=technology"
+          className="group inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--accent-creative)] px-5 text-base font-semibold text-[var(--text-inverse)]"
+        >
+          <RollingText>Scope a project</RollingText>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </PageHeader>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {services.map((service) => (
-          <div
+      <ol>
+        {services.map((service, idx) => (
+          <IndexRow
             key={service.id}
-            className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
+            index={idx}
+            href={`/services/${service.slug}`}
+            title={service.title}
+            description={service.fullDesc}
           >
-            <div>
-              <h2 className="text-xl font-semibold">{service.title}</h2>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">{service.fullDesc}</p>
-              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-xs text-[var(--text-muted)]">
+            {service.deliverables.length > 0 && (
+              <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm text-[var(--text-secondary)] md:grid-cols-2">
                 {service.deliverables.map((d) => (
-                  <li key={d}>{d}</li>
+                  <li key={d} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent-creative)]" />
+                    {d}
+                  </li>
                 ))}
               </ul>
-            </div>
-            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
-              <Link
-                href={`/services/${service.slug}`}
-                className="text-sm font-semibold text-cyan-300 hover:text-cyan-200"
-              >
-                View deliverables →
-              </Link>
-              <Link
-                href={`/contact?studio=technology&service=${encodeURIComponent(service.slug)}`}
-                className="rounded-lg bg-[var(--accent-creative)] px-3.5 py-2 text-xs font-semibold text-[var(--text-inverse)]"
-              >
-                Scope this service
-              </Link>
-            </div>
-          </div>
+            )}
+          </IndexRow>
         ))}
-      </div>
+      </ol>
     </main>
   );
 }

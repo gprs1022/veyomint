@@ -49,7 +49,7 @@ export default async function LocationDetailPage({
   const faqSchema = buildFaqPageJsonLd(loc.faqs);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6 lg:px-8">
       <JsonLd
         data={[
           buildServiceJsonLd({
@@ -75,7 +75,7 @@ export default async function LocationDetailPage({
           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
           {loc.city} • {loc.region}
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold sm:text-5xl">{loc.h1}</h1>
+        <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{loc.h1}</h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
           {loc.heroSummary}
         </p>
@@ -102,7 +102,7 @@ export default async function LocationDetailPage({
 
       {highlightedServices.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-2xl font-bold">Core Services Available for {loc.city} Teams</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Core Services Available for {loc.city} Teams</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {highlightedServices.map((service) => (
               <Link
@@ -124,7 +124,7 @@ export default async function LocationDetailPage({
 
       {loc.faqs.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-2xl font-bold">{loc.city} Project &amp; Engagement FAQs</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">{loc.city} Project &amp; Engagement FAQs</h2>
           <div className="mt-6 space-y-4">
             {loc.faqs.map((faq, idx) => (
               <div

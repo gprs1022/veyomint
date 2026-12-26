@@ -107,7 +107,7 @@ export default async function AdminOverviewPage() {
                   className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3"
                 >
                   <div>
-                    <p className="font-[var(--font-jetbrains-mono)] font-semibold text-cyan-200">
+                    <p className="font-[var(--font-jetbrains-mono)] font-semibold text-[var(--accent-tech-ink)]">
                       {log.action}
                     </p>
                     <p className="text-[var(--text-muted)]">

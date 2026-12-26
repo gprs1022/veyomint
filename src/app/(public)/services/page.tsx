@@ -3,7 +3,9 @@ import Link from "next/link";
 import { StudioType } from "@prisma/client";
 import { getPublishedServices } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { IndexRow, TagList } from "@/components/layout/IndexRow";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Studios & Services",
@@ -14,83 +16,77 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function ServicesHubPage() {
   const services = await getPublishedServices();
-  const tech = services.filter((s) => s.studio === StudioType.TECHNOLOGY);
-  const creative = services.filter((s) => s.studio === StudioType.CREATIVE);
+  const studios = [
+    {
+      key: "technology",
+      label: "01 — Technology Studio",
+      title: "Software built to last.",
+      lead: "Mobile apps, web platforms, internal tools and practical AI.",
+      href: "/services/technology",
+      items: services.filter((s) => s.studio === StudioType.TECHNOLOGY),
+    },
+    {
+      key: "creative",
+      label: "02 — Creator Studio",
+      title: "Stories that move.",
+      lead: "2D and 3D animation, motion graphics and channel-ready video.",
+      href: "/services/creative",
+      items: services.filter((s) => s.studio === StudioType.CREATIVE),
+    },
+  ];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} className="mb-6" />
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-          Veyomint Studios
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Technology Studio &amp; Creator Studio
-        </h1>
-        <p className="mt-3 text-base text-[var(--text-secondary)]">
-          Engage either studio independently or combine software engineering with animated storytelling.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/services/technology"
-            className="rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-200 hover:bg-cyan-400/20"
+    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <PageHeader
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
+        label="Veyomint Studios"
+        title="Two studios. One team."
+        lead="Engage either studio on its own, or combine software engineering with animated storytelling."
+      />
+
+      <div className="space-y-24">
+        {studios.map((studio) => (
+          <section
+            key={studio.key}
+            aria-labelledby={`studio-${studio.key}`}
+            className="grid gap-10 lg:grid-cols-12"
           >
-            Technology Studio ({tech.length})
-          </Link>
-          <Link
-            href="/services/creative"
-            className="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/20"
-          >
-            Creator Studio ({creative.length})
-          </Link>
-        </div>
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-28">
+                <p className="font-[var(--font-jetbrains-mono)] text-xs tracking-wider text-[var(--text-muted)] uppercase">
+                  {studio.label}
+                </p>
+                <h2
+                  id={`studio-${studio.key}`}
+                  className="mt-4 text-3xl leading-[1.1] tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl"
+                >
+                  {studio.title}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">{studio.lead}</p>
+                <Link
+                  href={studio.href}
+                  className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
+                >
+                  Open the studio
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            <ol className="lg:col-span-8">
+              {studio.items.map((service, idx) => (
+                <IndexRow
+                  key={service.id}
+                  index={idx}
+                  href={`/services/${service.slug}`}
+                  title={service.title}
+                  description={service.shortDesc}
+                  meta={<TagList items={service.toolsAndTech.slice(0, 4)} />}
+                />
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
-
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold text-cyan-200">Technology Studio</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {tech.map((service) => (
-            <Link
-              key={service.id}
-              href={`/services/${service.slug}`}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition hover:border-cyan-400/40 hover:bg-[var(--bg-surface-hover)]"
-            >
-              <h3 className="text-lg font-semibold">{service.title}</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">{service.shortDesc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {service.toolsAndTech.slice(0, 3).map((tool) => (
-                  <span key={tool} className="rounded bg-white/5 px-2 py-0.5 text-xs text-[var(--text-muted)]">
-                    {tool}
-                  </span>
-                ))}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-14">
-        <h2 className="text-2xl font-bold text-emerald-200">Creator Studio</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {creative.map((service) => (
-            <Link
-              key={service.id}
-              href={`/services/${service.slug}`}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition hover:border-emerald-400/40 hover:bg-[var(--bg-surface-hover)]"
-            >
-              <h3 className="text-lg font-semibold">{service.title}</h3>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">{service.shortDesc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {service.toolsAndTech.slice(0, 3).map((tool) => (
-                  <span key={tool} className="rounded bg-white/5 px-2 py-0.5 text-xs text-[var(--text-muted)]">
-                    {tool}
-                  </span>
-                ))}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }

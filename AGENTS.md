@@ -19,6 +19,12 @@ This repository (`d:\veyomint`) is the full-stack web platform for **Veyomint** 
 4. **Honest Attribution & Zero Slop:** Never invent fake team members, fake client logos, fake testimonials, or unverified metrics. Follow `docs/05-CLEAN-SEED-DATA.md`.
 5. **Modular Boundaries:** Keep route handlers and pages thin. Domain logic belongs in `src/modules/<domain>/`, database queries in `src/modules/<domain>/*.repo.ts`, and validation in `src/modules/<domain>/*.schema.ts`.
 
+## Design system
+
+- Follow [DESIGN.md](./DESIGN.md) (VoltAgent: dark by default with a user-selectable light theme, `#101010` canvas, hairline borders, single green accent `#00d992`, Inter + JetBrains Mono). Use its tokens through the CSS variables in `src/app/globals.css`; never hard-code hex, px or font values.
+- `--accent-creative*` is the one green accent (primary actions and status only, never body text). `--accent-tech*` is a legacy name that now resolves to neutral ink.
+- DESIGN.md decides the look, not the content: page structure, copy and pictures come from Veyomint itself.
+
 ## Cursor agent rules (Ponytail + Unslop)
 
 Vendored upstream clones live under `vendor/` (see [vendor/README.md](./vendor/README.md)). Cursor loads:

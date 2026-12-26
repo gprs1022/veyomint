@@ -27,6 +27,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Dev-only: proxy browser /api/* calls to a deployed backend when API_PROXY_TARGET is set
+  // (e.g. https://veyomint.com/api). beforeFiles so it wins over local route handlers.
+  async rewrites() {
+    const target = process.env.API_PROXY_TARGET?.trim().replace(/\/+$/, "");
+    if (process.env.NODE_ENV !== "development" || !target) return [];
+    return {
+      beforeFiles: [{ source: "/api/:path*", destination: `${target}/:path*` }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       {
