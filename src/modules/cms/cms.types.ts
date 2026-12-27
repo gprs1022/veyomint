@@ -18,7 +18,7 @@ export const privacyPolicySchema = z.object({
   deletionInstructions: z.string().default(""),
   contactEmail: z.string().default(VEYOMINT_CONTACT_EMAIL),
   coppaCompliant: z.boolean().default(false),
-  gdprCompliant: z.boolean().default(true),
+  gdprCompliant: z.boolean().default(false),
 });
 
 export const productFaqSchema = z.array(

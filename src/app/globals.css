@@ -296,7 +296,7 @@ h2[class*="text-5xl"] {
 .filter-chip[aria-current="page"],
 .filter-chip[aria-pressed="true"],
 .filter-chip[aria-selected="true"] {
-  color: var(--text-inverse);
+  color: var(--bg-canvas);
   background-color: var(--text-primary);
   border-color: var(--text-primary);
 }

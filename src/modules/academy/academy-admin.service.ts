@@ -29,6 +29,7 @@ import type {
   updateFeeInvoiceSchema,
   updateMyAcademyProfileSchema,
   upsertBatchSchema,
+  updateBatchSchema,
   upsertTeacherProfileSchema,
   createStudyMaterialSchema,
 } from "@/modules/academy/academy.schema";
@@ -569,6 +570,63 @@ export async function createBatchInAcademy(
     });
     invalidateCacheTags(["academy:courses"]);
     return batch;
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw new ConflictError("A batch with this code already exists in your academy.");
+    }
+    throw err;
+  }
+}
+
+export async function updateBatchInAcademy(
+  actorId: string,
+  academyId: string,
+  input: z.infer<typeof updateBatchSchema>,
+) {
+  const existing = await prisma.batch.findFirst({
+    where: { id: input.id, academyId },
+    select: { id: true, course: { select: { slug: true } } },
+  });
+  if (!existing) {
+    throw new NotFoundError("Batch not found in your academy.");
+  }
+
+  await assertCourseInAcademy(academyId, input.courseId);
+  if (input.teacherId) {
+    await assertTeacherInAcademy(academyId, input.teacherId);
+  }
+
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      const batch = await tx.batch.update({
+        where: { id: input.id },
+        data: {
+          courseId: input.courseId,
+          teacherId: input.teacherId ?? null,
+          name: input.name,
+          code: input.code,
+          scheduleSummary: input.scheduleSummary || null,
+          startsAt: input.startsAt ?? null,
+          endsAt: input.endsAt ?? null,
+          maxSeats: input.maxSeats ?? null,
+          whatsappInviteUrl: input.whatsappInviteUrl || null,
+          telegramInviteUrl: input.telegramInviteUrl || null,
+          instructorName: input.instructorName || null,
+          isEnrollmentOpen: input.isEnrollmentOpen,
+          status: input.status,
+        },
+      });
+      await recordAdminAudit(tx, {
+        actorId,
+        action: "BATCH_UPDATED",
+        targetType: "batch",
+        targetId: batch.id,
+        metadata: { academyId, code: batch.code },
+      });
+      return batch;
+    });
+    invalidateCacheTags(["academy:courses"], [`/academy/courses/${existing.course.slug}`, `/academy/dashboard/${existing.course.slug}`]);
+    return updated;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       throw new ConflictError("A batch with this code already exists in your academy.");

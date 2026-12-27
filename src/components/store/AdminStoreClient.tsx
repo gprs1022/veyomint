@@ -49,6 +49,28 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
     discountValue: "20",
   });
 
+  const [voiceForm, setVoiceForm] = useState({
+    name: "",
+    slug: "",
+    gender: "Male",
+    languages: "Hindi, English",
+    styles: "Narration, Storytelling",
+    ratePerMinInr: "500",
+    goodFor: "",
+    sampleAudioUrl: "",
+  });
+
+  const [writerForm, setWriterForm] = useState({
+    name: "",
+    slug: "",
+    category: "Storytelling",
+    ratePerScriptInr: "2500",
+    wordCountLabel: "4000 Words",
+    summary: "",
+    highlights: "",
+    couponTag: "",
+  });
+
   async function refresh() {
     const res = await fetch("/api/admin/store");
     const json = await res.json();
@@ -107,6 +129,11 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
 
   async function handleCreateCoupon(e: React.FormEvent) {
     e.preventDefault();
+    const rawValue = Number(couponForm.discountValue || "1");
+    const discountValue =
+      couponForm.discountType === StoreDiscountType.FIXED_MINOR
+        ? Math.max(100, Math.round(rawValue * 100))
+        : Math.max(1, Math.min(100, Math.round(rawValue)));
     await mutate(
       {
         action: "CREATE_COUPON",
@@ -114,12 +141,78 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
           code: couponForm.code,
           description: couponForm.description,
           discountType: couponForm.discountType,
-          discountValue: Math.max(1, Math.round(Number(couponForm.discountValue || "1"))),
+          discountValue,
           isActive: true,
         },
       },
       "Coupon created.",
     );
+  }
+
+  async function handleCreateVoiceArtist(e: React.FormEvent) {
+    e.preventDefault();
+    const languages = voiceForm.languages.split(",").map((s) => s.trim()).filter(Boolean);
+    const styles = voiceForm.styles.split(",").map((s) => s.trim()).filter(Boolean);
+    await mutate(
+      {
+        action: "CREATE_VOICE_ARTIST",
+        data: {
+          name: voiceForm.name,
+          slug: voiceForm.slug,
+          gender: voiceForm.gender,
+          languages,
+          styles,
+          ratePerMinMinor: Math.max(100, Math.round(Number(voiceForm.ratePerMinInr || "0") * 100)),
+          goodFor: voiceForm.goodFor,
+          sampleAudioUrl: voiceForm.sampleAudioUrl || null,
+          isActive: true,
+        },
+      },
+      "Voice artist added.",
+    );
+    setVoiceForm({
+      name: "",
+      slug: "",
+      gender: "Male",
+      languages: "Hindi, English",
+      styles: "Narration, Storytelling",
+      ratePerMinInr: "500",
+      goodFor: "",
+      sampleAudioUrl: "",
+    });
+  }
+
+  async function handleCreateScriptWriter(e: React.FormEvent) {
+    e.preventDefault();
+    const highlights = writerForm.highlights.split(",").map((s) => s.trim()).filter(Boolean);
+    await mutate(
+      {
+        action: "CREATE_SCRIPT_WRITER",
+        data: {
+          name: writerForm.name,
+          slug: writerForm.slug,
+          category: writerForm.category,
+          ratePerScriptMinor: Math.max(100, Math.round(Number(writerForm.ratePerScriptInr || "0") * 100)),
+          wordCountLabel: writerForm.wordCountLabel,
+          summary: writerForm.summary,
+          highlights,
+          samplePages: [],
+          couponTag: writerForm.couponTag || null,
+          isActive: true,
+        },
+      },
+      "Script writer added.",
+    );
+    setWriterForm({
+      name: "",
+      slug: "",
+      category: "Storytelling",
+      ratePerScriptInr: "2500",
+      wordCountLabel: "4000 Words",
+      summary: "",
+      highlights: "",
+      couponTag: "",
+    });
   }
 
   return (
@@ -227,11 +320,11 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
             <input required placeholder="CODE (e.g. LAUNCH20)" value={couponForm.code} onChange={(e) => setCouponForm((p) => ({ ...p, code: e.target.value.toUpperCase() }))} className={INPUT} />
             <input placeholder="Banner description" value={couponForm.description} onChange={(e) => setCouponForm((p) => ({ ...p, description: e.target.value }))} className={INPUT} />
             <div className="grid grid-cols-2 gap-2">
-              <select value={couponForm.discountType} onChange={(e) => setCouponForm((p) => ({ ...p, discountType: e.target.value as StoreDiscountType }))} className={INPUT}>
+              <select id="coupon-discount-type" name="discountType" value={couponForm.discountType} onChange={(e) => setCouponForm((p) => ({ ...p, discountType: e.target.value as StoreDiscountType }))} className={INPUT}>
                 <option value="PERCENT">Percent (%)</option>
-                <option value="FIXED_MINOR">Fixed (paise)</option>
+                <option value="FIXED_MINOR">Fixed (INR)</option>
               </select>
-              <input required type="number" min={1} placeholder="Value" value={couponForm.discountValue} onChange={(e) => setCouponForm((p) => ({ ...p, discountValue: e.target.value }))} className={INPUT} />
+              <input id="coupon-discount-value" name="discountValue" required type="number" min={1} placeholder={couponForm.discountType === "PERCENT" ? "Percent (%)" : "Amount (INR)"} value={couponForm.discountValue} onChange={(e) => setCouponForm((p) => ({ ...p, discountValue: e.target.value }))} className={INPUT} />
             </div>
             <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--accent-creative)] py-2 text-xs font-semibold text-[var(--text-inverse)]">Create Coupon</button>
           </form>
@@ -273,15 +366,151 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
       )}
 
       {tab === "voice" && (
-        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-xs text-[var(--text-muted)]">
-          Voice artists API is live at <code>POST /api/admin/store</code> (<code>CREATE_VOICE_ARTIST</code>). Active artists: {data.voiceArtists.length}.
-        </p>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <form onSubmit={handleCreateVoiceArtist} className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-2">
+            <h2 className="text-sm font-bold">Add Voice Artist</h2>
+            <div>
+              <label htmlFor="voice-name" className="text-[11px] font-medium text-[var(--text-secondary)]">Artist Name</label>
+              <input id="voice-name" name="name" required placeholder="e.g. Aarav Verma" value={voiceForm.name} onChange={(e) => setVoiceForm((p) => ({ ...p, name: e.target.value }))} className={INPUT} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="voice-slug" className="text-[11px] font-medium text-[var(--text-secondary)]">Slug</label>
+                <input id="voice-slug" name="slug" required pattern="[a-z0-9-]+" placeholder="aarav-verma" value={voiceForm.slug} onChange={(e) => setVoiceForm((p) => ({ ...p, slug: e.target.value.toLowerCase() }))} className={INPUT} />
+              </div>
+              <div>
+                <label htmlFor="voice-gender" className="text-[11px] font-medium text-[var(--text-secondary)]">Gender</label>
+                <select id="voice-gender" name="gender" value={voiceForm.gender} onChange={(e) => setVoiceForm((p) => ({ ...p, gender: e.target.value }))} className={INPUT}>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Non-binary">Non-binary</option>
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="voice-languages" className="text-[11px] font-medium text-[var(--text-secondary)]">Languages (comma-sep)</label>
+                <input id="voice-languages" name="languages" placeholder="Hindi, English" value={voiceForm.languages} onChange={(e) => setVoiceForm((p) => ({ ...p, languages: e.target.value }))} className={INPUT} />
+              </div>
+              <div>
+                <label htmlFor="voice-rate" className="text-[11px] font-medium text-[var(--text-secondary)]">Rate / min (INR)</label>
+                <input id="voice-rate" name="ratePerMinInr" required type="number" min={1} value={voiceForm.ratePerMinInr} onChange={(e) => setVoiceForm((p) => ({ ...p, ratePerMinInr: e.target.value }))} className={INPUT} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="voice-styles" className="text-[11px] font-medium text-[var(--text-secondary)]">Styles (comma-sep)</label>
+              <input id="voice-styles" name="styles" placeholder="Narration, Horror, Ads" value={voiceForm.styles} onChange={(e) => setVoiceForm((p) => ({ ...p, styles: e.target.value }))} className={INPUT} />
+            </div>
+            <div>
+              <label htmlFor="voice-sample" className="text-[11px] font-medium text-[var(--text-secondary)]">Sample Audio URL (optional)</label>
+              <input id="voice-sample" name="sampleAudioUrl" type="url" placeholder="https://..." value={voiceForm.sampleAudioUrl} onChange={(e) => setVoiceForm((p) => ({ ...p, sampleAudioUrl: e.target.value }))} className={INPUT} />
+            </div>
+            <div>
+              <label htmlFor="voice-good-for" className="text-[11px] font-medium text-[var(--text-secondary)]">Best For</label>
+              <input id="voice-good-for" name="goodFor" placeholder="Documentaries, YouTube stories" value={voiceForm.goodFor} onChange={(e) => setVoiceForm((p) => ({ ...p, goodFor: e.target.value }))} className={INPUT} />
+            </div>
+            <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--accent-creative)] py-2 text-xs font-semibold text-[var(--text-inverse)]">
+              {busy ? "Saving..." : "Add Voice Artist"}
+            </button>
+          </form>
+
+          <div className="space-y-2.5 lg:col-span-3">
+            {data.voiceArtists.length === 0 ? (
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-xs text-[var(--text-muted)]">No voice artists yet.</p>
+            ) : (
+              data.voiceArtists.map((artist) => (
+                <div key={artist.id} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs">
+                  <div>
+                    <p className="font-bold">{artist.name}</p>
+                    <p className="text-[var(--text-muted)]">
+                      {artist.gender} • {formatMinorCurrency(artist.ratePerMinMinor, artist.currency)}/min • {artist.isActive ? "Active" : "Inactive"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void mutate({ action: "DELETE_VOICE_ARTIST", id: artist.id }, "Voice artist deleted.")}
+                    className="rounded border border-red-500/30 px-2.5 py-1 text-[11px] text-red-500 hover:bg-red-500/10"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       )}
 
       {tab === "writers" && (
-        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-xs text-[var(--text-muted)]">
-          Script writers API is live at <code>POST /api/admin/store</code> (<code>CREATE_SCRIPT_WRITER</code>). Active writers: {data.scriptWriters.length}.
-        </p>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <form onSubmit={handleCreateScriptWriter} className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:col-span-2">
+            <h2 className="text-sm font-bold">Add Script Writer</h2>
+            <div>
+              <label htmlFor="writer-name" className="text-[11px] font-medium text-[var(--text-secondary)]">Writer Name</label>
+              <input id="writer-name" name="name" required placeholder="e.g. Meera Joshi" value={writerForm.name} onChange={(e) => setWriterForm((p) => ({ ...p, name: e.target.value }))} className={INPUT} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="writer-slug" className="text-[11px] font-medium text-[var(--text-secondary)]">Slug</label>
+                <input id="writer-slug" name="slug" required pattern="[a-z0-9-]+" placeholder="meera-joshi" value={writerForm.slug} onChange={(e) => setWriterForm((p) => ({ ...p, slug: e.target.value.toLowerCase() }))} className={INPUT} />
+              </div>
+              <div>
+                <label htmlFor="writer-category" className="text-[11px] font-medium text-[var(--text-secondary)]">Category</label>
+                <input id="writer-category" name="category" required placeholder="Storytelling / Horror" value={writerForm.category} onChange={(e) => setWriterForm((p) => ({ ...p, category: e.target.value }))} className={INPUT} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="writer-rate" className="text-[11px] font-medium text-[var(--text-secondary)]">Rate / script (INR)</label>
+                <input id="writer-rate" name="ratePerScriptInr" required type="number" min={1} value={writerForm.ratePerScriptInr} onChange={(e) => setWriterForm((p) => ({ ...p, ratePerScriptInr: e.target.value }))} className={INPUT} />
+              </div>
+              <div>
+                <label htmlFor="writer-words" className="text-[11px] font-medium text-[var(--text-secondary)]">Word Count</label>
+                <input id="writer-words" name="wordCountLabel" placeholder="4000 Words" value={writerForm.wordCountLabel} onChange={(e) => setWriterForm((p) => ({ ...p, wordCountLabel: e.target.value }))} className={INPUT} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="writer-summary" className="text-[11px] font-medium text-[var(--text-secondary)]">Summary</label>
+              <textarea id="writer-summary" name="summary" required rows={3} placeholder="Niche, experience, and tone..." value={writerForm.summary} onChange={(e) => setWriterForm((p) => ({ ...p, summary: e.target.value }))} className={INPUT} />
+            </div>
+            <div>
+              <label htmlFor="writer-highlights" className="text-[11px] font-medium text-[var(--text-secondary)]">Highlights (comma-sep)</label>
+              <input id="writer-highlights" name="highlights" placeholder="Retention hooks, Dialogues" value={writerForm.highlights} onChange={(e) => setWriterForm((p) => ({ ...p, highlights: e.target.value }))} className={INPUT} />
+            </div>
+            <div>
+              <label htmlFor="writer-coupon" className="text-[11px] font-medium text-[var(--text-secondary)]">Coupon Tag (optional)</label>
+              <input id="writer-coupon" name="couponTag" placeholder="LAUNCH20" value={writerForm.couponTag} onChange={(e) => setWriterForm((p) => ({ ...p, couponTag: e.target.value }))} className={INPUT} />
+            </div>
+            <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--accent-creative)] py-2 text-xs font-semibold text-[var(--text-inverse)]">
+              {busy ? "Saving..." : "Add Script Writer"}
+            </button>
+          </form>
+
+          <div className="space-y-2.5 lg:col-span-3">
+            {data.scriptWriters.length === 0 ? (
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-xs text-[var(--text-muted)]">No script writers yet.</p>
+            ) : (
+              data.scriptWriters.map((writer) => (
+                <div key={writer.id} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs">
+                  <div>
+                    <p className="font-bold">{writer.name}</p>
+                    <p className="text-[var(--text-muted)]">
+                      {writer.category} • {formatMinorCurrency(writer.ratePerScriptMinor, "INR")}/script • {writer.isActive ? "Active" : "Inactive"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void mutate({ action: "DELETE_SCRIPT_WRITER", id: writer.id }, "Script writer deleted.")}
+                    className="rounded border border-red-500/30 px-2.5 py-1 text-[11px] text-red-500 hover:bg-red-500/10"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

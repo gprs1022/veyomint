@@ -711,7 +711,10 @@ async function seedProducts() {
       privacyPolicy: {
         effectiveDate: "2026-09-20",
         lastReviewed: "2026-09-27",
-        dataCollected: [],
+        dataCollected: [
+          "Approximate device info, IP address, and advertising identifier collected by Google Mobile Ads (AdMob) to serve and measure ads",
+          "Basic crash/diagnostics metadata collected by Google Play Services / AdMob",
+        ],
         thirdParties: [
           {
             name: "Google Mobile Ads (AdMob)",
@@ -730,7 +733,7 @@ async function seedProducts() {
           "Clear storage in Android Settings -> Apps -> Block Puzzle: Grow Trees -> Storage -> Clear Data.",
         contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
-        gdprCompliant: true,
+        gdprCompliant: false,
       },
       faqs: [
         {
@@ -774,7 +777,10 @@ async function seedProducts() {
       privacyPolicy: {
         effectiveDate: "2026-09-20",
         lastReviewed: "2026-09-27",
-        dataCollected: [],
+        dataCollected: [
+          "Approximate device info, IP address, and advertising identifier collected by Google Mobile Ads (AdMob) to serve and measure ads",
+          "Optional leaderboard/player identifier when signed in to Google Play Games Services",
+        ],
         thirdParties: [
           {
             name: "Google Mobile Ads (AdMob)",
@@ -793,7 +799,7 @@ async function seedProducts() {
           "Clear storage in Android Settings -> Apps -> Road Rush: Ride Delhi NCR -> Storage -> Clear Data.",
         contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
-        gdprCompliant: true,
+        gdprCompliant: false,
       },
       faqs: [
         {
@@ -836,11 +842,14 @@ async function seedProducts() {
       privacyPolicy: {
         effectiveDate: "2026-11-04",
         lastReviewed: "2026-11-04",
-        dataCollected: [],
+        dataCollected: [
+          "Scanned documents and PDFs stay strictly on-device and are never uploaded to Veyomint servers",
+          "Device advertising identifier, approximate location/IP address, and ad diagnostics collected by Google Mobile Ads (AdMob) for banner and interstitial ads",
+        ],
         thirdParties: [
           {
             name: "Google Mobile Ads (AdMob)",
-            purpose: "Banner and interstitial ads",
+            purpose: "Banner and interstitial ads (may collect Advertising ID, IP address, and diagnostics)",
             privacyUrl: "https://policies.google.com/technologies/ads",
           },
           {
@@ -855,7 +864,7 @@ async function seedProducts() {
           "Delete documents directly in KagazGo or clear app storage in Android Settings -> Apps -> KagazGo.",
         contactEmail: VEYOMINT_CONTACT_EMAIL,
         coppaCompliant: false,
-        gdprCompliant: true,
+        gdprCompliant: false,
       },
       faqs: [
         {
@@ -1642,13 +1651,39 @@ async function seedStarterCourses() {
     },
   ];
 
+  const DEFAULT_WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbEn8wXGehEMcVDfDj1J";
+  const DEFAULT_TELEGRAM_CHANNEL_URL = "https://t.me/Toonacharya";
+  const DEFAULT_COMMUNITY_NOTES =
+    "Join the official ToonAcharya WhatsApp & Telegram community channels for live class updates and cohort announcements.";
+
   for (const item of courses) {
     const existing = await prisma.course.findUnique({
       where: { slug: item.slug },
-      select: { id: true },
+      select: {
+        id: true,
+        communityLink: { select: { whatsappInviteUrl: true, telegramInviteUrl: true } },
+      },
     });
 
     if (existing) {
+      await prisma.courseCommunityLink.upsert({
+        where: { courseId: existing.id },
+        update: {
+          ...(!existing.communityLink?.whatsappInviteUrl
+            ? { whatsappInviteUrl: DEFAULT_WHATSAPP_CHANNEL_URL }
+            : {}),
+          ...(!existing.communityLink?.telegramInviteUrl
+            ? { telegramInviteUrl: DEFAULT_TELEGRAM_CHANNEL_URL }
+            : {}),
+          communityNotes: DEFAULT_COMMUNITY_NOTES,
+        },
+        create: {
+          courseId: existing.id,
+          whatsappInviteUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
+          telegramInviteUrl: DEFAULT_TELEGRAM_CHANNEL_URL,
+          communityNotes: DEFAULT_COMMUNITY_NOTES,
+        },
+      });
       await prisma.batch.upsert({
         where: { academyId_code: { academyId: academy.id, code: `${item.slug}-cohort-1` } },
         update: {},
@@ -1660,6 +1695,8 @@ async function seedStarterCourses() {
           code: `${item.slug}-cohort-1`,
           scheduleSummary: item.scheduleSummary,
           instructorName: item.instructorName,
+          whatsappInviteUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
+          telegramInviteUrl: DEFAULT_TELEGRAM_CHANNEL_URL,
           isEnrollmentOpen: true,
           status: PublishStatus.PUBLISHED,
         },
@@ -1704,8 +1741,9 @@ async function seedStarterCourses() {
         },
         communityLink: {
           create: {
-            communityNotes:
-              "Set your live WhatsApp and Telegram invite URLs from /academy-admin or /admin/academy before opening enrollment.",
+            whatsappInviteUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
+            telegramInviteUrl: DEFAULT_TELEGRAM_CHANNEL_URL,
+            communityNotes: DEFAULT_COMMUNITY_NOTES,
           },
         },
       },
@@ -1720,6 +1758,8 @@ async function seedStarterCourses() {
         code: `${item.slug}-cohort-1`,
         scheduleSummary: item.scheduleSummary,
         instructorName: item.instructorName,
+        whatsappInviteUrl: DEFAULT_WHATSAPP_CHANNEL_URL,
+        telegramInviteUrl: DEFAULT_TELEGRAM_CHANNEL_URL,
         isEnrollmentOpen: true,
         status: PublishStatus.PUBLISHED,
       },

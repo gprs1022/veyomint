@@ -178,6 +178,19 @@ export function AcademyAdminPortalClient({
     telegramInviteUrl: "",
   });
 
+  const [editingBatchId, setEditingBatchId] = useState<string | null>(null);
+  const [editBatchForm, setEditBatchForm] = useState({
+    id: "",
+    courseId: "",
+    teacherId: "",
+    name: "",
+    code: "",
+    scheduleSummary: "",
+    whatsappInviteUrl: "",
+    telegramInviteUrl: "",
+    isEnrollmentOpen: true,
+  });
+
   const [teacherForm, setTeacherForm] = useState({
     name: "",
     email: "",
@@ -540,15 +553,140 @@ export function AcademyAdminPortalClient({
 
             <div className="border-t border-[var(--border-subtle)] pt-4">
               <h3 className="text-sm font-bold">Active Batches ({data.batches.length})</h3>
-              <div className="mt-3 max-h-60 space-y-2 overflow-y-auto text-xs">
-                {data.batches.map((b) => (
-                  <div key={b.id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-2.5">
-                    <p className="font-bold">{b.name} ({b.code})</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      {b.course.title} • {b._count.enrollments} enrolled{b.teacher ? ` • ${b.teacher.name}` : ""}
-                    </p>
-                  </div>
-                ))}
+              <div className="mt-3 max-h-96 space-y-2 overflow-y-auto text-xs">
+                {data.batches.map((b) =>
+                  editingBatchId === b.id ? (
+                    <form
+                      key={b.id}
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const ok = await callApi(
+                          "/api/academy-admin/academics",
+                          "POST",
+                          {
+                            action: "UPDATE_BATCH",
+                            data: {
+                              ...editBatchForm,
+                              teacherId: editBatchForm.teacherId || null,
+                            },
+                          },
+                          "Batch updated.",
+                        );
+                        if (ok) setEditingBatchId(null);
+                      }}
+                      className="space-y-2 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)]/80 p-3"
+                    >
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          required
+                          aria-label="Batch Name"
+                          placeholder="Batch Name"
+                          value={editBatchForm.name}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, name: e.target.value }))}
+                          className={INPUT_CLASS}
+                        />
+                        <input
+                          type="text"
+                          required
+                          aria-label="Batch Code"
+                          placeholder="Batch Code"
+                          value={editBatchForm.code}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, code: e.target.value.toLowerCase() }))}
+                          className={INPUT_CLASS}
+                        />
+                        <select
+                          aria-label="Assign Teacher"
+                          value={editBatchForm.teacherId}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, teacherId: e.target.value }))}
+                          className={INPUT_CLASS}
+                        >
+                          <option value="">No Teacher Assigned</option>
+                          {data.teachers.map((t) => (
+                            <option key={t.id} value={t.id}>{t.name}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          aria-label="Schedule Summary"
+                          placeholder="Schedule Summary"
+                          value={editBatchForm.scheduleSummary}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, scheduleSummary: e.target.value }))}
+                          className={INPUT_CLASS}
+                        />
+                        <input
+                          type="url"
+                          aria-label="Batch WhatsApp Invite URL"
+                          placeholder="WhatsApp Invite URL"
+                          value={editBatchForm.whatsappInviteUrl}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, whatsappInviteUrl: e.target.value }))}
+                          className={INPUT_CLASS}
+                        />
+                        <input
+                          type="url"
+                          aria-label="Batch Telegram Invite URL"
+                          placeholder="Telegram Invite URL"
+                          value={editBatchForm.telegramInviteUrl}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, telegramInviteUrl: e.target.value }))}
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+                      <label className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+                        <input
+                          type="checkbox"
+                          checked={editBatchForm.isEnrollmentOpen}
+                          onChange={(e) => setEditBatchForm((p) => ({ ...p, isEnrollmentOpen: e.target.checked }))}
+                        />
+                        Enrollment Open
+                      </label>
+                      <div className="flex gap-2">
+                        <button
+                          type="submit"
+                          disabled={busy}
+                          className="rounded-lg bg-[var(--accent-creative)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-inverse)]"
+                        >
+                          Save Changes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingBatchId(null)}
+                          className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 text-[11px]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div key={b.id} className="flex items-start justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-2.5">
+                      <div>
+                        <p className="font-bold">{b.name} ({b.code})</p>
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                          {b.course.title} • {b._count.enrollments} enrolled{b.teacher ? ` • ${b.teacher.name}` : ""}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingBatchId(b.id);
+                          setEditBatchForm({
+                            id: b.id,
+                            courseId: b.courseId,
+                            teacherId: b.teacher?.id ?? "",
+                            name: b.name,
+                            code: b.code,
+                            scheduleSummary: b.scheduleSummary ?? "",
+                            whatsappInviteUrl: b.whatsappInviteUrl ?? "",
+                            telegramInviteUrl: b.telegramInviteUrl ?? "",
+                            isEnrollmentOpen: b.isEnrollmentOpen,
+                          });
+                        }}
+                        className="shrink-0 rounded border border-[var(--border-medium)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  ),
+                )}
               </div>
             </div>
           </section>

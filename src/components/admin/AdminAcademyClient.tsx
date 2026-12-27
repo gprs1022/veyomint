@@ -129,48 +129,64 @@ export function AdminAcademyClient({
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <h2 className="text-lg font-bold">Published &amp; Draft Courses</h2>
           <div className="mt-4 space-y-2.5 text-xs">
-            {courses.map((course) => (
-              <div
-                key={course.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5"
-              >
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">{course.title}</p>
-                  <p className="text-[var(--text-muted)]">
-                    /{course.slug} • {(course.priceMinor / 100).toFixed(0)} {course.currency} • {course.status}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runAction(
-                      () =>
-                        fetch(`/api/admin/academy/courses/${course.id}`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            slug: course.slug,
-                            title: course.title,
-                            subtitle: course.subtitle,
-                            descriptionMd: course.descriptionMd,
-                            priceMinor: course.priceMinor,
-                            currency: course.currency,
-                            durationLabel: course.durationLabel,
-                            scheduleSummary: course.scheduleSummary,
-                            instructorName: course.instructorName,
-                            isEnrollmentOpen: !course.isEnrollmentOpen,
-                            status: course.status,
-                          }),
-                        }),
-                      `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
-                    )
-                  }
-                  className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+            {courses.map((course) => {
+              const missingLinks =
+                !course.communityLink?.whatsappInviteUrl &&
+                !course.communityLink?.telegramInviteUrl;
+              return (
+                <div
+                  key={course.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5"
                 >
-                  {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <p className="font-semibold text-[var(--text-primary)]">{course.title}</p>
+                    <p className="text-[var(--text-muted)]">
+                      /{course.slug} • {(course.priceMinor / 100).toFixed(0)} {course.currency} • {course.status}
+                    </p>
+                    {course.status === "PUBLISHED" && missingLinks && (
+                      <p className="mt-1 font-medium text-amber-500">
+                        Missing WhatsApp &amp; Telegram invite URLs — add live links below before opening enrollment.
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!course.isEnrollmentOpen && course.status === "PUBLISHED" && missingLinks) {
+                        setError(
+                          `Add at least one live WhatsApp or Telegram invite link for "${course.title}" before opening enrollment.`,
+                        );
+                        return;
+                      }
+                      runAction(
+                        () =>
+                          fetch(`/api/admin/academy/courses/${course.id}`, {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              slug: course.slug,
+                              title: course.title,
+                              subtitle: course.subtitle,
+                              descriptionMd: course.descriptionMd,
+                              priceMinor: course.priceMinor,
+                              currency: course.currency,
+                              durationLabel: course.durationLabel,
+                              scheduleSummary: course.scheduleSummary,
+                              instructorName: course.instructorName,
+                              isEnrollmentOpen: !course.isEnrollmentOpen,
+                              status: course.status,
+                            }),
+                          }),
+                        `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
+                      );
+                    }}
+                    className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+                  >
+                    {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

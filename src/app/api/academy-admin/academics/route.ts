@@ -6,6 +6,7 @@ import {
   assignStudentBatchSchema,
   createAcademyCourseSchema,
   createAcademySessionSchema,
+  updateBatchSchema,
   upsertBatchSchema,
   upsertTeacherProfileSchema,
 } from "@/modules/academy/academy.schema";
@@ -15,6 +16,7 @@ import {
   createBatchInAcademy,
   createSessionInAcademy,
   createTeacherInAcademy,
+  updateBatchInAcademy,
 } from "@/modules/academy/academy-admin.service";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +24,7 @@ export const dynamic = "force-dynamic";
 const academicMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("CREATE_COURSE"), data: createAcademyCourseSchema }),
   z.object({ action: z.literal("CREATE_BATCH"), data: upsertBatchSchema }),
+  z.object({ action: z.literal("UPDATE_BATCH"), data: updateBatchSchema }),
   z.object({ action: z.literal("CREATE_TEACHER"), data: upsertTeacherProfileSchema }),
   z.object({ action: z.literal("ASSIGN_ENROLLMENT"), data: assignStudentBatchSchema }),
   z.object({ action: z.literal("CREATE_SESSION"), data: createAcademySessionSchema }),
@@ -41,6 +44,9 @@ export async function POST(req: NextRequest) {
       case "CREATE_BATCH":
         result = await createBatchInAcademy(ctx.session.user.id, ctx.academyId, payload.data);
         break;
+      case "UPDATE_BATCH":
+        result = await updateBatchInAcademy(ctx.session.user.id, ctx.academyId, payload.data);
+        break;
       case "CREATE_TEACHER":
         result = await createTeacherInAcademy(ctx.session.user.id, ctx.academyId, payload.data);
         break;
@@ -56,7 +62,7 @@ export async function POST(req: NextRequest) {
         break;
     }
 
-    return apiOk({ item: result }, { status: 201, headers: PRIVATE_NO_STORE_HEADERS });
+    return apiOk({ item: result }, { status: payload.action === "UPDATE_BATCH" ? 200 : 201, headers: PRIVATE_NO_STORE_HEADERS });
   } catch (err) {
     return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);
   }

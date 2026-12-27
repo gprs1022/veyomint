@@ -6,6 +6,7 @@ import { CheckCircle2, LockOpen, MessageCircle, Send, Video } from "lucide-react
 import { EnrollmentStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth/session";
+import { toSafeExternalUrl } from "@/lib/url";
 import { getPublishedCourseBySlug } from "@/modules/academy/academy.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -43,6 +44,8 @@ export default async function CourseDetailPage({
 
   let isEnrolled = false;
   let seatsRemaining: number | null = null;
+  let safeWhatsappUrl: string | null = null;
+  let safeTelegramUrl: string | null = null;
 
   if (process.env.DATABASE_URL) {
     const session = await getCurrentSession();
@@ -51,9 +54,34 @@ export default async function CourseDetailPage({
         where: {
           userId_courseId: { userId: session.user.id, courseId: course.id },
         },
-        select: { status: true },
+        select: {
+          status: true,
+          batch: {
+            select: {
+              whatsappInviteUrl: true,
+              telegramInviteUrl: true,
+            },
+          },
+        },
       });
       isEnrolled = enrollment?.status === EnrollmentStatus.ACTIVE;
+
+      // Security: Only resolve and expose private community links for ACTIVE enrolled students.
+      if (isEnrolled) {
+        const communityLink = await prisma.courseCommunityLink.findUnique({
+          where: { courseId: course.id },
+          select: {
+            whatsappInviteUrl: true,
+            telegramInviteUrl: true,
+          },
+        });
+        safeWhatsappUrl = toSafeExternalUrl(
+          enrollment?.batch?.whatsappInviteUrl ?? communityLink?.whatsappInviteUrl ?? null,
+        );
+        safeTelegramUrl = toSafeExternalUrl(
+          enrollment?.batch?.telegramInviteUrl ?? communityLink?.telegramInviteUrl ?? null,
+        );
+      }
     }
     if (course.maxSeats !== null) {
       const activeCount = await prisma.enrollment.count({
@@ -115,27 +143,109 @@ export default async function CourseDetailPage({
           </div>
 
           <section className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
-              <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Direct peer feedback and batch updates unlocked on enrollment.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4">
-              <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Course announcements, asset packs, and community discussion.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
-              <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                {course.scheduleSummary} plus recorded replays.
-              </p>
-            </div>
+            {isEnrolled && safeWhatsappUrl ? (
+              <a
+                href={safeWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4 transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Direct peer feedback and batch updates.
+                </p>
+                <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-creative-ink)] group-hover:underline">
+                  Open WhatsApp →
+                </span>
+              </a>
+            ) : isEnrolled ? (
+              <Link
+                href={`/academy/dashboard/${course.slug}`}
+                className="group rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4 transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Direct peer feedback and batch updates.
+                </p>
+                <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-creative-ink)] group-hover:underline">
+                  Open in Workspace →
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
+                <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Direct peer feedback and batch updates unlocked on enrollment.
+                </p>
+              </div>
+            )}
+
+            {isEnrolled && safeTelegramUrl ? (
+              <a
+                href={safeTelegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4 transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Course announcements, asset packs, and discussion.
+                </p>
+                <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-tech-ink)] group-hover:underline">
+                  Open Telegram →
+                </span>
+              </a>
+            ) : isEnrolled ? (
+              <Link
+                href={`/academy/dashboard/${course.slug}`}
+                className="group rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4 transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Course announcements, asset packs, and discussion.
+                </p>
+                <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-tech-ink)] group-hover:underline">
+                  Open in Workspace →
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4">
+                <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Course announcements, asset packs, and community discussion.
+                </p>
+              </div>
+            )}
+
+            {isEnrolled ? (
+              <Link
+                href={`/academy/dashboard/${course.slug}`}
+                className="group rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4 transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  {course.scheduleSummary} plus recorded replays.
+                </p>
+                <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-creative-ink)] group-hover:underline">
+                  Open Live Classes →
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
+                <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+                <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  {course.scheduleSummary} plus recorded replays.
+                </p>
+              </div>
+            )}
           </section>
 
           <section className="mt-10">

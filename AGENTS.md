@@ -19,6 +19,13 @@ This repository (`d:\veyomint`) is the full-stack web platform for **Veyomint** 
 4. **Honest Attribution & Zero Slop:** Never invent fake team members, fake client logos, fake testimonials, or unverified metrics. Follow `docs/05-CLEAN-SEED-DATA.md`.
 5. **Modular Boundaries:** Keep route handlers and pages thin. Domain logic belongs in `src/modules/<domain>/`, database queries in `src/modules/<domain>/*.repo.ts`, and validation in `src/modules/<domain>/*.schema.ts`.
 
+## Agent Workflow & Reporting Governance
+
+1. **Analyze Before Editing:** Read the existing implementation, related modules, and applicable rules/skills before proposing or making any code change. Preserve existing architecture, security, business logic, design tokens, and working functionality.
+2. **Minimal Scoped Changes:** Implement only the requested changes — no unsolicited refactors, extra features, or unrelated edits.
+3. **Update Relevant Documentation:** When routes, contracts, schemas, environment variables, test counts, or workflows change, update the matching `docs/`, `README.md`, or Postman collection in the same task.
+4. **Verify & Report (Hinglish + English):** Run applicable automated checks (`typecheck`, `lint`, `test`, and security/regression review via `.agents/skills/anti-slop-review/SKILL.md`), then report actual verification results, affected files, risks, and blockers clearly in **Hinglish + English**. Never claim a check passed unless it actually ran.
+
 ## Design system
 
 - Follow [DESIGN.md](./DESIGN.md) (VoltAgent: dark by default with a user-selectable light theme, `#101010` canvas, hairline borders, single green accent `#00d992`, Inter + JetBrains Mono). Use its tokens through the CSS variables in `src/app/globals.css`; never hard-code hex, px or font values.

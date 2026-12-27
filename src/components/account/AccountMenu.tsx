@@ -85,7 +85,8 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex h-9 max-w-[12rem] items-center gap-2 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+        aria-label={`Account menu for ${user.name}`}
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:w-auto sm:max-w-[12rem] sm:gap-2 sm:px-2.5"
       >
         <span
           aria-hidden="true"
@@ -94,7 +95,7 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
           {getNameInitials(user.name)}
         </span>
         <span className="hidden truncate sm:inline">{user.name.split(/\s+/)[0]}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
       </button>
       {open && (
         <div

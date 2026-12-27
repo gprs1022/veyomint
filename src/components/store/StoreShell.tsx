@@ -64,22 +64,23 @@ export function StoreHeader({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-2.5 py-2.5 sm:gap-3 sm:px-6 lg:px-8">
         <Link
           href="/"
           title="Back to Veyomint.com"
-          className="inline-flex shrink-0 items-center gap-2.5 rounded-lg py-1 text-sm font-bold tracking-tight sm:text-base"
+          className="inline-flex min-w-0 shrink items-center gap-1.5 whitespace-nowrap rounded-lg py-1 text-xs font-bold tracking-tight sm:shrink-0 sm:gap-2.5 sm:text-base"
         >
           <Image
             src="/logo.png"
             alt="Veyomint"
             width={32}
             height={32}
-            className="h-8 w-8 rounded-full object-contain"
+            className="h-7 w-7 shrink-0 rounded-full object-contain sm:h-8 sm:w-8"
             priority
           />
-          <span>
-            Veyomint <span className="text-[var(--accent-tech-ink)]">Store</span>
+          <span className="truncate">
+            <span className="hidden min-[340px]:inline">Veyomint </span>
+            <span className="text-[var(--accent-tech-ink)]">Store</span>
           </span>
         </Link>
 
@@ -106,8 +107,13 @@ export function StoreHeader({
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <span className="sm:hidden">
+            <ThemeToggle iconOnly />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle />
+          </span>
           {user ? (
             <AccountMenu user={user} />
           ) : (
@@ -122,7 +128,7 @@ export function StoreHeader({
             type="button"
             onClick={openCart}
             aria-label={`Open cart (${items.length} items)`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:gap-1.5 sm:px-3"
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
             <span className="hidden sm:inline">Cart</span>
@@ -135,7 +141,7 @@ export function StoreHeader({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? "Close store menu" : "Open store menu"}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] md:hidden"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
