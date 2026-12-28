@@ -1,6 +1,7 @@
 import { Prisma, PublishStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { ConflictError, NotFoundError } from "@/lib/http";
+import { resolveInquiryReplyTo } from "@/lib/admin-alert-emails";
 import { tryDispatchOutboxJobNow } from "@/modules/cms/outbox.service";
 import type {
   CreateInquiryInput,
@@ -44,25 +45,50 @@ export async function submitContactInquiry(
       },
     });
 
+    const contactEmail = input.email?.trim().toLowerCase() || null;
+
+    const alertPayload = {
+      inquiryId: inquiry.id,
+      name: input.name,
+      contactEmail,
+      email: normalizedEmail,
+      phone: input.phone?.trim() || null,
+      inquiryType: input.inquiryType,
+      budgetTier: input.budgetTier ?? null,
+      message: input.message,
+      metadata: input.metadata ?? {},
+    };
+
     const outboxJob = await tx.outboxJob.create({
       data: {
         jobType: "SEND_INQUIRY_ALERT",
-        payload: {
-          inquiryId: inquiry.id,
-          name: input.name,
-          email: normalizedEmail,
-          inquiryType: input.inquiryType,
-          budgetTier: input.budgetTier ?? null,
-          metadata: input.metadata ?? {},
-        },
+        payload: alertPayload,
       },
       select: { id: true },
     });
 
-    return { inquiry, outboxJobId: outboxJob.id };
+    const realReplyTo = resolveInquiryReplyTo(contactEmail);
+    const confirmationJob = realReplyTo
+      ? await tx.outboxJob.create({
+          data: {
+            jobType: "SEND_INQUIRY_CONFIRMATION",
+            payload: alertPayload,
+          },
+          select: { id: true },
+        })
+      : null;
+
+    return {
+      inquiry,
+      outboxJobId: outboxJob.id,
+      confirmationJobId: confirmationJob?.id ?? null,
+    };
   });
 
   await tryDispatchOutboxJobNow(created.outboxJobId);
+  if (created.confirmationJobId) {
+    await tryDispatchOutboxJobNow(created.confirmationJobId);
+  }
 
   return {
     inquiryId: created.inquiry.id,
@@ -111,6 +137,8 @@ export async function submitJobApplication(
             jobTitle: job.title,
             applicantName: input.applicantName,
             applicantEmail: input.applicantEmail,
+            portfolioUrl: input.portfolioUrl ?? null,
+            message: input.message ?? null,
           },
         },
         select: { id: true },

@@ -28,6 +28,13 @@ export const PROJECT_TYPE_CARDS: {
   { value: "help_me_choose", label: "Help Me Choose" },
 ];
 
+export const PROJECT_PURPOSE_LABELS: Record<string, string> = {
+  youtube_narrative: "YouTube narrative",
+  brand_explainer: "Brand explainer",
+  social_ad: "Social ad",
+  other: "Other",
+};
+
 export const TECHNIQUE_LABELS: Record<string, string> = {
   "2d_character": "2D Character Animation",
   "3d_animation": "3D Animation",

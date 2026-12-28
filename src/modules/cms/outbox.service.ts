@@ -3,7 +3,21 @@ import { Resend } from "resend";
 import { prisma } from "@/lib/db";
 import { constantTimeStringEqual } from "@/lib/crypto";
 import { logger } from "@/lib/logger";
+import { parseAdminAlertEmails, resolveInquiryReplyTo } from "@/lib/admin-alert-emails";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+import {
+  buildEmailVerificationEmailHtml,
+  buildEnrollmentEmailHtml,
+  buildInquiryAlertEmailHtml,
+  buildInquiryAlertEmailText,
+  buildInquiryConfirmationEmailHtml,
+  buildInquiryConfirmationEmailText,
+  buildJobApplicationAlertEmailHtml,
+  buildJobApplicationAlertEmailText,
+  buildPasswordResetEmailHtml,
+  buildRoleApplicationAlertEmailHtml,
+  buildRoleApplicationAlertEmailText,
+} from "@/modules/cms/outbox-email-bodies";
 import { sanitizeCallbackUrl } from "@/modules/auth/auth.schema";
 
 const BATCH_LIMIT = 25;
@@ -41,10 +55,11 @@ async function sendResendEmail(
   resend: Resend,
   email: {
     from: string;
-    to: string;
+    to: string | string[];
     replyTo?: string;
     subject: string;
     text: string;
+    html?: string;
   },
 ): Promise<void> {
   const result = await resend.emails.send(email);
@@ -57,7 +72,7 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Veyomint <noreply@veyomint.com>";
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://veyomint.com";
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? VEYOMINT_CONTACT_EMAIL;
+  const adminAlertRecipients = parseAdminAlertEmails();
   const replyTo = process.env.EMAIL_REPLY_TO ?? VEYOMINT_CONTACT_EMAIL;
 
   const data = (typeof payload === "object" && payload !== null ? payload : {}) as Record<
@@ -93,23 +108,52 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
     case "SEND_INQUIRY_ALERT": {
       await sendResendEmail(resend, {
         from,
-        to: adminEmail,
-        replyTo: typeof data.email === "string" && data.email ? data.email : undefined,
+        to: adminAlertRecipients,
+        replyTo: resolveInquiryReplyTo(data.contactEmail ?? data.email),
         subject: `[Veyomint Lead] ${String(data.inquiryType ?? "Inquiry")} from ${String(data.name ?? "Visitor")}`,
-        text: `New inquiry (${String(data.inquiryId ?? "")}) from ${String(data.name ?? "")} <${String(data.email ?? "")}>.\nReview in Admin: ${appUrl}/admin`,
+        text: buildInquiryAlertEmailText(data, appUrl),
+        html: buildInquiryAlertEmailHtml(data, appUrl),
+      });
+      break;
+    }
+    case "SEND_INQUIRY_CONFIRMATION": {
+      const to = resolveInquiryReplyTo(data.contactEmail ?? data.email);
+      if (!to) return;
+      await sendResendEmail(resend, {
+        from,
+        to,
+        replyTo,
+        subject: `We received your Veyomint enquiry — ${String(data.inquiryType ?? "Inquiry")}`,
+        text: buildInquiryConfirmationEmailText(data, appUrl),
+        html: buildInquiryConfirmationEmailHtml(data, appUrl),
       });
       break;
     }
     case "SEND_JOB_APPLICATION_ALERT": {
       await sendResendEmail(resend, {
         from,
-        to: adminEmail,
+        to: adminAlertRecipients,
         replyTo:
-          typeof data.applicantEmail === "string" && data.applicantEmail
-            ? data.applicantEmail
+          typeof data.applicantEmail === "string" && data.applicantEmail.trim()
+            ? data.applicantEmail.trim()
             : undefined,
         subject: `[Veyomint Careers] Application for ${String(data.jobTitle ?? "Role")}`,
-        text: `${String(data.applicantName ?? "")} <${String(data.applicantEmail ?? "")}> applied.\nReview in Admin: ${appUrl}/admin`,
+        text: buildJobApplicationAlertEmailText(data, appUrl),
+        html: buildJobApplicationAlertEmailHtml(data, appUrl),
+      });
+      break;
+    }
+    case "SEND_ROLE_APPLICATION_ALERT": {
+      await sendResendEmail(resend, {
+        from,
+        to: adminAlertRecipients,
+        replyTo:
+          typeof data.applicantEmail === "string" && data.applicantEmail.trim()
+            ? data.applicantEmail.trim()
+            : undefined,
+        subject: `[Veyomint Role] ${String(data.capability ?? "Capability")} application`,
+        text: buildRoleApplicationAlertEmailText(data, appUrl),
+        html: buildRoleApplicationAlertEmailHtml(data, appUrl),
       });
       break;
     }
@@ -117,12 +161,14 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
       const to = String(data.email ?? "");
       const token = String(data.resetToken ?? "");
       if (!to || !token) return;
+      const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
       await sendResendEmail(resend, {
         from,
         to,
         replyTo,
         subject: "Reset your Veyomint password",
-        text: `Use this single-use link (valid for 1 hour) to reset your password:\n${appUrl}/reset-password?token=${encodeURIComponent(token)}`,
+        text: `Use this single-use link (valid for 1 hour) to reset your password:\n${resetUrl}`,
+        html: buildPasswordResetEmailHtml({ resetUrl, appUrl }),
       });
       break;
     }
@@ -138,18 +184,23 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
         replyTo,
         subject: "Verify your Veyomint email address",
         text: `Hi ${recipientName},\n\nVerify your email address (valid for 24 hours) to activate your Veyomint account and sign in:\n${verifyUrl}\n\nIf you did not create this account, you can ignore this email.`,
+        html: buildEmailVerificationEmailHtml({ name: recipientName, verifyUrl, appUrl }),
       });
       break;
     }
     case "SEND_ENROLLMENT_EMAIL": {
       const to = String(data.email ?? "");
       if (!to) return;
+      const courseTitle = String(data.courseTitle ?? "Veyomint Academy");
+      const receiptNumber = String(data.receiptNumber ?? "");
+      const dashboardUrl = `${appUrl}/academy/dashboard`;
       await sendResendEmail(resend, {
         from,
         to,
         replyTo,
-        subject: `Enrollment Confirmed: ${String(data.courseTitle ?? "Veyomint Academy")}`,
-        text: `Receipt: ${String(data.receiptNumber ?? "")}\nYour WhatsApp Community, Telegram Community, and Regular Class schedule are now unlocked at ${appUrl}/academy/dashboard`,
+        subject: `Enrollment Confirmed: ${courseTitle}`,
+        text: `Receipt: ${receiptNumber}\nYour WhatsApp Community, Telegram Community, and Regular Class schedule are now unlocked at ${dashboardUrl}`,
+        html: buildEnrollmentEmailHtml({ courseTitle, receiptNumber, dashboardUrl, appUrl }),
       });
       break;
     }

@@ -28,7 +28,7 @@ export function CreativeEnquiryPanel({
             step === 1
               ? "Step 1 of 3 — What do you need?"
               : step === 2
-                ? "Step 2 of 3 — Requirements and budget"
+                ? "Step 2 of 3 — Requirements, budget, and contact"
                 : "Step 3 of 3 — Contact and review",
           );
         }}

@@ -11,6 +11,7 @@ import {
   GENRE_LABELS,
   LANGUAGE_LABELS,
   PROJECT_TYPE_CARDS,
+  PROJECT_PURPOSE_LABELS,
   TECHNIQUE_LABELS,
 } from "@/modules/creative/creative-enquiry.options";
 import {
@@ -45,6 +46,20 @@ import {
 type Step = 1 | 2 | 3;
 
 const NOT_SURE_OPT = { value: NOT_SURE, label: "Not sure yet" };
+
+function scrollToFirstEnquiryError(errors: Record<string, string>) {
+  const contactIds = new Set(["name", "email", "phone"]);
+  for (const key of Object.keys(errors)) {
+    const el = document.getElementById(
+      contactIds.has(key) ? `creative-${key}` : `creative-field-${key}`,
+    );
+    if (!el) continue;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = el.querySelector<HTMLElement>("input, select, textarea, button.filter-chip");
+    (focusable ?? el).focus?.();
+    return;
+  }
+}
 
 export function CreativeAnimationEnquiryForm({
   sourcePath,
@@ -206,11 +221,32 @@ export function CreativeAnimationEnquiryForm({
               setBriefField={setBriefField}
               errors={fieldErrors}
               budgetSummary={budgetSummary}
+              name={name}
+              email={email}
+              phone={phone}
+              preferredContact={preferredContact}
+              companyOrChannel={companyOrChannel}
+              additionalNotes={additionalNotes}
+              website={website}
+              setName={setName}
+              setEmail={setEmail}
+              setPhone={setPhone}
+              setPreferredContact={setPreferredContact}
+              setCompanyOrChannel={setCompanyOrChannel}
+              setAdditionalNotes={setAdditionalNotes}
+              setWebsite={setWebsite}
               onBack={() => goStep(1)}
               onContinue={() => {
-                const errs = validateStep2(projectType, brief);
+                const errs = {
+                  ...validateStep2(projectType, brief),
+                  ...validateStep3({ name, email, phone, preferredContact }),
+                };
                 setFieldErrors(errs);
-                if (Object.keys(errs).length === 0) goStep(3);
+                if (Object.keys(errs).length > 0) {
+                  scrollToFirstEnquiryError(errs);
+                  return;
+                }
+                goStep(3);
               }}
             />
           ) : null}
@@ -240,9 +276,15 @@ export function CreativeAnimationEnquiryForm({
               setWebsite={setWebsite}
               onSubmit={async (e) => {
                 e.preventDefault();
-                const errs = validateStep3({ name, email, phone, preferredContact });
+                const errs = {
+                  ...validateStep2(projectType, brief),
+                  ...validateStep3({ name, email, phone, preferredContact }),
+                };
                 setFieldErrors(errs);
-                if (Object.keys(errs).length > 0) return;
+                if (Object.keys(errs).length > 0) {
+                  scrollToFirstEnquiryError(errs);
+                  return;
+                }
                 const state: CreativeEnquiryWizardState & { sourcePath: string } = {
                   projectType,
                   brief,
@@ -342,6 +384,20 @@ function Step2Fields({
   setBriefField,
   errors,
   budgetSummary,
+  name,
+  email,
+  phone,
+  preferredContact,
+  companyOrChannel,
+  additionalNotes,
+  website,
+  setName,
+  setEmail,
+  setPhone,
+  setPreferredContact,
+  setCompanyOrChannel,
+  setAdditionalNotes,
+  setWebsite,
   onBack,
   onContinue,
 }: {
@@ -350,6 +406,20 @@ function Step2Fields({
   setBriefField: (key: CreativeFieldKey, value: string | string[]) => void;
   errors: Record<string, string>;
   budgetSummary: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  preferredContact: "email" | "whatsapp";
+  companyOrChannel: string;
+  additionalNotes: string;
+  website: string;
+  setName: (v: string) => void;
+  setEmail: (v: string) => void;
+  setPhone: (v: string) => void;
+  setPreferredContact: (v: "email" | "whatsapp") => void;
+  setCompanyOrChannel: (v: string) => void;
+  setAdditionalNotes: (v: string) => void;
+  setWebsite: (v: string) => void;
   onBack: () => void;
   onContinue: () => void;
 }) {
@@ -384,6 +454,23 @@ function Step2Fields({
           {budgetSummary}
         </p>
       ) : null}
+      <EnquiryContactSection
+        preferredContact={preferredContact}
+        setPreferredContact={setPreferredContact}
+        name={name}
+        email={email}
+        phone={phone}
+        errors={errors}
+        setName={setName}
+        setEmail={setEmail}
+        setPhone={setPhone}
+        companyOrChannel={companyOrChannel}
+        setCompanyOrChannel={setCompanyOrChannel}
+        additionalNotes={additionalNotes}
+        setAdditionalNotes={setAdditionalNotes}
+        website={website}
+        setWebsite={setWebsite}
+      />
       <button
         type="button"
         onClick={onContinue}
@@ -440,7 +527,7 @@ function FieldBlock({
 
   if (fieldKey === "technique") {
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <CreativeEnquiryChipGroup
           value={strVal}
           onChange={(v) => setBriefField("technique", v)}
@@ -454,13 +541,13 @@ function FieldBlock({
   }
   if (fieldKey === "projectPurpose") {
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <CreativeEnquiryChipGroup
           value={strVal}
           onChange={(v) => setBriefField("projectPurpose", v)}
           options={PROJECT_PURPOSES.map((v) => ({
             value: v,
-            label: v.replace(/_/g, " "),
+            label: PROJECT_PURPOSE_LABELS[v] ?? v,
           }))}
         />
       </FieldWrap>
@@ -468,7 +555,7 @@ function FieldBlock({
   }
   if (fieldKey === "genre") {
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <CreativeEnquiryChipGroup
           value={strVal}
           onChange={(v) => setBriefField("genre", v)}
@@ -480,7 +567,7 @@ function FieldBlock({
   if (fieldKey === "language" || fieldKey === "scriptLanguage") {
     const key = fieldKey;
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <CreativeEnquiryChipGroup
           value={strVal}
           onChange={(v) => setBriefField(key, v)}
@@ -492,7 +579,7 @@ function FieldBlock({
   if (fieldKey === "deliverables") {
     const selected = Array.isArray(brief.deliverables) ? brief.deliverables : [];
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <div className="mt-2 flex flex-wrap gap-2">
           {DELIVERABLE_OPTIONS.map((d) => {
             const on = selected.includes(d);
@@ -518,7 +605,7 @@ function FieldBlock({
   if (fieldKey === "budgetMode") {
     const modes = allowedBudgetModes(projectType);
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <CreativeEnquiryChipGroup
           value={strVal}
           onChange={(v) => setBriefField("budgetMode", v)}
@@ -537,7 +624,7 @@ function FieldBlock({
     if (fieldKey === "budgetRate" && brief.budgetMode === "help_estimate") return null;
     if (fieldKey === "budgetRate" && brief.budgetMode === "total_project") return null;
     return (
-      <FieldWrap label={fieldKey === "budgetRate" ? "Rate (₹)" : "Amount (₹)"} error={error}>
+      <FieldWrap label={fieldKey === "budgetRate" ? "Rate (₹)" : "Amount (₹)"} error={error} fieldId={fieldKey}>
         <input
           type="text"
           inputMode="numeric"
@@ -551,7 +638,7 @@ function FieldBlock({
   }
   if (fieldKey === "referenceLink") {
     return (
-      <FieldWrap label={`${label} (optional)`} error={error}>
+      <FieldWrap label={`${label} (optional)`} error={error} fieldId={fieldKey}>
         <input
           type="url"
           value={strVal}
@@ -565,7 +652,7 @@ function FieldBlock({
   if (fieldKey === "brandAudienceGoal") {
     if (brief.projectPurpose !== "brand_explainer") return null;
     return (
-      <FieldWrap label="What should viewers understand or do after watching?" error={error}>
+      <FieldWrap label="What should viewers understand or do after watching?" error={error} fieldId={fieldKey}>
         <textarea
           rows={3}
           value={strVal}
@@ -577,7 +664,7 @@ function FieldBlock({
   }
   if (fieldKey === "projectBrief") {
     return (
-      <FieldWrap label={label} error={error}>
+      <FieldWrap label={label} error={error} fieldId={fieldKey}>
         <textarea
           rows={4}
           value={strVal}
@@ -590,7 +677,7 @@ function FieldBlock({
   }
 
   return (
-    <FieldWrap label={label} error={error}>
+    <FieldWrap label={label} error={error} fieldId={fieldKey}>
       <select
         value={strVal === "" ? NOT_SURE : strVal}
         onChange={(e) => setBriefField(fieldKey, e.target.value === NOT_SURE ? NOT_SURE : e.target.value)}
@@ -619,8 +706,8 @@ function FieldBlock({
 
 const FIELD_LABELS: Partial<Record<CreativeFieldKey, string>> = {
   technique: "Animation technique",
-  projectPurpose: "Genre or project purpose",
-  genre: "Genre",
+  projectPurpose: "What are you making?",
+  genre: "Story genre & mood",
   videoCount: "Video count",
   runtimePerVideo: "Runtime per video",
   platform: "Platform",
@@ -667,17 +754,49 @@ const TEXT_FIELD_PRESETS: Partial<Record<CreativeFieldKey, string[]>> = {
   aspectRatio: ["16:9", "9:16", "1:1", "Multiple"],
 };
 
+function EnquiryContactSection(props: React.ComponentProps<typeof ContactFieldsBlock> & {
+  preferredContact: "email" | "whatsapp";
+  setPreferredContact: (v: "email" | "whatsapp") => void;
+}) {
+  const { preferredContact, setPreferredContact, ...contactProps } = props;
+  return (
+    <div
+      id="creative-field-contact"
+      className="space-y-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 sm:p-5"
+    >
+      <p className="text-sm font-semibold text-[var(--text-primary)]">Your contact details</p>
+      <p className="text-xs text-[var(--text-muted)]">
+        Choose WhatsApp if you want us to reply on your number. Email and phone stay private — not posted on the site.
+      </p>
+      <fieldset>
+        <legend className="text-sm font-medium text-[var(--text-secondary)]">Preferred contact method</legend>
+        <CreativeEnquiryChipGroup
+          value={preferredContact}
+          onChange={(v) => setPreferredContact(v as "email" | "whatsapp")}
+          options={[
+            { value: "email", label: "Email" },
+            { value: "whatsapp", label: "WhatsApp" },
+          ]}
+        />
+      </fieldset>
+      <ContactFieldsBlock {...contactProps} preferredContact={preferredContact} />
+    </div>
+  );
+}
+
 function FieldWrap({
   label,
   error,
   children,
+  fieldId,
 }: {
   label: string;
   error?: string;
   children: React.ReactNode;
+  fieldId?: string;
 }) {
   return (
-    <div>
+    <div id={fieldId ? `creative-field-${fieldId}` : undefined}>
       <span className="block text-sm font-medium text-[var(--text-primary)]">{label}</span>
       {children}
       {error ? (
@@ -742,22 +861,12 @@ function Step3ContactReview({
         ← Back
       </button>
       <ReviewSummary projectType={projectType} brief={brief} budgetSummary={budgetSummary} onEditStep={onEditStep} />
-      <fieldset>
-        <legend className="text-sm font-semibold text-[var(--text-primary)]">Preferred contact method</legend>
-        <CreativeEnquiryChipGroup
-          value={preferredContact}
-          onChange={(v) => setPreferredContact(v as "email" | "whatsapp")}
-          options={[
-            { value: "email", label: "Email" },
-            { value: "whatsapp", label: "WhatsApp" },
-          ]}
-        />
-      </fieldset>
-      <ContactFieldsBlock
+      <EnquiryContactSection
+        preferredContact={preferredContact}
+        setPreferredContact={setPreferredContact}
         name={name}
         email={email}
         phone={phone}
-        preferredContact={preferredContact}
         errors={errors}
         setName={setName}
         setEmail={setEmail}
@@ -949,11 +1058,14 @@ function EmailPhoneFields({
         <input
           id="creative-phone"
           type="tel"
+          inputMode="tel"
           required={preferredContact === "whatsapp"}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           className={INPUT_CLASS}
           autoComplete="tel"
+          placeholder="+91 98765 43210"
+          maxLength={25}
         />
         {errors.phone ? <p className="mt-1 text-sm text-red-400">{errors.phone}</p> : null}
       </div>

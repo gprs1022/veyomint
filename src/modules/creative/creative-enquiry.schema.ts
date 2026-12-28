@@ -9,6 +9,7 @@ import {
   GENRE_LABELS,
   LANGUAGE_LABELS,
   PROJECT_TYPE_LABELS,
+  PROJECT_PURPOSE_LABELS,
   TECHNIQUE_LABELS,
 } from "@/modules/creative/creative-enquiry.options";
 import { fieldsForProjectType, pickBriefForProject } from "@/modules/creative/creative-enquiry.fields";
@@ -105,7 +106,10 @@ function briefLines(
   };
 
   push("Technique", brief.technique ? labelValue(TECHNIQUE_LABELS, String(brief.technique)) : undefined);
-  push("Project purpose", brief.projectPurpose?.toString().replace(/_/g, " "));
+  push(
+    "Project format",
+    brief.projectPurpose ? labelValue(PROJECT_PURPOSE_LABELS, String(brief.projectPurpose)) : undefined,
+  );
   push("Genre", brief.genre ? labelValue(GENRE_LABELS, String(brief.genre)) : undefined);
   push("Audience goal", brief.brandAudienceGoal as string | undefined);
   push("Language", brief.language ? labelValue(LANGUAGE_LABELS, String(brief.language)) : undefined);

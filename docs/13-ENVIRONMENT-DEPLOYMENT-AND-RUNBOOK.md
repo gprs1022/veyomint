@@ -110,7 +110,7 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
    - `DATABASE_URL` — Neon **pooled** connection string  
    - `DIRECT_URL` — Neon **direct** connection string (required for `prisma migrate deploy` in build)  
    - `AUTH_COOKIE_DOMAIN` = `.veyomint.com` (store + main SSO)  
-   - `RESEND_API_KEY`, `EMAIL_FROM`, Razorpay live keys as applicable  
+   - `RESEND_API_KEY`, `EMAIL_FROM="Veyomint <noreply@veyomint.com>"`, `ADMIN_ALERT_EMAILS` (default `veyomint@gmail.com,sandeepsingh957528@gmail.com` — all inquiry/career/creator/capability alerts), Razorpay live keys as applicable  
    - `NEXT_PUBLIC_GTM_ID` = `GTM-PB4ZWMRM` (and leave `NEXT_PUBLIC_GA_MEASUREMENT_ID` empty; see [25-GTM-GA4-SETUP.md](./25-GTM-GA4-SETUP.md))  
 3. **Build** uses [`vercel.json`](../vercel.json) → `npm run vercel-build`:  
    `prisma generate` → **`migrate deploy`** → `seed --if-empty` (skips base seed when users exist; still runs SEO starter rules, dev QA users, and **`seedStoreSamples()`** for `/store/shop` assets) → `next build`.

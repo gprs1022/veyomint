@@ -13,6 +13,7 @@ import {
   deriveCustomerRoleFromActiveCapabilities,
 } from "@/modules/account/capabilities.schema";
 import { listUserCapabilities, upsertUserCapability } from "@/modules/account/capabilities.repo";
+import { tryDispatchOutboxJobNow } from "@/modules/cms/outbox.service";
 
 const APPLY_CAPABILITIES = new Set<PlatformCapability>([
   PlatformCapability.SELLER,
@@ -140,13 +141,21 @@ export async function applyForCapability(
     throw new ConflictError("You already have this role active.");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { name: true, email: true },
+    });
+    if (!user) {
+      throw new ValidationError("User not found.");
+    }
+
     await upsertUserCapability(tx, {
       userId,
       capability,
       status: CapabilityStatus.PENDING,
     });
-    return tx.roleApplication.create({
+    const application = await tx.roleApplication.create({
       data: {
         userId,
         capability,
@@ -155,7 +164,26 @@ export async function applyForCapability(
       },
       select: { id: true, capability: true, status: true },
     });
+
+    const outboxJob = await tx.outboxJob.create({
+      data: {
+        jobType: "SEND_ROLE_APPLICATION_ALERT",
+        payload: {
+          applicationId: application.id,
+          capability: application.capability,
+          applicantName: user.name,
+          applicantEmail: user.email,
+          payload: payload as Prisma.InputJsonValue,
+        },
+      },
+      select: { id: true },
+    });
+
+    return { application, outboxJobId: outboxJob.id };
   });
+
+  await tryDispatchOutboxJobNow(result.outboxJobId);
+  return result.application;
 }
 
 export async function setCapabilityDecisionByAdmin(
