@@ -34,6 +34,16 @@ interface ClassItem {
   passcode: string | null;
   recordingUrl: string | null;
   status: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED";
+  course: { title: string };
+  batch: { name: string; code: string } | null;
+}
+
+function formatClassSessionWhen(startsAt: string) {
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(startsAt));
 }
 
 interface EnrollmentItem {
@@ -129,48 +139,64 @@ export function AdminAcademyClient({
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <h2 className="text-lg font-bold">Published &amp; Draft Courses</h2>
           <div className="mt-4 space-y-2.5 text-xs">
-            {courses.map((course) => (
-              <div
-                key={course.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5"
-              >
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">{course.title}</p>
-                  <p className="text-[var(--text-muted)]">
-                    /{course.slug} • {(course.priceMinor / 100).toFixed(0)} {course.currency} • {course.status}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runAction(
-                      () =>
-                        fetch(`/api/admin/academy/courses/${course.id}`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            slug: course.slug,
-                            title: course.title,
-                            subtitle: course.subtitle,
-                            descriptionMd: course.descriptionMd,
-                            priceMinor: course.priceMinor,
-                            currency: course.currency,
-                            durationLabel: course.durationLabel,
-                            scheduleSummary: course.scheduleSummary,
-                            instructorName: course.instructorName,
-                            isEnrollmentOpen: !course.isEnrollmentOpen,
-                            status: course.status,
-                          }),
-                        }),
-                      `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
-                    )
-                  }
-                  className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+            {courses.map((course) => {
+              const missingLinks =
+                !course.communityLink?.whatsappInviteUrl &&
+                !course.communityLink?.telegramInviteUrl;
+              return (
+                <div
+                  key={course.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3.5"
                 >
-                  {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <p className="font-semibold text-[var(--text-primary)]">{course.title}</p>
+                    <p className="text-[var(--text-muted)]">
+                      /{course.slug} • {(course.priceMinor / 100).toFixed(0)} {course.currency} • {course.status}
+                    </p>
+                    {course.status === "PUBLISHED" && missingLinks && (
+                      <p className="mt-1 font-medium text-amber-500">
+                        Missing WhatsApp &amp; Telegram invite URLs — add live links below before opening enrollment.
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!course.isEnrollmentOpen && course.status === "PUBLISHED" && missingLinks) {
+                        setError(
+                          `Add at least one live WhatsApp or Telegram invite link for "${course.title}" before opening enrollment.`,
+                        );
+                        return;
+                      }
+                      runAction(
+                        () =>
+                          fetch(`/api/admin/academy/courses/${course.id}`, {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              slug: course.slug,
+                              title: course.title,
+                              subtitle: course.subtitle,
+                              descriptionMd: course.descriptionMd,
+                              priceMinor: course.priceMinor,
+                              currency: course.currency,
+                              durationLabel: course.durationLabel,
+                              scheduleSummary: course.scheduleSummary,
+                              instructorName: course.instructorName,
+                              isEnrollmentOpen: !course.isEnrollmentOpen,
+                              status: course.status,
+                            }),
+                          }),
+                        `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
+                      );
+                    }}
+                    className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+                  >
+                    {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
@@ -195,7 +221,7 @@ export function AdminAcademyClient({
                     currency: "INR",
                     durationLabel: "8 Weeks • Live + Recorded",
                     scheduleSummary: courseSchedule,
-                    instructorName: "Pradeep Singh (ToonAcharya)",
+                    instructorName: "Sandeep Singh (ToonAcharya)",
                     isEnrollmentOpen: true,
                     status: "PUBLISHED",
                   }),
@@ -206,8 +232,12 @@ export function AdminAcademyClient({
           className="mt-4 grid gap-3 sm:grid-cols-2"
         >
           <div>
-            <label className="text-xs text-[var(--text-secondary)]">Slug</label>
+            <label htmlFor="academy-new-course-slug" className="text-xs text-[var(--text-secondary)]">
+              Slug
+            </label>
             <input
+              id="academy-new-course-slug"
+              name="slug"
               required
               value={courseSlug}
               onChange={(e) => setCourseSlug(e.target.value)}
@@ -216,8 +246,12 @@ export function AdminAcademyClient({
             />
           </div>
           <div>
-            <label className="text-xs text-[var(--text-secondary)]">Title</label>
+            <label htmlFor="academy-new-course-title" className="text-xs text-[var(--text-secondary)]">
+              Title
+            </label>
             <input
+              id="academy-new-course-title"
+              name="title"
               required
               value={courseTitle}
               onChange={(e) => setCourseTitle(e.target.value)}
@@ -226,8 +260,12 @@ export function AdminAcademyClient({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="text-xs text-[var(--text-secondary)]">Subtitle</label>
+            <label htmlFor="academy-new-course-subtitle" className="text-xs text-[var(--text-secondary)]">
+              Subtitle
+            </label>
             <input
+              id="academy-new-course-subtitle"
+              name="subtitle"
               required
               value={courseSubtitle}
               onChange={(e) => setCourseSubtitle(e.target.value)}
@@ -236,8 +274,12 @@ export function AdminAcademyClient({
             />
           </div>
           <div>
-            <label className="text-xs text-[var(--text-secondary)]">Price (INR)</label>
+            <label htmlFor="academy-new-course-price-inr" className="text-xs text-[var(--text-secondary)]">
+              Price (INR)
+            </label>
             <input
+              id="academy-new-course-price-inr"
+              name="priceInr"
               type="number"
               min="0"
               required
@@ -247,8 +289,12 @@ export function AdminAcademyClient({
             />
           </div>
           <div>
-            <label className="text-xs text-[var(--text-secondary)]">Schedule Summary</label>
+            <label htmlFor="academy-new-course-schedule" className="text-xs text-[var(--text-secondary)]">
+              Schedule Summary
+            </label>
             <input
+              id="academy-new-course-schedule"
+              name="scheduleSummary"
               required
               value={courseSchedule}
               onChange={(e) => setCourseSchedule(e.target.value)}
@@ -290,8 +336,12 @@ export function AdminAcademyClient({
             className="mt-4 space-y-3"
           >
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Target Course</label>
+              <label htmlFor="academy-community-course" className="text-xs text-[var(--text-secondary)]">
+                Target Course
+              </label>
               <select
+                id="academy-community-course"
+                name="courseId"
                 value={selectedCourseId}
                 onChange={(e) => handleCourseSelection(e.target.value)}
                 className={INPUT_CLASS}
@@ -304,8 +354,12 @@ export function AdminAcademyClient({
               </select>
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">WhatsApp Invite URL</label>
+              <label htmlFor="academy-community-whatsapp" className="text-xs text-[var(--text-secondary)]">
+                WhatsApp Invite URL
+              </label>
               <input
+                id="academy-community-whatsapp"
+                name="whatsappInviteUrl"
                 type="url"
                 value={whatsappUrl}
                 onChange={(e) => setWhatsappUrl(e.target.value)}
@@ -314,8 +368,12 @@ export function AdminAcademyClient({
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Telegram Invite URL</label>
+              <label htmlFor="academy-community-telegram" className="text-xs text-[var(--text-secondary)]">
+                Telegram Invite URL
+              </label>
               <input
+                id="academy-community-telegram"
+                name="telegramInviteUrl"
                 type="url"
                 value={telegramUrl}
                 onChange={(e) => setTelegramUrl(e.target.value)}
@@ -324,8 +382,12 @@ export function AdminAcademyClient({
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Batch Notes</label>
+              <label htmlFor="academy-community-notes" className="text-xs text-[var(--text-secondary)]">
+                Batch Notes
+              </label>
               <input
+                id="academy-community-notes"
+                name="communityNotes"
                 value={communityNotes}
                 onChange={(e) => setCommunityNotes(e.target.value)}
                 className={INPUT_CLASS}
@@ -333,6 +395,8 @@ export function AdminAcademyClient({
             </div>
             <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
               <input
+                id="academy-community-rotate"
+                name="rotateLinks"
                 type="checkbox"
                 checked={rotateLinks}
                 onChange={(e) => setRotateLinks(e.target.checked)}
@@ -377,8 +441,12 @@ export function AdminAcademyClient({
             className="mt-4 space-y-3"
           >
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Session Title</label>
+              <label htmlFor="academy-class-title" className="text-xs text-[var(--text-secondary)]">
+                Session Title
+              </label>
               <input
+                id="academy-class-title"
+                name="classTitle"
                 required
                 value={classTitle}
                 onChange={(e) => setClassTitle(e.target.value)}
@@ -387,8 +455,12 @@ export function AdminAcademyClient({
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Starts At (Local ISO)</label>
+              <label htmlFor="academy-class-start" className="text-xs text-[var(--text-secondary)]">
+                Starts At (Local ISO)
+              </label>
               <input
+                id="academy-class-start"
+                name="startsAt"
                 type="datetime-local"
                 required
                 value={classStart}
@@ -397,8 +469,12 @@ export function AdminAcademyClient({
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Live Meeting URL</label>
+              <label htmlFor="academy-class-meeting-url" className="text-xs text-[var(--text-secondary)]">
+                Live Meeting URL
+              </label>
               <input
+                id="academy-class-meeting-url"
+                name="meetingUrl"
                 type="url"
                 value={meetingUrl}
                 onChange={(e) => setMeetingUrl(e.target.value)}
@@ -407,8 +483,12 @@ export function AdminAcademyClient({
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--text-secondary)]">Passcode (optional)</label>
+              <label htmlFor="academy-class-passcode" className="text-xs text-[var(--text-secondary)]">
+                Passcode (optional)
+              </label>
               <input
+                id="academy-class-passcode"
+                name="passcode"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 className={INPUT_CLASS}
@@ -425,8 +505,16 @@ export function AdminAcademyClient({
           {classes.length > 0 && (
             <div className="mt-5 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
               {classes.slice(0, 8).map((cls) => (
-                <div key={cls.id} className="flex items-center justify-between gap-2">
-                  <span className="truncate">{cls.title}</span>
+                <div key={cls.id} className="flex items-start justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-[var(--text-primary)]">{cls.title}</span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-[var(--text-muted)]">
+                      {cls.course.title}
+                      {cls.batch ? ` · ${cls.batch.name} (${cls.batch.code})` : ""}
+                      {" · "}
+                      {formatClassSessionWhen(cls.startsAt)} · {cls.durationMinutes}m
+                    </span>
+                  </span>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="text-[var(--text-muted)]">{cls.status}</span>
                     <button

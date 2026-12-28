@@ -19,10 +19,17 @@ export default async function LoginPage({
     ? sanitizeCallbackUrl(params.callbackUrl)
     : undefined;
 
+  const subtitle =
+    safeCallback?.startsWith("/super-admin") || safeCallback?.startsWith("/admin")
+      ? "Sign in to manage Veyomint operations, CMS content, Academy settings, and the Creative Store."
+      : safeCallback?.startsWith("/academy-admin")
+        ? "Sign in to your scoped Academy Admin workspace for batches, students, and live classes."
+        : "Sign in to reach your Academy courses, batch communities, and live classes.";
+
   return (
     <AuthShell
       title="Welcome back."
-      subtitle="Sign in to reach your Academy courses, batch communities and live classes."
+      subtitle={subtitle}
     >
       <LoginForm
         callbackUrl={safeCallback}

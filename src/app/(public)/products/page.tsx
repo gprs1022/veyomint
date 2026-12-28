@@ -63,7 +63,7 @@ export default async function ProductsPage({
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {products.map((product) => {
-            const cover = product.featureGraphic ?? product.screenshots[0];
+            const cover = product.featureGraphic ?? product.screenshots.at(-1) ?? product.screenshots[0];
             return (
               <article
                 key={product.id}
@@ -73,10 +73,12 @@ export default async function ProductsPage({
                   {cover ? (
                     <Image
                       src={cover}
-                      alt=""
+                      alt={`${product.name} preview`}
                       fill
                       sizes="(max-width: 768px) 100vw, 640px"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      className={`transition-transform duration-700 group-hover:scale-[1.03] ${
+                        product.featureGraphic ? "object-cover" : "object-contain p-3"
+                      }`}
                     />
                   ) : (
                     <div className="division-card__media h-full w-full" />
@@ -86,7 +88,7 @@ export default async function ProductsPage({
                   <div className="flex items-start gap-4">
                     <Image
                       src={product.iconUrl}
-                      alt=""
+                      alt={`${product.name} preview`}
                       width={56}
                       height={56}
                       className="relative -mt-14 h-14 w-14 shrink-0 rounded-2xl border-4 border-[var(--bg-surface)] object-cover sm:-mt-16"

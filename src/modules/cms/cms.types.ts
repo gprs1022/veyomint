@@ -1,5 +1,14 @@
 import { z } from "zod";
+import { PublishStatus } from "@prisma/client";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+
+const assetOrUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((v) => v.startsWith("/") || v.startsWith("http"), "Use a site path or https URL");
+
+export const marketingStudioFilterSchema = z.enum(["TECHNOLOGY", "CREATIVE", "BOTH"]);
 
 export const stringArraySchema = z.array(z.string()).catch([]);
 
@@ -18,7 +27,7 @@ export const privacyPolicySchema = z.object({
   deletionInstructions: z.string().default(""),
   contactEmail: z.string().default(VEYOMINT_CONTACT_EMAIL),
   coppaCompliant: z.boolean().default(false),
-  gdprCompliant: z.boolean().default(true),
+  gdprCompliant: z.boolean().default(false),
 });
 
 export const productFaqSchema = z.array(
@@ -125,6 +134,57 @@ export const creativeShowcaseSchema = z.object({
   pipelineSteps: [],
   characterVault: [],
 });
+
+export const marketingClientLogoSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(120),
+  logoUrl: assetOrUrlSchema,
+  websiteUrl: z.string().trim().url().optional().nullable(),
+  studio: marketingStudioFilterSchema.default("BOTH"),
+  displayOrder: z.coerce.number().int().min(0).default(0),
+  status: z.nativeEnum(PublishStatus).default(PublishStatus.DRAFT),
+});
+
+export const marketingMetricSchema = z.object({
+  id: z.string().min(1),
+  value: z.string().trim().min(1).max(40),
+  label: z.string().trim().min(1).max(160),
+  sourceNote: z.string().trim().max(500).optional().default(""),
+  studio: marketingStudioFilterSchema.default("BOTH"),
+  displayOrder: z.coerce.number().int().min(0).default(0),
+  status: z.nativeEnum(PublishStatus).default(PublishStatus.DRAFT),
+});
+
+export const marketingTestimonialSchema = z.object({
+  id: z.string().min(1),
+  quote: z.string().trim().min(10).max(1200),
+  clientName: z.string().trim().min(1).max(120),
+  role: z.string().trim().max(120).optional().default(""),
+  company: z.string().trim().max(120).optional().default(""),
+  avatarUrl: z.string().trim().optional().nullable(),
+  projectSlug: z.string().trim().optional().nullable(),
+  studio: marketingStudioFilterSchema.default("BOTH"),
+  status: z.nativeEnum(PublishStatus).default(PublishStatus.DRAFT),
+  displayOrder: z.coerce.number().int().min(0).default(0),
+});
+
+export const marketingTrustSchema = z
+  .object({
+    clientLogos: z.array(marketingClientLogoSchema).default([]),
+    metrics: z.array(marketingMetricSchema).default([]),
+    testimonials: z.array(marketingTestimonialSchema).default([]),
+  })
+  .catch({
+    clientLogos: [],
+    metrics: [],
+    testimonials: [],
+  });
+
+export type MarketingTrustData = z.infer<typeof marketingTrustSchema>;
+export type MarketingClientLogo = z.infer<typeof marketingClientLogoSchema>;
+export type MarketingMetric = z.infer<typeof marketingMetricSchema>;
+export type MarketingTestimonial = z.infer<typeof marketingTestimonialSchema>;
+export type MarketingStudioFilter = z.infer<typeof marketingStudioFilterSchema>;
 
 export const brandSettingsSchema = z.object({
   name: z.string().default("Veyomint"),

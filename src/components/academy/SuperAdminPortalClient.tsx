@@ -3,6 +3,14 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import {
+  AdminFeedbackBanner,
+  AdminListRow,
+  AdminPanel,
+  AdminStatCard,
+  AdminStatusBadge,
+  AdminTabBar,
+} from "@/components/admin/AdminDashboardUi";
 
 type TabId = "overview" | "academies" | "admins" | "users" | "announcements";
 
@@ -393,106 +401,83 @@ export function SuperAdminPortalClient({
     }
   }
 
+  const SUPER_TABS = [
+    { id: "overview" as const, label: "Overview & audit" },
+    { id: "academies" as const, label: "Academies" },
+    { id: "admins" as const, label: "Academy admins" },
+    { id: "users" as const, label: "Access" },
+    { id: "announcements" as const, label: "Announcements" },
+  ];
+
   return (
-    <div className="space-y-6">
-      {feedback && (
-        <div role="status" className="rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] p-3 text-sm text-[var(--accent-creative-ink)]">
-          {feedback}
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-[var(--text-primary)]">
-          {error}
-        </div>
-      )}
+    <div className="space-y-8">
+      {feedback ? <AdminFeedbackBanner kind="success" message={feedback} /> : null}
+      {error ? <AdminFeedbackBanner kind="error" message={error} /> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {[
-          { label: "Academies", value: `${data.metrics.activeAcademies} / ${data.metrics.totalAcademies}` },
-          { label: "Total Students", value: String(data.metrics.totalStudents) },
-          { label: "Total Courses", value: String(data.metrics.totalCourses) },
-          { label: "Active Enrollments", value: String(data.metrics.activeEnrollments) },
-          { label: "Platform Revenue", value: formatMinorCurrency(data.metrics.totalRevenueMinor, "INR") },
-        ].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <p className="text-[11px] font-medium uppercase text-[var(--text-muted)]">{card.label}</p>
-            <p className="mt-1 font-[var(--font-jetbrains-mono)] text-xl font-bold">{card.value}</p>
-          </div>
-        ))}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <AdminStatCard
+          label="Academies"
+          value={`${data.metrics.activeAcademies} / ${data.metrics.totalAcademies}`}
+          icon="building"
+          tone="tech"
+        />
+        <AdminStatCard label="Total students" value={String(data.metrics.totalStudents)} icon="users" />
+        <AdminStatCard label="Total courses" value={String(data.metrics.totalCourses)} icon="book" tone="creative" />
+        <AdminStatCard
+          label="Active enrollments"
+          value={String(data.metrics.activeEnrollments)}
+          icon="graduation"
+          tone="creative"
+        />
+        <AdminStatCard
+          label="Platform revenue"
+          value={formatMinorCurrency(data.metrics.totalRevenueMinor, "INR")}
+          icon="coins"
+          tone="creative"
+        />
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3">
-        {(
-          [
-            { id: "overview", label: "Platform Overview & Audit" },
-            { id: "academies", label: "Academies & Subscriptions" },
-            { id: "admins", label: "Academy Admins" },
-            { id: "users", label: "Manage access" },
-            { id: "announcements", label: "Announcements" },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-              tab === item.id
-                ? "bg-[var(--accent-creative)] text-[var(--text-inverse)]"
-                : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <AdminTabBar tabs={SUPER_TABS} active={tab} onChange={setTab} />
 
       {tab === "overview" && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <h2 className="text-base font-bold">Registered Academies Summary</h2>
-            <div className="mt-4 space-y-2.5 text-xs">
+          <AdminPanel title="Registered academies" description="Courses, batches, and enrollment counts per academy.">
+            <div className="space-y-2">
               {data.academies.map((a) => (
-                <div key={a.id} className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3">
-                  <div>
-                    <p className="font-bold text-[var(--text-primary)]">{a.name}</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      {a._count.courses} courses • {a._count.batches} batches • {a._count.enrollments} enrollments
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-[var(--accent-tech-bg)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--accent-tech-ink)]">
-                    {a.status}
-                  </span>
-                </div>
+                <AdminListRow
+                  key={a.id}
+                  title={a.name}
+                  meta={`${a._count.courses} courses · ${a._count.batches} batches · ${a._count.enrollments} enrollments`}
+                  trailing={
+                    <AdminStatusBadge variant={a.status === "ACTIVE" ? "success" : "default"}>
+                      {a.status}
+                    </AdminStatusBadge>
+                  }
+                />
               ))}
             </div>
-          </section>
+          </AdminPanel>
 
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <h2 className="text-base font-bold">Security &amp; Activity Logs</h2>
-            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto text-xs">
+          <AdminPanel title="Security & activity" description="Recent platform audit events.">
+            <div className="max-h-80 space-y-2 overflow-y-auto">
               {data.auditLogs.map((log) => (
-                <div key={log.id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--accent-tech-ink)]">{log.action}</span>
-                    <span
-                      suppressHydrationWarning
-                      className="text-[10px] text-[var(--text-muted)]"
-                    >
+                <AdminListRow
+                  key={log.id}
+                  title={log.action}
+                  meta={`${log.actor.email} (${log.actor.role}) · ${log.targetType}${log.academy ? ` · ${log.academy.name}` : ""}`}
+                  trailing={
+                    <span suppressHydrationWarning className="text-[10px] text-[var(--text-muted)]">
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
                         timeZone: "Asia/Kolkata",
                       }).format(new Date(log.createdAt))}
                     </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                    {log.actor.email} ({log.actor.role}) • {log.targetType}
-                    {log.academy ? ` • ${log.academy.name}` : ""}
-                  </p>
-                </div>
+                  }
+                />
               ))}
             </div>
-          </section>
+          </AdminPanel>
         </div>
       )}
 

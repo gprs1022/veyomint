@@ -2,17 +2,28 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, LockOpen, MessageCircle, Send, Video } from "lucide-react";
+import { MessageCircle, Send, Video } from "lucide-react";
 import { EnrollmentStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth/session";
+import { toSafeExternalUrl } from "@/lib/url";
 import { getPublishedCourseBySlug } from "@/modules/academy/academy.repo";
-import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import {
+  getAcademyCourseCover,
+  getAcademyCourseMarketing,
+  resolveAcademyCourseThumbnail,
+} from "@/modules/academy/academy-course.marketing";
+import { resolveCourseInstructorName } from "@/modules/academy/academy.instructor";
+import { AcademyCourseInstructorCard } from "@/components/academy/AcademyCourseInstructorCard";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildCourseJsonLd } from "@/lib/seo/schema";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
+import { AcademyEnrollmentAside } from "@/components/academy/AcademyEnrollmentAside";
+import { AcademyCourseCurriculum } from "@/components/academy/AcademyCourseCurriculum";
+import { AcademyCourseTools } from "@/components/academy/AcademyCourseTools";
+import { AcademyFaqList } from "@/components/academy/AcademyFaqList";
 
 export async function generateMetadata({
   params,
@@ -27,7 +38,7 @@ export async function generateMetadata({
     description: course.metaDescription ?? course.subtitle,
     path: `/academy/courses/${course.slug}`,
     canonicalUrl: course.canonicalUrl,
-    ogImageUrl: course.ogImageUrl ?? course.thumbnailUrl,
+    ogImageUrl: resolveAcademyCourseThumbnail(course.slug, course.thumbnailUrl, course.ogImageUrl),
     noIndex: course.noIndex,
   });
 }
@@ -41,8 +52,14 @@ export default async function CourseDetailPage({
   const course = await getPublishedCourseBySlug(slug);
   if (!course) notFound();
 
+  const marketing = getAcademyCourseMarketing(course.slug);
+  const coverSrc = getAcademyCourseCover(course.slug, course.thumbnailUrl);
+  const instructorDisplay = resolveCourseInstructorName(course.category, course.instructorName);
+
   let isEnrolled = false;
   let seatsRemaining: number | null = null;
+  let safeWhatsappUrl: string | null = null;
+  let safeTelegramUrl: string | null = null;
 
   if (process.env.DATABASE_URL) {
     const session = await getCurrentSession();
@@ -51,9 +68,33 @@ export default async function CourseDetailPage({
         where: {
           userId_courseId: { userId: session.user.id, courseId: course.id },
         },
-        select: { status: true },
+        select: {
+          status: true,
+          batch: {
+            select: {
+              whatsappInviteUrl: true,
+              telegramInviteUrl: true,
+            },
+          },
+        },
       });
       isEnrolled = enrollment?.status === EnrollmentStatus.ACTIVE;
+
+      if (isEnrolled) {
+        const communityLink = await prisma.courseCommunityLink.findUnique({
+          where: { courseId: course.id },
+          select: {
+            whatsappInviteUrl: true,
+            telegramInviteUrl: true,
+          },
+        });
+        safeWhatsappUrl = toSafeExternalUrl(
+          enrollment?.batch?.whatsappInviteUrl ?? communityLink?.whatsappInviteUrl ?? null,
+        );
+        safeTelegramUrl = toSafeExternalUrl(
+          enrollment?.batch?.telegramInviteUrl ?? communityLink?.telegramInviteUrl ?? null,
+        );
+      }
     }
     if (course.maxSeats !== null) {
       const activeCount = await prisma.enrollment.count({
@@ -75,8 +116,8 @@ export default async function CourseDetailPage({
           path: `/academy/courses/${course.slug}`,
           priceMinor: course.priceMinor,
           currency: course.currency,
-          instructorName: course.instructorName,
-          imageUrl: course.thumbnailUrl,
+          instructorName: instructorDisplay,
+          imageUrl: coverSrc,
         })}
       />
       <Breadcrumbs
@@ -87,154 +128,207 @@ export default async function CourseDetailPage({
         ]}
         className="mb-4"
       />
-      <Link href="/academy" className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)] hover:underline">
-        ← All Academy Courses
-      </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-12">
+      <div className="mt-4 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-[var(--accent-creative-bg)] px-3 py-1 font-medium text-[var(--accent-creative-ink)]">
-              {course.level}
-            </span>
-            <span className="text-[var(--text-muted)]">{course.durationLabel}</span>
+          <header id="outcomes">
+            <p className="font-[var(--font-jetbrains-mono)] text-[10px] tracking-wider text-[var(--accent-creative-ink)] uppercase">
+              {marketing?.trackLabel ?? course.category}
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
+              {course.title}
+            </h1>
+            <p className="mt-3 text-lg text-[var(--text-secondary)]">
+              {marketing?.outcome ?? course.subtitle}
+            </p>
+            <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <div>
+                <dt className="text-[var(--text-muted)]">Level</dt>
+                <dd className="font-medium text-[var(--text-primary)]">{course.level}</dd>
+              </div>
+              <div>
+                <dt className="text-[var(--text-muted)]">Duration</dt>
+                <dd className="font-medium text-[var(--text-primary)]">{course.durationLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-[var(--text-muted)]">Format</dt>
+                <dd className="font-medium text-[var(--text-primary)]">Live + recorded</dd>
+              </div>
+              <div>
+                <dt className="text-[var(--text-muted)]">Schedule</dt>
+                <dd className="font-medium text-[var(--text-primary)]">{course.scheduleSummary}</dd>
+              </div>
+            </dl>
+          </header>
+
+          <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <Image src={coverSrc} alt="" fill priority sizes="(max-width: 1024px) 100vw, 760px" className="object-cover" />
           </div>
 
-          <h1 className="mt-3 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{course.title}</h1>
-          <p className="mt-3 text-base text-[var(--text-secondary)]">{course.subtitle}</p>
+          {marketing ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">What you&apos;ll build</h2>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                {marketing.build.illustrative ? "Illustrative example — your deliverable follows the course brief." : null}
+              </p>
+              <p className="mt-3 text-base font-medium text-[var(--text-primary)]">{marketing.build.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{marketing.build.description}</p>
+            </section>
+          ) : null}
 
-          <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <Image
-              src={course.thumbnailUrl}
-              alt={course.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 760px"
-              className="object-cover"
-            />
-          </div>
+          <section className="mt-12">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Who it&apos;s for</h2>
+            {marketing ? (
+              <>
+                <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-[var(--text-secondary)]">
+                  {marketing.audience.forYou.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                <h3 className="mt-6 text-sm font-semibold text-[var(--text-primary)]">Prerequisites</h3>
+                <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-[var(--text-secondary)]">
+                  {marketing.audience.prerequisites.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                <h3 className="mt-6 text-sm font-semibold text-[var(--text-primary)]">Required software</h3>
+                <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-[var(--text-secondary)]">
+                  {marketing.audience.software.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-[var(--text-secondary)]">{course.subtitle}</p>
+            )}
+          </section>
 
-          <section className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
-              <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">WhatsApp Community</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Direct peer feedback and batch updates unlocked on enrollment.
+          <section id="curriculum" className="mt-12 scroll-mt-24">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Curriculum</h2>
+            <AcademyCourseCurriculum modules={course.modules} />
+          </section>
+
+          {marketing && marketing.toolIds.length > 0 ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Tools used in this course
+              </h2>
+              <AcademyCourseTools toolIds={marketing.toolIds} />
+            </section>
+          ) : null}
+
+          <section className="mt-12">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              Instructor &amp; class experience
+            </h2>
+            {course.category === "animation" ? (
+              <AcademyCourseInstructorCard note={marketing?.instructorNote} />
+            ) : (
+              <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">{instructorDisplay}</strong>
+                {marketing ? ` — ${marketing.instructorNote}` : null}
               </p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-4">
-              <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">Telegram Community</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Course announcements, asset packs, and community discussion.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-4">
-              <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-              <h2 className="mt-2 text-sm font-semibold">Regular Classes</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                {course.scheduleSummary} plus recorded replays.
-              </p>
+            )}
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <ExperienceCard
+                icon={Video}
+                title="Live classes"
+                body={`${course.scheduleSummary} with recorded replays in your dashboard.`}
+                href={isEnrolled ? `/academy/dashboard/${course.slug}` : undefined}
+              />
+              <ExperienceCard
+                icon={MessageCircle}
+                title="WhatsApp community"
+                body="Batch updates and peer feedback after enrolment."
+                externalHref={safeWhatsappUrl}
+                href={isEnrolled && !safeWhatsappUrl ? `/academy/dashboard/${course.slug}` : undefined}
+              />
+              <ExperienceCard
+                icon={Send}
+                title="Telegram community"
+                body="Announcements and shared resources after enrolment."
+                externalHref={safeTelegramUrl}
+                href={isEnrolled && !safeTelegramUrl ? `/academy/dashboard/${course.slug}` : undefined}
+              />
             </div>
           </section>
 
           <section className="mt-10">
-            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Course Overview</h2>
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">About this course</h2>
             <div className="mt-3">
               <MarkdownContent markdown={course.descriptionMd} />
             </div>
           </section>
 
-          <section className="mt-10">
-            <h2 className="text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">Curriculum</h2>
-            <div className="mt-4 space-y-4">
-              {course.modules.map((mod) => (
-                <div
-                  key={mod.id}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-                >
-                  <h3 className="text-base font-bold text-[var(--text-primary)]">{mod.title}</h3>
-                  <ul className="mt-3 space-y-2">
-                    {mod.lessons.map((lesson) => (
-                      <li
-                        key={lesson.id}
-                        className="flex items-center justify-between gap-3 text-sm text-[var(--text-secondary)]"
-                      >
-                        <span className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-                          {lesson.title}
-                        </span>
-                        <span className="shrink-0 text-xs text-[var(--text-muted)]">
-                          {lesson.isFreePreview ? "Preview • " : ""}
-                          {lesson.durationMinutes ? `${lesson.durationMinutes}m` : ""}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
+          {marketing && marketing.faqs.length > 0 ? (
+            <section className="mt-12">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Course FAQ</h2>
+              <div className="mt-4">
+                <AcademyFaqList items={marketing.faqs} />
+              </div>
+            </section>
+          ) : null}
         </div>
 
         <aside className="lg:col-span-4">
-          <div className="sticky top-24 rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] p-6">
-            <div className="font-[var(--font-jetbrains-mono)] text-3xl font-bold">
-              {formatMinorCurrency(course.priceMinor, course.currency)}
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {course.durationLabel} • {course.scheduleSummary}
-            </p>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              Instructor: <strong>{course.instructorName}</strong>
-            </p>
-            {seatsRemaining !== null && (
-              <p className="mt-2 text-xs text-[var(--accent-tech-ink)]">
-                {seatsRemaining > 0 ? `${seatsRemaining} seats remaining` : "Batch full"}
-              </p>
-            )}
-
-            {isEnrolled ? (
-              <Link
-                href={`/academy/dashboard/${course.slug}`}
-                className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
-              >
-                <LockOpen className="h-4 w-4" aria-hidden="true" />
-                Open Course Workspace
-              </Link>
-            ) : enrollmentUnavailable ? (
-              <div className="mt-6 space-y-3">
-                <button
-                  type="button"
-                  disabled
-                  className="flex h-11 w-full cursor-not-allowed items-center justify-center rounded-lg border border-[var(--border-medium)] bg-white/5 px-4 text-sm font-semibold text-[var(--text-muted)]"
-                >
-                  Enrollment Closed
-                </button>
-                <Link
-                  href="/contact"
-                  className="block text-center text-xs text-[var(--accent-tech-ink)] underline"
-                >
-                  Ask about the next batch
-                </Link>
-              </div>
-            ) : (
-              <Link
-                href={`/academy/checkout/${course.slug}`}
-                className="mt-6 flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
-              >
-                Enroll &amp; Unlock Access
-              </Link>
-            )}
-
-            <ul className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
-              <li>• Instant WhatsApp Community invite after payment</li>
-              <li>• Instant Telegram Community invite after payment</li>
-              <li>• Live regular classes + replay recordings</li>
-            </ul>
-          </div>
+          <AcademyEnrollmentAside
+            slug={course.slug}
+            priceMinor={course.priceMinor}
+            currency={course.currency}
+            durationLabel={course.durationLabel}
+            scheduleSummary={course.scheduleSummary}
+            instructorName={instructorDisplay}
+            seatsRemaining={seatsRemaining}
+            isEnrolled={isEnrolled}
+            enrollmentUnavailable={enrollmentUnavailable}
+          />
         </aside>
       </div>
     </main>
   );
+}
+
+function ExperienceCard({
+  icon: Icon,
+  title,
+  body,
+  href,
+  externalHref,
+}: {
+  icon: typeof Video;
+  title: string;
+  body: string;
+  href?: string;
+  externalHref?: string | null;
+}) {
+  const inner = (
+    <>
+      <Icon className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+      <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+      <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{body}</p>
+    </>
+  );
+  const className =
+    "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--border-medium)]";
+  if (externalHref) {
+    return (
+      <a href={externalHref} target="_blank" rel="noopener noreferrer" className={`group ${className}`}>
+        {inner}
+        <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-creative-ink)] group-hover:underline">
+          Open →
+        </span>
+      </a>
+    );
+  }
+  if (href) {
+    return (
+      <Link href={href} className={`group ${className}`}>
+        {inner}
+        <span className="mt-2 inline-block text-xs font-semibold text-[var(--accent-creative-ink)] group-hover:underline">
+          Open workspace →
+        </span>
+      </Link>
+    );
+  }
+  return <div className={className}>{inner}</div>;
 }

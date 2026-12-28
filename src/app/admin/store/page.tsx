@@ -7,7 +7,7 @@ import { AdminStoreClient } from "@/components/store/AdminStoreClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Store Manager — Super Admin",
+  title: { absolute: "Creative Store Manager | Veyomint Admin" },
   robots: NOINDEX_ROBOTS,
 };
 

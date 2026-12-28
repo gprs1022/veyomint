@@ -5,6 +5,7 @@ import {
   SuperAdminPortalClient,
   type SuperAdminInitialData,
 } from "@/components/academy/SuperAdminPortalClient";
+import { AdminPageHeader } from "@/components/admin/AdminDashboardUi";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +40,13 @@ export default async function SuperAdminPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Super Admin Platform Management</h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Manage all academies, subscriptions, Academy Admin accounts, global announcements, and security logs.
-        </p>
-      </div>
+    <>
+      <AdminPageHeader
+        label="Platform"
+        title="Overview"
+        description="Manage academies, subscriptions, Academy Admin accounts, announcements, and security logs."
+      />
       <SuperAdminPortalClient initialData={initialData} />
-    </div>
+    </>
   );
 }

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import {
   brandSettingsSchema,
   contactSettingsSchema,
+  marketingTrustSchema,
 } from "@/modules/cms/cms.types";
 import { AdminCmsClient } from "@/components/admin/AdminCmsClient";
 
@@ -49,7 +50,7 @@ export default async function AdminCmsPage() {
           },
         }),
         prisma.siteSetting.findMany({
-          where: { key: { in: ["brand", "contact"] } },
+          where: { key: { in: ["brand", "contact", "marketing_trust"] } },
           select: { key: true, value: true },
         }),
         prisma.service.count(),
@@ -81,6 +82,7 @@ export default async function AdminCmsPage() {
         initialSettings={{
           brand: brandSettingsSchema.parse(settingsMap.get("brand") ?? {}),
           contact: contactSettingsSchema.parse(settingsMap.get("contact") ?? {}),
+          marketingTrust: marketingTrustSchema.parse(settingsMap.get("marketing_trust") ?? {}),
         }}
         counts={{ services, products, projects, blogPosts, teamMembers, jobs, faqs }}
       />

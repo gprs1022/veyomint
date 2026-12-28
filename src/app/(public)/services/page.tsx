@@ -4,8 +4,13 @@ import { StudioType } from "@prisma/client";
 import { getPublishedServices } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { ArrowRight } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { IndexRow, TagList } from "@/components/layout/IndexRow";
+import {
+  ServicesHubGlobalStrip,
+  ServicesHubHero,
+  ServicesHubPillars,
+  ServicesHubProcess,
+} from "@/components/services/ServicesHubSections";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Studios & Services",
@@ -37,14 +42,11 @@ export default async function ServicesHubPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <PageHeader
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
-        label="Veyomint Studios"
-        title="Two studios. One team."
-        lead="Engage either studio on its own, or combine software engineering with animated storytelling."
-      />
+      <ServicesHubHero />
+      <ServicesHubPillars />
+      <ServicesHubProcess />
 
-      <div className="space-y-24">
+      <div id="services-catalog" className="scroll-mt-24 space-y-24 border-t border-[var(--border-subtle)] pt-16">
         {studios.map((studio) => (
           <section
             key={studio.key}
@@ -87,6 +89,8 @@ export default async function ServicesHubPage() {
           </section>
         ))}
       </div>
+
+      <ServicesHubGlobalStrip />
     </main>
   );
 }

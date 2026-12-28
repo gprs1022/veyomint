@@ -83,7 +83,7 @@ Handled by [src/middleware.ts](file:///d:/veyomint/src/middleware.ts):
 
 ## 3. Component Directory Map (`src/components/`)
 
-- **`layout/`:** `SiteHeader`, `HeaderNav` (desktop dropdowns incl. `Studios → Creative Store`, mobile drawer), `SiteFooter` (dual studio phones), `ThemeToggle`, `SocialLinks`, `AdminSidebarControls` (Sign Out + Theme Toggle shared across all 3 admin sidebars).
+- **`layout/`:** `SiteHeader`, `HeaderNav` (desktop dropdowns incl. `Studios → Creative Store`, mobile drawer), `SiteFooter` (dual studio phones), `SocialLinks`, `AdminSidebarControls` (Sign Out on all 3 admin sidebars).
 - **`home/`:** `HeroSection`, `Hero3DCanvas` (transparent WebGL canvas `alpha: true`, balanced ambient/hemisphere/directional lighting), `HomepageShowcases`.
 - **`auth/`:** `AuthForms` (`LoginForm`, `RegisterForm`, `VerifyEmailView`, `ForgotPasswordForm`, `ResetPasswordForm`) with context-aware Store vs Academy copy.
 - **`cms/`:** `MarkdownContent` (XSS-safe parser supporting headings, `<ul>`, `<ol>`, `<code>`, `<pre>`, links), `ContactForm`, `JobApplicationForm`, `CreativeCharacterVault`.
@@ -132,7 +132,7 @@ flowchart LR
 ## 5. Design Tokens & Theme System
 
 Defined in [src/app/globals.css](file:///d:/veyomint/src/app/globals.css):
-- Theme attribute: `<html data-theme="dark" | "light">`, persisted in `localStorage["veyomint-theme"]` and synced across tabs.
+- Theme attribute: fixed `<html data-theme="dark">` in root layout.
 - Always use semantic CSS variables instead of hardcoded dark-only Tailwind colors:
   - Surfaces: `--bg-canvas`, `--bg-elevated`, `--bg-surface`, `--bg-surface-hover`, `--bg-code`
   - Text: `--text-primary`, `--text-secondary`, `--text-muted`, `--text-inverse`

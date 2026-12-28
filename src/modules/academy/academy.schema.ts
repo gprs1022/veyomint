@@ -145,6 +145,10 @@ export const upsertBatchSchema = z.object({
   status: z.nativeEnum(PublishStatus).default(PublishStatus.PUBLISHED),
 });
 
+export const updateBatchSchema = upsertBatchSchema.extend({
+  id: z.string().uuid(),
+});
+
 export const assignStudentBatchSchema = z.object({
   userId: z.string().uuid(),
   courseId: z.string().uuid(),

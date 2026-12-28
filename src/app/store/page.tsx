@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { ArrowRight, CheckCircle2, FileText, Mic2, ShieldCheck } from "lucide-react";
 import { getStoreCategoryCounts, listPublishedStoreAssets } from "@/modules/store/store.repo";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 import { StoreAssetCard } from "@/components/store/StoreAssetCard";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Veyomint Creative Store — Rigs, Backgrounds & Creator Assets",
+  description:
+    "Download commercial-ready 2D/3D animation rigs, PSD backgrounds, and creator packs from Veyomint Creative Store.",
+  path: "/store",
+});
 
 export default async function StoreHomePage() {
   const [featuredAssets, categoryCounts] = await Promise.all([
@@ -92,7 +101,7 @@ export default async function StoreHomePage() {
           <h3 className="mt-3 text-lg font-bold">Script Writers</h3>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">Preview A4 formatted story scripts for horror, moral, and kids channels.</p>
         </Link>
-        <Link href="/store/services" className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 hover:border-[var(--border-tech)]">
+        <Link href="/services/creative#pricing" className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 hover:border-[var(--border-tech)]">
           <CheckCircle2 className="h-6 w-6 text-[var(--accent-tech-ink)]" aria-hidden="true" />
           <h3 className="mt-3 text-lg font-bold">Transparent Rate Card</h3>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">Clear starting tiers for 2D staging, character animation, thumbnails &amp; scripts.</p>

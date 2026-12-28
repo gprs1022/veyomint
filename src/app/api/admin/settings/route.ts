@@ -51,7 +51,11 @@ export async function PUT(req: NextRequest) {
       return updated;
     });
 
-    invalidateCacheTags(["cms:settings", "cms:home"]);
+    invalidateCacheTags(["cms:settings", "cms:home", "cms:marketing"], [
+      "/",
+      "/services/technology",
+      "/services/creative",
+    ]);
     return apiOk({ item }, { status: 200, headers: PRIVATE_NO_STORE_HEADERS });
   } catch (err) {
     return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);

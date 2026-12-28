@@ -82,7 +82,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className={`inline-block transition-[color,transform] duration-300 hover:translate-x-1 ${
+                    className={`inline-flex min-h-6 items-center transition-[color,transform] duration-300 hover:translate-x-1 ${
                       link.accent
                         ? "text-[var(--accent-creative-ink)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -102,13 +102,13 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} Veyomint. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/faqs" className="hover:text-[var(--text-primary)]">
+            <Link href="/faqs" className="inline-flex min-h-6 items-center hover:text-[var(--text-primary)]">
               FAQs
             </Link>
-            <Link href="/privacy" className="hover:text-[var(--text-primary)]">
+            <Link href="/privacy" className="inline-flex min-h-6 items-center hover:text-[var(--text-primary)]">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[var(--text-primary)]">
+            <Link href="/terms" className="inline-flex min-h-6 items-center hover:text-[var(--text-primary)]">
               Terms of Service
             </Link>
             <a

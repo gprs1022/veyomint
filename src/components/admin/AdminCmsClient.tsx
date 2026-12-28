@@ -4,10 +4,11 @@ import React, { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CMS_COLLECTIONS, type CmsCollectionConfig } from "@/components/admin/cms-schemas";
 import { CmsCollectionEditor } from "@/components/admin/CmsCollectionEditor";
+import { MarketingTrustManager } from "@/components/admin/MarketingTrustManager";
 import { TeamProfileManager } from "@/components/admin/TeamProfileManager";
-import type { BrandSettingsData, ContactSettingsData } from "@/modules/cms/cms.types";
+import type { BrandSettingsData, ContactSettingsData, MarketingTrustData } from "@/modules/cms/cms.types";
 
-type CmsTab = "inquiries" | CmsCollectionConfig["id"] | "settings";
+type CmsTab = "inquiries" | CmsCollectionConfig["id"] | "settings" | "marketing";
 
 interface InquiryRow {
   id: string;
@@ -42,6 +43,7 @@ const TABS: Array<{ id: CmsTab; label: string }> = [
   { id: "team", label: "Team" },
   { id: "careers", label: "Careers" },
   { id: "faqs", label: "FAQs" },
+  { id: "marketing", label: "Logos & Trust" },
   { id: "settings", label: "Site Settings" },
 ];
 
@@ -56,6 +58,7 @@ export function AdminCmsClient({
   initialSettings: {
     brand: BrandSettingsData;
     contact: ContactSettingsData;
+    marketingTrust: MarketingTrustData;
   };
   counts: {
     services: number;
@@ -304,6 +307,12 @@ export function AdminCmsClient({
             )}
           </section>
         </div>
+      ) : activeTab === "marketing" ? (
+        <MarketingTrustManager
+          initial={initialSettings.marketingTrust}
+          onSuccess={handleSuccess}
+          onError={handleError}
+        />
       ) : activeTab === "settings" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">

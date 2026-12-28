@@ -727,7 +727,7 @@ export function TeamProfileManager({
                 className={INPUT_CLASS}
               >
                 <option value="PUBLISHED">PUBLISHED (Live on /team)</option>
-                <option value="DRAFT">DRAFT (Super Admin only)</option>
+                <option value="DRAFT">Draft (review before publish)</option>
                 <option value="ARCHIVED">ARCHIVED (Hidden)</option>
               </select>
             </div>

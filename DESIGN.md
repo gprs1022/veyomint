@@ -354,7 +354,7 @@ Two faces carry the system:
 - **Sans** — *Inter* is the brand's actual face; substitute is the brand itself when self-hosting is not available.
 - **Mono** — *SF Mono* is Apple-system; *JetBrains Mono* or *Geist Mono* are the best free substitutes.
 
-**Veyomint light mode (deviation from VoltAgent):** Veyomint keeps a user-selectable light theme (header toggle, `veyomint-theme` in localStorage; dark stays the default). It applies the same rules on a white canvas: `#ffffff` surfaces, `#e2dfdd` hairlines, `#101010` ink, the same `#00d992` button fill, and `#047857` for green text (plain `#00d992` is too faint on white). Exact values live in `html[data-theme="light"]` in `src/app/globals.css`.
+**Veyomint theme:** The public site is **dark-only** (`html[data-theme="dark"]`); there is no light-mode toggle. Tokens live in `:root` / `html[data-theme="dark"]` in `src/app/globals.css`.
 
 **Veyomint uses JetBrains Mono** (self-hosted via `@fontsource-variable/jetbrains-mono`) as the single mono substitute on every page, so code, prices and receipt numbers render the same on all platforms.
 

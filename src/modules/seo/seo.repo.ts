@@ -8,6 +8,7 @@ import {
   seoDefaultsSettingSchema,
   type SeoEntityType,
 } from "@/modules/seo/seo.schema";
+import { resolveAcademyCourseThumbnail } from "@/modules/academy/academy-course.marketing";
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL);
 const locationFaqsArraySchema = z.array(locationFaqItemSchema).catch([]);
@@ -304,7 +305,9 @@ export async function getSuperAdminSeoWorkspaceData() {
       focusKeyword: b.focusKeyword,
       noIndex: b.noIndex,
     })),
-    ...courses.map((c) => ({
+    ...courses.map((c) => {
+      const thumbnail = resolveAcademyCourseThumbnail(c.slug, c.thumbnailUrl, c.ogImageUrl);
+      return {
       entityType: "course" as const,
       id: c.id,
       slug: c.slug,
@@ -312,15 +315,16 @@ export async function getSuperAdminSeoWorkspaceData() {
       label: c.title,
       fallbackTitle: `${c.title} — Veyomint Academy`,
       fallbackDescription: c.subtitle,
-      imageUrl: c.thumbnailUrl,
+      imageUrl: thumbnail,
       isPublished: c.status === PublishStatus.PUBLISHED,
       seoTitle: c.seoTitle,
       metaDescription: c.metaDescription,
       canonicalUrl: c.canonicalUrl,
-      ogImageUrl: c.ogImageUrl,
+      ogImageUrl: c.ogImageUrl ?? thumbnail,
       focusKeyword: c.focusKeyword,
       noIndex: c.noIndex,
-    })),
+    };
+    }),
     ...teamMembers.map((t) => ({
       entityType: "team" as const,
       id: t.id,

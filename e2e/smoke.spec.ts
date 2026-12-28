@@ -31,20 +31,9 @@ test.describe("Veyomint critical journeys & security gates", () => {
     await expect(page.getByRole("heading", { name: /Learn Animation/i })).toBeVisible();
   });
 
-  test("toggles Light and Dark mode and switches interactive homepage tabs", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
+  test("keeps dark theme and switches interactive homepage tabs", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-
-    await page.getByRole("button", { name: "Switch to light mode" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    const saved = await page.evaluate(() => localStorage.getItem("veyomint-theme"));
-    expect(saved).toBe("light");
-
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     await page.getByRole("button", { name: "Creative Capabilities" }).click();
     await page.getByRole("button", { name: "Creative Tools" }).click();

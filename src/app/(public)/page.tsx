@@ -3,10 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  ArrowUpRight,
   Award,
-  Mail,
-  MessageSquare,
   MessagesSquare,
   ShieldCheck,
   Video,
@@ -17,6 +14,8 @@ import { buildFaqPageJsonLd } from "@/lib/seo/schema";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getBrandAndContactSettings,
+  getMarketingTrustSettings,
+  selectPublishedMarketingTrust,
   getFeaturedCoursesPreview,
   getPublishedFaqs,
   getPublishedProducts,
@@ -24,19 +23,25 @@ import {
   getPublishedServices,
 } from "@/modules/cms/cms.repo";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
-import { GsapScrollOrchestrator, RollingText } from "@/components/motion/MotionPrimitives";
+import { HOME_DIVISION_VISUALS } from "@/modules/marketing/home-division.visuals";
+import { resolveHomeCreativeCover } from "@/modules/marketing/home-creative-covers";
+import { getAcademyCourseCover } from "@/modules/academy/academy-course.marketing";
+import { resolveHomeHeroStats } from "@/modules/marketing/home-hero-stats";
+import { RollingText } from "@/components/motion/RollingText";
+import { HomeGsapScroll } from "@/components/home/HomeGsapScroll";
 import { HeroSection } from "@/components/home/HeroSection";
 import { CardArrow, SectionHeading } from "@/components/home/SectionHeading";
 import { DivisionCards } from "@/components/home/DivisionCards";
 import { BrandStory } from "@/components/home/BrandStory";
 import { HowWeWork } from "@/components/home/HowWeWork";
-import {
-  CreativeShowreelSpotlight,
-  ProductDeviceShowcase,
-} from "@/components/home/HomepageShowcases";
+import { CreativeShowreelSpotlight } from "@/components/home/HomepageShowcases";
 import { FaqAccordion } from "@/components/home/HomeInteractiveSections";
-import { SocialIconRow } from "@/components/layout/SocialLinks";
-import { HomeStudioInquiryPanel } from "@/components/home/HomeStudioInquiryPanel";
+import { HomeInquirySection } from "@/components/home/HomeInquirySection";
+import {
+  ClientLogoStrip,
+  TestimonialsSection,
+  VerifiedMetricsStrip,
+} from "@/components/marketing/MarketingTrustSections";
 
 const SERVICE_LINK_LIMIT = 4;
 
@@ -77,7 +82,7 @@ const METHODOLOGY_STAGES = [
   {
     num: "03",
     title: "Design",
-    desc: "Craft accessible Light/Dark interface tokens alongside custom rigged character turnarounds and storyboards.",
+    desc: "Craft accessible semantic interface tokens on the dark canvas alongside custom rigged character turnarounds and storyboards.",
   },
   {
     num: "04",
@@ -105,8 +110,9 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const [settings, services, products, projects, courses, faqs] = await Promise.all([
+  const [settings, marketingTrust, services, products, projects, courses, faqs] = await Promise.all([
     getBrandAndContactSettings(),
+    getMarketingTrustSettings(),
     getPublishedServices(),
     getPublishedProducts(),
     getPublishedProjects(),
@@ -121,12 +127,12 @@ export default async function HomePage() {
       if (b.slug === "toonacharya-creative-animation-showcase") return 1;
       return 0;
     })
-    .map((p) => ({
+    .map((p, index) => ({
       id: p.id,
       slug: p.slug,
       title: p.title,
       headline: p.headline,
-      coverImageUrl: p.coverImageUrl,
+      coverImageUrl: resolveHomeCreativeCover(p.slug, p.coverImageUrl, index),
       attribution: p.attribution,
       year: p.year,
       technologies: p.technologies,
@@ -141,7 +147,6 @@ export default async function HomePage() {
       .slice(0, SERVICE_LINK_LIMIT)
       .map((s) => ({ label: s.title, href: `/services/${s.slug}` }));
 
-  const creativeStill = creativeProductions[4] ?? creativeProductions[0];
   const divisions = [
     {
       num: "01",
@@ -149,8 +154,8 @@ export default async function HomePage() {
       summary:
         "Mobile apps, web platforms and practical AI, engineered with strict types, real databases and automated tests.",
       href: "/services/technology",
-      imageUrl: products.find((p) => p.featureGraphic)?.featureGraphic ?? null,
-      imageAlt: "Veyomint app on Google Play",
+      imageUrl: HOME_DIVISION_VISUALS.technology,
+      imageAlt: "",
       links: toServiceLinks("TECHNOLOGY"),
     },
     {
@@ -158,9 +163,9 @@ export default async function HomePage() {
       name: "Creative Studio",
       summary:
         "Original 2D and 3D animation, character rigs and motion design for channels, brands and storytellers.",
-      href: "/portfolio/animation",
-      imageUrl: creativeStill?.coverImageUrl ?? null,
-      imageAlt: creativeStill?.title ?? "Veyomint animation still",
+      href: "/services/creative",
+      imageUrl: HOME_DIVISION_VISUALS.creativeStudio,
+      imageAlt: "",
       links: toServiceLinks("CREATIVE"),
     },
     {
@@ -169,24 +174,34 @@ export default async function HomePage() {
       summary:
         "Live cohorts that teach the same production craft we use, with batch communities, classes and certificates.",
       href: "/academy",
-      imageUrl: courses.find((c) => c.thumbnailUrl)?.thumbnailUrl ?? null,
-      imageAlt: "Veyomint Academy course",
+      imageUrl: HOME_DIVISION_VISUALS.academy,
+      imageAlt: "",
       links: courses.map((c) => ({ label: c.title, href: `/academy/courses/${c.slug}` })),
     },
   ];
 
   const showreel = creativeProductions[0];
-  const heroStats = { projects: projects.length, products: products.length, courses: courses.length };
+  const heroStats = resolveHomeHeroStats({
+    projects: projects.length,
+    products: products.length,
+    courses: courses.length,
+  });
+  const publishedMarketing = selectPublishedMarketingTrust(marketingTrust);
+  const technologyTestimonials = selectPublishedMarketingTrust(marketingTrust, "TECHNOLOGY").testimonials;
+  const creativeTestimonials = selectPublishedMarketingTrust(marketingTrust, "CREATIVE").testimonials;
 
   return (
     <main>
       <JsonLd data={buildFaqPageJsonLd(faqs)} />
-      <GsapScrollOrchestrator />
+      <HomeGsapScroll />
 
       <HeroSection
         stats={heroStats}
         showreelHref={showreel ? `/portfolio/${showreel.slug}` : "/portfolio/animation"}
       />
+
+      <ClientLogoStrip logos={publishedMarketing.clientLogos} />
+      <VerifiedMetricsStrip metrics={publishedMarketing.metrics} />
 
       {/* What we do: label + statement, then one card per division */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
@@ -212,30 +227,26 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Selected work (hidden when nothing is published) */}
-      {(creativeProductions.length > 0 || products.length > 0) && (
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            label="Selected work"
-            title="What we have built."
-            subtitle="Animation productions and live apps, made in-house."
-            action={
-              <Link
-                href="/portfolio"
-                className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
-              >
-                <RollingText>View all work</RollingText>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            }
-          />
-          {creativeProductions.length > 0 && (
+      {creativeProductions.length > 0 && (
+        <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
+            <SectionHeading
+              label="Selected work"
+              title="What we have built."
+              subtitle="Animation productions made in-house — concept art and scene craft from the Creative Studio."
+              action={
+                <Link
+                  href="/portfolio/animation"
+                  className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
+                >
+                  <RollingText>View animation portfolio</RollingText>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              }
+            />
             <CreativeShowreelSpotlight productions={creativeProductions} />
-          )}
-          {products.length > 0 && <ProductDeviceShowcase products={products} />}
-        </div>
-      </section>
+          </div>
+        </section>
       )}
 
       {/* Academy: pitch + what a cohort includes, then featured courses */}
@@ -291,7 +302,8 @@ export default async function HomePage() {
               className={`mt-16 grid gap-5 md:grid-cols-2 ${courses.length >= 3 ? "lg:grid-cols-3" : ""}`}
             >
               {courses.map((course) => {
-                const thumb = course.thumbnailUrl ? toSafeAssetUrl(course.thumbnailUrl) : null;
+                const thumbSrc = getAcademyCourseCover(course.slug, course.thumbnailUrl);
+                const thumb = thumbSrc ? toSafeAssetUrl(thumbSrc) : null;
                 return (
                   <Link
                     key={course.id}
@@ -341,6 +353,14 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {publishedMarketing.testimonials.length > 0 && (
+        <TestimonialsSection
+          testimonials={publishedMarketing.testimonials}
+          title="What clients say"
+          headingId="home-testimonials-heading"
+        />
+      )}
+
       {/* How we work: pinned heading, scroll-linked stage list */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
@@ -379,65 +399,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Contact: pitch and direct lines on the left, inquiry form on the right */}
-      <section id="inquiry" className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              <SectionHeading
-                label="Contact"
-                title="Have a product or story to build?"
-                subtitle="Tell us what you have in mind and which studio it is for."
-              />
-
-              <ul className="mt-10 border-t border-[var(--border-subtle)]">
-                <li>
-                  <a
-                    href={`mailto:${settings.contact.businessEmail}`}
-                    className="group flex items-center gap-4 border-b border-[var(--border-subtle)] py-5"
-                  >
-                    <Mail className="h-5 w-5 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-creative-ink)]" aria-hidden="true" />
-                    <span className="flex-1">
-                      <span className="block text-xs text-[var(--text-muted)]">Email</span>
-                      <span className="block text-lg text-[var(--text-primary)]">
-                        {settings.contact.businessEmail}
-                      </span>
-                    </span>
-                    <CardArrow>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </CardArrow>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`https://wa.me/${settings.contact.whatsappNumberInternational}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-4 border-b border-[var(--border-subtle)] py-5"
-                  >
-                    <MessageSquare className="h-5 w-5 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-creative-ink)]" aria-hidden="true" />
-                    <span className="flex-1">
-                      <span className="block text-xs text-[var(--text-muted)]">WhatsApp</span>
-                      <span className="block text-lg text-[var(--text-primary)]">
-                        {settings.contact.whatsappDisplayNumber}
-                      </span>
-                    </span>
-                    <CardArrow>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </CardArrow>
-                  </a>
-                </li>
-              </ul>
-
-              <SocialIconRow variant="pill" className="mt-6" />
-            </div>
-          </div>
-
-          <div className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] p-6 sm:p-8 lg:col-span-7">
-            <HomeStudioInquiryPanel />
-          </div>
-        </div>
-      </section>
+      <HomeInquirySection
+        businessEmail={settings.contact.businessEmail}
+        techWhatsappDisplay={settings.contact.whatsappDisplayNumber}
+        techWhatsappInternational={settings.contact.whatsappNumberInternational}
+        technologyTestimonials={technologyTestimonials}
+        creativeTestimonials={creativeTestimonials}
+      />
     </main>
   );
 }

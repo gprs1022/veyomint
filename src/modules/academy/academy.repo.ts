@@ -120,6 +120,7 @@ export const getPublishedCourseBySlug = unstable_cache(
                 summary: true,
                 durationMinutes: true,
                 isFreePreview: true,
+                videoUrl: true,
               },
             },
           },

@@ -46,7 +46,7 @@ export function ProductDeviceShowcase({ products }: { products: HomepageProductI
   return (
     <div className="grid items-center gap-10 lg:grid-cols-12">
       {/* Left Interactive Product Selector */}
-      <div className="space-y-3 lg:col-span-6">
+      <div className="min-w-0 space-y-3 lg:col-span-6">
         {products.slice(0, 4).map((product, idx) => {
           const active = idx === selectedIdx;
           return (

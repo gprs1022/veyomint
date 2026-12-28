@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { StudioType } from "@prisma/client";
-import { getPublishedServices } from "@/modules/cms/cms.repo";
+import {
+  getMarketingTrustSettings,
+  getPublishedProductBySlug,
+  getPublishedServices,
+  getTechnologyStudioSettings,
+  selectPublishedMarketingTrust,
+} from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
-import { ArrowRight } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { IndexRow } from "@/components/layout/IndexRow";
-import { RollingText } from "@/components/motion/MotionPrimitives";
+import {
+  TechnologyDeliveryProcess,
+  TechnologyEngagementModels,
+  TechnologyFaqs,
+  TechnologyStudioHero,
+} from "@/components/services/TechnologyStudioSections";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { TechnologyTrustTop } from "@/components/services/TechnologyTrustTop";
+import { TechnologyServicesBento } from "@/components/services/TechnologyServicesBento";
+import { KagazGoFeaturedWork } from "@/components/services/KagazGoFeaturedWork";
+import { TechnologyDualMarquee } from "@/components/services/TechnologyDualMarquee";
+import { TechnologyAiShowcase } from "@/components/services/TechnologyAiShowcase";
+import { TechnologyVisionSection } from "@/components/services/TechnologyVisionSection";
+import { TechnologyTestimonialsPreCta } from "@/components/services/TechnologyTestimonialsPreCta";
+import { TechnologyCatalogCollapse } from "@/components/services/TechnologyCatalogCollapse";
+import { TechnologyEnquiryPanel } from "@/components/services/TechnologyEnquiryPanel";
+import { TechnologyStickyCtaBar } from "@/components/services/TechnologyStickyCtaBar";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Technology Studio — Web, Mobile & AI",
@@ -18,10 +35,16 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function TechnologyStudioPage() {
-  const services = await getPublishedServices(StudioType.TECHNOLOGY);
+  const [services, marketingTrust, kagazgo, techStudio] = await Promise.all([
+    getPublishedServices(StudioType.TECHNOLOGY),
+    getMarketingTrustSettings(),
+    getPublishedProductBySlug("kagazgo"),
+    getTechnologyStudioSettings(),
+  ]);
+  const publishedMarketing = selectPublishedMarketingTrust(marketingTrust, "TECHNOLOGY");
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+    <main className="overflow-x-clip pb-24">
       <JsonLd
         data={buildServiceJsonLd({
           title: "Veyomint Technology Studio",
@@ -31,52 +54,44 @@ export default async function TechnologyStudioPage() {
           serviceType: "Software Engineering & AI Development",
         })}
       />
-      <PageHeader
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Services", href: "/services" },
-          { label: "Technology Studio" },
-        ]}
-        label="Technology Studio"
-        title={
-          <>
-            Software engineering
-            <span className="block text-[var(--text-secondary)]">built for longevity.</span>
-          </>
+      <TechnologyStudioHero
+        availabilityLabel={techStudio.availabilityLabel}
+        afterHero={<TechnologyDualMarquee attached />}
+      />
+      <div className="mx-auto mt-8 max-w-7xl px-4 sm:mt-10 sm:px-6 lg:px-8">
+      <TechnologyTrustTop logos={publishedMarketing.clientLogos} metrics={publishedMarketing.metrics} />
+      <TechnologyServicesBento />
+      <KagazGoFeaturedWork
+        product={
+          kagazgo
+            ? {
+                slug: kagazgo.slug,
+                name: kagazgo.name,
+                tagline: kagazgo.tagline,
+                shortDescription: kagazgo.shortDescription,
+                playStoreUrl: kagazgo.playStoreUrl,
+              }
+            : null
         }
-        lead="From Flutter and Android apps to Next.js and PostgreSQL systems, we deliver maintainable codebases with clean architecture."
-      >
-        <Link
-          href="/contact?studio=technology"
-          className="group inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--accent-creative)] px-5 text-base font-semibold text-[var(--text-inverse)]"
-        >
-          <RollingText>Scope a project</RollingText>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </PageHeader>
-
-      <ol>
-        {services.map((service, idx) => (
-          <IndexRow
-            key={service.id}
-            index={idx}
-            href={`/services/${service.slug}`}
-            title={service.title}
-            description={service.fullDesc}
-          >
-            {service.deliverables.length > 0 && (
-              <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm text-[var(--text-secondary)] md:grid-cols-2">
-                {service.deliverables.map((d) => (
-                  <li key={d} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent-creative)]" />
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </IndexRow>
-        ))}
-      </ol>
+      />
+      <TechnologyAiShowcase />
+      <TechnologyVisionSection />
+      <TechnologyDeliveryProcess />
+      <TechnologyEngagementModels />
+      <TechnologyTestimonialsPreCta testimonials={publishedMarketing.testimonials} />
+      <TechnologyFaqs />
+      <TechnologyEnquiryPanel />
+      <TechnologyCatalogCollapse
+        services={services.map((s) => ({
+          id: s.id,
+          slug: s.slug,
+          title: s.title,
+          fullDesc: s.fullDesc,
+          deliverables: s.deliverables,
+        }))}
+      />
+      </div>
+      <TechnologyStickyCtaBar />
     </main>
   );
 }

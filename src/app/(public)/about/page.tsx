@@ -5,6 +5,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
+import { AboutExtendedSections } from "@/components/about/AboutExtendedSections";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About Veyomint",
@@ -73,6 +74,8 @@ export default async function AboutPage() {
           </li>
         ))}
       </ol>
+
+      <AboutExtendedSections />
 
       <section className="mt-20 flex flex-col gap-6 border-t border-[var(--border-subtle)] pt-10 md:flex-row md:items-center md:justify-between">
         <div>

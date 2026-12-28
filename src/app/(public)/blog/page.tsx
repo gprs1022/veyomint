@@ -4,6 +4,7 @@ import { getPublishedBlogPosts } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { IndexRow } from "@/components/layout/IndexRow";
+import { estimateReadingMinutesFromText } from "@/lib/read-time";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Blog & Engineering Insights",
@@ -65,7 +66,7 @@ export default async function BlogListPage({
               description={post.excerpt}
               meta={
                 <p className="font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
-                  {post.category} · {post.readingTimeMinutes} min read
+                  {post.category} · {estimateReadingMinutesFromText(post.excerpt)} min read
                 </p>
               }
             />

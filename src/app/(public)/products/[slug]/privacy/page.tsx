@@ -59,9 +59,14 @@ export default async function ProductPrivacyPage({
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2 text-xs">
-        {policy.dataCollected.length === 0 && (
+        {policy.dataCollected.length === 0 && policy.thirdParties.length === 0 && (
           <span className="rounded-full bg-[var(--accent-creative-bg)] px-3 py-1 font-semibold text-[var(--accent-creative-ink)]">
             Zero Personal Data Collected
+          </span>
+        )}
+        {policy.dataCollected.length === 0 && policy.thirdParties.length > 0 && (
+          <span className="rounded-full border border-[var(--border-medium)] bg-[var(--bg-subtle)] px-3 py-1 font-semibold text-[var(--text-primary)]">
+            On-Device Core Processing • Third-Party SDKs Disclosed
           </span>
         )}
         {policy.coppaCompliant && (
@@ -81,9 +86,13 @@ export default async function ProductPrivacyPage({
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">
             1. Data Collection
           </h2>
-          {policy.dataCollected.length === 0 ? (
+          {policy.dataCollected.length === 0 && policy.thirdParties.length === 0 ? (
             <p className="mt-2">
               {product.name} does not collect, store, or transmit personal information, user identifiers, or device files to external servers.
+            </p>
+          ) : policy.dataCollected.length === 0 ? (
+            <p className="mt-2">
+              {product.name} keeps your user files and app progress locally on your device and does not upload them to Veyomint servers. However, third-party SDKs listed in Section 2 may collect device identifiers, IP address, or basic diagnostics as governed by their own privacy policies.
             </p>
           ) : (
             <ul className="mt-2 list-disc space-y-1 pl-5">

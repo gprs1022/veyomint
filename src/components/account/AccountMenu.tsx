@@ -33,7 +33,14 @@ function capabilitySubtitle(user: AccountMenuUser): string {
   return parts.join(" · ") || "Buyer";
 }
 
-export function AccountMenu({ user }: { user: AccountMenuUser }) {
+export function AccountMenu({
+  user,
+  extraLinks,
+}: {
+  user: AccountMenuUser;
+  /** Shown under a "Store" heading (e.g. verify license on Creative Store). */
+  extraLinks?: { href: string; label: string }[];
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -85,7 +92,8 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex h-9 max-w-[12rem] items-center gap-2 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+        aria-label={`Account menu for ${user.name}`}
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:w-auto sm:max-w-[12rem] sm:gap-2 sm:px-2.5"
       >
         <span
           aria-hidden="true"
@@ -94,7 +102,7 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
           {getNameInitials(user.name)}
         </span>
         <span className="hidden truncate sm:inline">{user.name.split(/\s+/)[0]}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -106,6 +114,25 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
             <span className="block truncate">{user.email}</span>
             <span className="mt-1 block truncate text-[10px]">{subtitle}</span>
           </p>
+          {extraLinks && extraLinks.length > 0 && (
+            <>
+              <p className="px-3.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Store
+              </p>
+              {extraLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  role="menuitem"
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                >
+                  <User className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              ))}
+            </>
+          )}
           {links.map((item, i) => {
             const showWorkHeader = item.section === "work" && (i === 0 || links[i - 1]?.section !== "work");
             return (

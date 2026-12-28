@@ -5,12 +5,20 @@
   "engines": {
     "node": ">=20 <23"
   },
+  "packageManager": "npm@11.6.1",
+  "trustedDependencies": [
+    "@prisma/client",
+    "@prisma/engines",
+    "esbuild",
+    "prisma"
+  ],
   "scripts": {
     "dev": "next dev",
-    "postinstall": "prisma generate",
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --if-empty && next build",
     "start": "next start",
+    "postinstall": "prisma generate",
+    "setup": "prisma migrate deploy && tsx --env-file-if-exists=.env prisma/seed.ts && tsx --env-file-if-exists=.env prisma/seed-store-samples.ts",
+    "check": "tsc --noEmit && eslint . && vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -20,6 +28,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "db:seed:store": "tsx --env-file-if-exists=.env prisma/seed-store-samples.ts",
+    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --if-empty && next build",
+    "perf:html-baseline": "node scripts/perf-html-baseline.mjs",
     "qa:smoke": "node --env-file-if-exists=.env scripts/qa-prod-smoke.mjs",
     "qa:account": "node --env-file-if-exists=.env scripts/qa-account-hub.mjs"
   },

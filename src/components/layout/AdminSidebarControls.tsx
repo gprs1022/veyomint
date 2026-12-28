@@ -3,8 +3,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
-
 export function AdminSidebarControls() {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
@@ -21,8 +19,7 @@ export function AdminSidebarControls() {
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 lg:mt-6">
-      <ThemeToggle />
+    <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-subtle)] pt-4 lg:mt-6">
       <button
         type="button"
         onClick={handleSignOut}

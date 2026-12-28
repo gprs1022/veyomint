@@ -5,6 +5,7 @@ import {
   AcademyAdminPortalClient,
   type AcademyAdminWorkspacePayload,
 } from "@/components/academy/AcademyAdminPortalClient";
+import { AdminPageHeader } from "@/components/admin/AdminDashboardUi";
 
 export const dynamic = "force-dynamic";
 
@@ -34,14 +35,13 @@ export default async function AcademyAdminPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{ctx.academy.name} — Operations Portal</h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Manage your assigned academy’s students, batches, courses, instructors, live schedules, fees, certificates, and support.
-        </p>
-      </div>
+    <>
+      <AdminPageHeader
+        label={ctx.academy.name}
+        title="Academy operations"
+        description="Students, batches, courses, instructors, live schedules, fees, certificates, and support."
+      />
       <AcademyAdminPortalClient initialData={initialData} />
-    </div>
+    </>
   );
 }

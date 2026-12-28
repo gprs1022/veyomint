@@ -1,12 +1,21 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { StoreAssetCategory } from "@prisma/client";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getStoreCategoryCounts, listPublishedStoreAssets } from "@/modules/store/store.repo";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 import { StoreAssetCard } from "@/components/store/StoreAssetCard";
 import { ShopSortSelect } from "@/components/store/ShopSortSelect";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Digital Asset Shop — Browse Rigs & Backgrounds",
+  description:
+    "Browse and filter commercial 2D/3D character rigs, PSD backgrounds, horror scenes, and creator bundles on Veyomint Creative Store.",
+  path: "/store/shop",
+});
 
 const ALL_CATEGORIES = Object.keys(STORE_CATEGORY_LABELS) as StoreAssetCategory[];
 
@@ -49,6 +58,8 @@ export default async function StoreShopPage({
   const countMap = new Map(categoryCounts.map((c) => [c.category, c.count]));
   const visibleCategories = ALL_CATEGORIES.filter((cat) => (countMap.get(cat) ?? 0) > 0 || cat === activeCategory);
   const hasFilters = Boolean(activeCategory || searchQuery || sort !== "recommended");
+  const totalCatalogCount = categoryCounts.reduce((sum, row) => sum + row.count, 0);
+  const catalogEmpty = totalCatalogCount === 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -119,7 +130,17 @@ export default async function StoreShopPage({
 
       {assets.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-muted)]">
-          No assets match your filter. <Link href="/store/shop" className="text-[var(--accent-tech-ink)] underline">Reset filters</Link>.
+          {catalogEmpty && !hasFilters ? (
+            <p>New creator assets are on the way. Check back soon or browse voice artists and script writers in the meantime.</p>
+          ) : (
+            <p>
+              No assets match your filters.{" "}
+              <Link href="/store/shop" className="font-semibold text-[var(--accent-tech-ink)] underline">
+                Reset filters
+              </Link>
+              .
+            </p>
+          )}
         </div>
       ) : (
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

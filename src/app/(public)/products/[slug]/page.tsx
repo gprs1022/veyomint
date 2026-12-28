@@ -149,7 +149,7 @@ export default async function ProductDetailPage({
                       alt={`${product.name} screenshot ${idx + 1}`}
                       fill
                       sizes="(max-width: 768px) 50vw, 240px"
-                      className="object-cover"
+                      className="object-contain bg-[var(--bg-canvas)] p-1"
                     />
                   </div>
                 ))}

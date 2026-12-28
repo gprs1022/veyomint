@@ -337,7 +337,7 @@ export function StoreCheckoutClient({
               role={couponMsg.isError ? "alert" : "status"}
               className={`mt-1.5 text-[11px] font-medium ${
                 couponMsg.isError
-                  ? "text-red-600 dark:text-red-400"
+                  ? "text-[var(--text-danger)]"
                   : "text-[var(--accent-creative-ink)]"
               }`}
             >
