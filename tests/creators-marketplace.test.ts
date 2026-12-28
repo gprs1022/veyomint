@@ -13,7 +13,7 @@ const row = (role: MarketplaceCreator["role"], id: string): MarketplaceCreator =
   turnaroundLabel: "t",
   avatarUrl: null,
   verified: true,
-  hireHref: "https://example.com",
+  hireHref: "/contact?studio=creative",
 });
 
 describe("filterMarketplaceCreators", () => {

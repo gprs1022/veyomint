@@ -43,6 +43,13 @@ npm run db:seed:store
 # Point at Neon Production first — copy `DATABASE_URL` from Vercel → Settings → Environment Variables:
 #   PowerShell: $env:DATABASE_URL="postgresql://…"; $env:DIRECT_URL=$env:DATABASE_URL; npm run db:seed:sync
 npm run db:seed:sync
+# Prod URL from `.env.production.local` (gitignored):
+npm run db:deploy:prod
+npm run db:seed:sync:prod
+
+# If Prisma says "Can't reach database server" but Vercel prod works: router DNS may not resolve `*.neon.tech`
+# (common on JioFiber). Test: `nslookup your-endpoint-pooler.region.aws.neon.tech 8.8.8.8` — if only Google DNS works,
+# set Windows Ethernet/Wi‑Fi DNS to 1.1.1.1 and 8.8.8.8, then retry. Or rely on Vercel `vercel-build` seed after merge.
 
 # Start dev server
 npm run dev

@@ -47,10 +47,28 @@ Seeds **6 verified portfolio-based sample Store Assets** (`VEY-HBG01`, `VEY-RIG0
 pnpm exec tsx prisma/seed-store-samples.ts
 ```
 
+Store card thumbnails use shipped art under `/marketing/creative/*` (from `assets/creative` → `public/marketing/creative`). Re-run `npm run db:seed:store` (local) or `npm run db:seed:store:prod` after changing `prisma/seed-store-samples.ts`.
+
 Replace sample download URLs with real `.zip` / `.FLA` / `.PSD` links inside `/admin/store` before promoting paid traffic.
 
 ---
 
-## 5. Contact Attribution
+## 5. Creator profile applications (voice / script)
+
+Public applications **do not** create `contact_inquiries` rows. They land in `creator_applications` (`CreatorApplication`) after optional profile photo upload.
+
+| Route | Purpose |
+|-------|---------|
+| `POST /api/store/creators/avatar` | JPEG/PNG/WebP ≤512KB → `media_assets` slug |
+| `POST /api/store/creators/apply` | JSON body + `avatarMediaSlug` → `PENDING` application |
+| `GET /api/admin/creator-applications` | Admin list (`requireAdmin`) |
+| `POST /api/admin/creator-applications/[id]/publish` | Creates `voice_artists` or `script_writers`, sets `PUBLISHED` |
+| `POST /api/admin/creator-applications/[id]/reject` | Sets `REJECTED` when still `PENDING` |
+
+UX: `/store/creators/apply` hub → `/store/voice-artists/apply` or `/store/script-writers/apply`. Admin **Creator profiles** tab publishes to `/store/creators`. **Contact** on cards → `/contact?studio=creative&inquiryType=hire_creator`.
+
+---
+
+## 6. Contact Attribution
 - **Technology Studio:** `+91 74711 78742` (`https://wa.me/917471178742`)
 - **Creator Studio & Store:** `+91 88158 28455` (`https://wa.me/918815828455`)

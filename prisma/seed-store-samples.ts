@@ -21,7 +21,7 @@ const STORE_ASSETS = [
     qualityLabel: "4K HD (3840x2160)",
     fileSizeLabel: "4K Layered Pack",
     itemCountLabel: "Horror Scene Pack",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/projects/scary-kaala-chakra.png",
+    thumbnailUrl: "/marketing/creative/crowned-king-faces-horned-beast.jpg",
     badgeText: "Flagship",
     featured: true,
     sortOrder: 1,
@@ -44,7 +44,7 @@ const STORE_ASSETS = [
     qualityLabel: "Vector / 4K Ready",
     fileSizeLabel: "Vector Rig Pack",
     itemCountLabel: "4 Poses",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-sadhu-4pose.png",
+    thumbnailUrl: "/marketing/creative/jungle-guru-and-boy-campfire.jpg",
     badgeText: "Bestseller",
     featured: true,
     sortOrder: 2,
@@ -67,7 +67,7 @@ const STORE_ASSETS = [
     qualityLabel: "Vector / 24 FPS",
     fileSizeLabel: "Vector Rig Pack",
     itemCountLabel: "Expression Rig",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-tantrik.png",
+    thumbnailUrl: "/marketing/creative/lanternlit-storyteller-banyan-tree.jpg",
     badgeText: "Horror",
     featured: true,
     sortOrder: 3,
@@ -91,7 +91,7 @@ const STORE_ASSETS = [
     qualityLabel: "Vector / 4K Ready",
     fileSizeLabel: "4-Character Pack",
     itemCountLabel: "4 Characters",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-heroine-saree.png",
+    thumbnailUrl: "/marketing/creative/indian-village-character-development-sheet.jpg",
     badgeText: "Best Value",
     featured: true,
     sortOrder: 4,
@@ -113,7 +113,7 @@ const STORE_ASSETS = [
     qualityLabel: "4K HD (3840x2160)",
     fileSizeLabel: "4K Layered Pack",
     itemCountLabel: "Palace Scene",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/projects/vidhi-ka-vidhan.png",
+    thumbnailUrl: "/marketing/creative/banyan-king-and-emerald-fate.jpg",
     badgeText: "Popular",
     featured: true,
     sortOrder: 5,
@@ -135,7 +135,7 @@ const STORE_ASSETS = [
     qualityLabel: "24 FPS Loop",
     fileSizeLabel: "Template Pack",
     itemCountLabel: "8 Frames",
-    thumbnailUrl: "https://sandeepsinghs.netlify.app/images/characters/char-run-cycle.png",
+    thumbnailUrl: "/marketing/creative/three-indian-animated-worlds.png",
     badgeText: "Starter",
     featured: true,
     sortOrder: 6,
@@ -167,15 +167,16 @@ export async function seedStoreSamples() {
   console.log(`Updated ${STORE_ASSETS.length} store assets + LAUNCH20 coupon.`);
 }
 
-async function main() {
-  await seedStoreSamples();
-}
+const isDirectCliRun =
+  typeof process.argv[1] === "string" && process.argv[1].replace(/\\/g, "/").endsWith("seed-store-samples.ts");
 
-main()
-  .catch((err) => {
-    console.error("Failed to seed store samples:", err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (isDirectCliRun) {
+  seedStoreSamples()
+    .catch((err) => {
+      console.error("Failed to seed store samples:", err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

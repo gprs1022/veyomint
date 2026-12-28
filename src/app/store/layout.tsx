@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { getCurrentSession } from "@/lib/auth/session";
 import { buildAccountMenuUser } from "@/lib/auth/account-menu-user";
 import { getActivePromoBannerCoupon } from "@/modules/store/store.repo";
-import { StoreCartProvider } from "@/components/store/StoreCartProvider";
-import { StoreFooter, StoreHeader } from "@/components/store/StoreShell";
+import { StoreLayoutClient } from "@/components/store/StoreLayoutClient";
 
 export const metadata: Metadata = {
   title: {
@@ -21,19 +20,15 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   ]);
   const user = session ? await buildAccountMenuUser(session) : null;
   return (
-    <StoreCartProvider>
-      <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <StoreHeader
-          user={user}
-          promoCoupon={
-            promoCoupon
-              ? { code: promoCoupon.code, description: promoCoupon.description }
-              : null
-          }
-        />
-        <main className="flex-1">{children}</main>
-        <StoreFooter />
-      </div>
-    </StoreCartProvider>
+    <StoreLayoutClient
+      user={user}
+      promoCoupon={
+        promoCoupon
+          ? { code: promoCoupon.code, description: promoCoupon.description }
+          : null
+      }
+    >
+      {children}
+    </StoreLayoutClient>
   );
 }

@@ -285,6 +285,7 @@ model User {
   reviewedApplications  RoleApplication[]      @relation("RoleApplicationReviewer")
   voiceArtistProfile    VoiceArtist?           @relation("VoiceArtistUser")
   scriptWriterProfile   ScriptWriter?          @relation("ScriptWriterUser")
+  creatorApplications   CreatorApplication[]
 
   @@index([role, isActive], map: "idx_users_role_active")
   @@index([academyId, role], map: "idx_users_academy_role")
@@ -1369,6 +1370,51 @@ model StoreReview {
   @@map("store_reviews")
 }
 
+enum CreatorApplicationRole {
+  VOICE_ARTIST
+  SCRIPT_WRITER
+
+  @@map("creator_application_role")
+}
+
+enum CreatorApplicationStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+
+  @@map("creator_application_status")
+}
+
+model CreatorApplication {
+  id               String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleType         CreatorApplicationRole   @map("role_type")
+  status           CreatorApplicationStatus @default(PENDING)
+  name             String
+  email            String                   @db.Citext
+  phone            String
+  languages        String
+  stylesOrGenres   String                   @map("styles_or_genres")
+  expectedRate     String                   @map("expected_rate")
+  rateMinor        Int?                     @map("rate_minor")
+  sampleUrl        String                   @map("sample_url")
+  portfolioUrl     String?                  @map("portfolio_url")
+  bio              String
+  avatarMediaSlug  String                   @map("avatar_media_slug")
+  userId           String?                  @map("user_id") @db.Uuid
+  voiceArtistId    String?                  @map("voice_artist_id") @db.Uuid
+  scriptWriterId   String?                  @map("script_writer_id") @db.Uuid
+  reviewedAt       DateTime?                @map("reviewed_at") @db.Timestamptz
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  voiceArtist  VoiceArtist?  @relation(fields: [voiceArtistId], references: [id], onDelete: SetNull)
+  scriptWriter ScriptWriter? @relation(fields: [scriptWriterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)], map: "idx_creator_applications_status_created")
+  @@map("creator_applications")
+}
+
 model VoiceArtist {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId         String?  @unique @map("user_id") @db.Uuid
@@ -1390,7 +1436,8 @@ model VoiceArtist {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  user User? @relation("VoiceArtistUser", fields: [userId], references: [id], onDelete: SetNull)
+  user                 User?                @relation("VoiceArtistUser", fields: [userId], references: [id], onDelete: SetNull)
+  creatorApplications  CreatorApplication[]
 
   @@index([isActive, sortOrder], map: "idx_voice_artists_active")
   @@map("voice_artists")
@@ -1414,7 +1461,8 @@ model ScriptWriter {
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  user User? @relation("ScriptWriterUser", fields: [userId], references: [id], onDelete: SetNull)
+  user                User?                @relation("ScriptWriterUser", fields: [userId], references: [id], onDelete: SetNull)
+  creatorApplications CreatorApplication[]
 
   @@index([isActive, sortOrder], map: "idx_script_writers_active")
   @@map("script_writers")

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeCheck, ExternalLink } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import {
   CREATOR_ROLE_FILTERS,
   type CreatorRoleFilter,
@@ -53,7 +53,7 @@ export function CreatorsMarketplaceClient({
           </p>
         </div>
         <Link
-          href="/store/voice-artists/apply"
+          href="/store/creators/apply"
           className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
         >
           Join our team
@@ -131,8 +131,8 @@ export function CreatorsMarketplaceClient({
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">{creator.roleLabel}</p>
-                  <p className="mt-3 line-clamp-2 text-sm text-[var(--text-secondary)]">{creator.niche}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{creator.roleLabel}</p>
+                  <p className="mt-2 line-clamp-2 text-xs text-[var(--text-muted)]">{creator.niche}</p>
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
                     <div>
                       <dt className="text-[var(--text-muted)]">Rate</dt>
@@ -148,15 +148,12 @@ export function CreatorsMarketplaceClient({
                   {creator.sampleHref && (
                     <audio controls preload="none" src={creator.sampleHref} className="mt-4 w-full" />
                   )}
-                  <a
+                  <Link
                     href={creator.hireHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
+                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--text-primary)]"
                   >
-                    Hire via Veyomint
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                    Contact
+                  </Link>
                 </div>
               </article>
             </li>

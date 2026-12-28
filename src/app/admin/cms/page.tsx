@@ -1,3 +1,4 @@
+import { CreatorApplicationStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   brandSettingsSchema,
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCmsPage() {
   const [
     inquiries,
+    creatorApplications,
     jobApplications,
     settingsRows,
     services,
@@ -23,6 +25,11 @@ export default async function AdminCmsPage() {
   ] = process.env.DATABASE_URL
     ? await Promise.all([
         prisma.contactInquiry.findMany({
+          where: {
+            inquiryType: {
+              notIn: ["voice_artist_application", "script_writer_application"],
+            },
+          },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: 30,
           select: {
@@ -32,6 +39,27 @@ export default async function AdminCmsPage() {
             inquiryType: true,
             message: true,
             status: true,
+            createdAt: true,
+          },
+        }),
+        prisma.creatorApplication.findMany({
+          where: { status: CreatorApplicationStatus.PENDING },
+          orderBy: [{ createdAt: "desc" }],
+          take: 30,
+          select: {
+            id: true,
+            roleType: true,
+            status: true,
+            name: true,
+            email: true,
+            phone: true,
+            languages: true,
+            stylesOrGenres: true,
+            expectedRate: true,
+            sampleUrl: true,
+            portfolioUrl: true,
+            bio: true,
+            avatarMediaSlug: true,
             createdAt: true,
           },
         }),
@@ -61,7 +89,7 @@ export default async function AdminCmsPage() {
         prisma.jobPosting.count(),
         prisma.faq.count(),
       ])
-    : [[], [], [], 0, 0, 0, 0, 0, 0, 0];
+    : [[], [], [], [], 0, 0, 0, 0, 0, 0, 0];
 
   const settingsMap = new Map(settingsRows.map((row) => [row.key, row.value]));
 
@@ -75,6 +103,10 @@ export default async function AdminCmsPage() {
       </div>
       <AdminCmsClient
         inquiries={inquiries.map((i) => ({ ...i, createdAt: i.createdAt.toISOString() }))}
+        creatorApplications={creatorApplications.map((a) => ({
+          ...a,
+          createdAt: a.createdAt.toISOString(),
+        }))}
         jobApplications={jobApplications.map((a) => ({
           ...a,
           createdAt: a.createdAt.toISOString(),
