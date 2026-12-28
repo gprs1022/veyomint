@@ -30,22 +30,25 @@ Practical runbook for running, verifying, deploying, and troubleshooting **Veyom
 ## 2. Local Development & Verification Commands
 
 ```powershell
-# Install & generate Prisma client
-pnpm install
-pnpm exec prisma migrate deploy
-pnpm exec prisma generate
+# Install (postinstall runs prisma generate)
+npm install
 
-# Seed base platform + starter Store assets (local only)
-pnpm run db:seed
-pnpm exec tsx prisma/seed-store-samples.ts
+# First-time DB (migrations + seeds)
+npm run setup
 
 # Start dev server
-pnpm run dev
+npm run dev
 
 # Full quality gate (must pass before pushing to main)
-pnpm exec tsc --noEmit
-pnpm run lint
-pnpm run test
+npm run check
+
+# Production compile (stop next dev first if Prisma EPERM on Windows)
+npx prisma migrate status
+npx next build
+
+# Optional HTML timing baseline (requires next start in another terminal)
+npm run start
+npm run perf:html-baseline
 ```
 
 ---
@@ -88,12 +91,12 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
    - `DIRECT_URL` — Neon **direct** connection string (required for `prisma migrate deploy` in build)  
    - `AUTH_COOKIE_DOMAIN` = `.veyomint.com` (store + main SSO)  
    - `RESEND_API_KEY`, `EMAIL_FROM`, Razorpay live keys as applicable  
-3. **Build** uses [`vercel.json`](../vercel.json) → `pnpm run vercel-build`:  
+3. **Build** uses [`vercel.json`](../vercel.json) → `npm run vercel-build`:  
    `prisma generate` → **`migrate deploy`** (applies `0007` capability tables + backfill) → `seed --if-empty` (skips base seed on existing DB; still syncs QA users per seed rules) → `next build`.
 4. After deploy succeeds, verify:  
    ```powershell
    $env:QA_BASE_URL='https://veyomint.com'
-   pnpm qa:smoke
+   npm run qa:smoke
    ```  
    Expect: `GET /account` → **307** (not 404), register UX **FINAL_interests+optional_roles**, `GET /api/super-admin/users` (anon) → **401** (not 404).
 5. **Preview deployments:** use Neon branch or staging DB; set `SEED_DEV_ROLE_USERS=1` only if you intentionally want QA `@veyomint.local` users on that database.
@@ -116,4 +119,4 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
 | `store.veyomint.com` RSC prefetch `404` on `/academy` / `/services` / `/contact` | Hostname middleware rewrites un-listed paths to `/store/*` | Keep shared prefixes in `STORE_PASSTHROUGH_PREFIXES` and use `<Link prefetch={false}>` |
 | Razorpay webhook returns `401` | `RAZORPAY_WEBHOOK_SECRET` missing or mismatched | Match exact secret between Razorpay Dashboard & Vercel Production env |
 | Rotating default admin password | Seed account uses `ChangeMeImmediately!2026` | Update via `/academy/profile` after first login |
-| Role-wise QA logins (local) | — | [15-LOCAL-DEV-ROLE-CREDENTIALS.md](./15-LOCAL-DEV-ROLE-CREDENTIALS.md); run `pnpm db:seed` |
+| Role-wise QA logins (local) | — | [15-LOCAL-DEV-ROLE-CREDENTIALS.md](./15-LOCAL-DEV-ROLE-CREDENTIALS.md); run `npm run db:seed` |

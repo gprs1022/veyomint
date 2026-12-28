@@ -32,7 +32,7 @@ All `/api/*` JSON Route Handlers return deterministic shapes and HTTP status cod
 | :--- | :--- | :--- | :--- |
 | `GET /api/health/live` | Public | Process liveness probe (zero DB dependency) | Returns `200 { ok: true }` |
 | `GET /api/health/ready` | Public | Readiness probe (`SELECT 1` with 2s timeout) | Returns `503` if PostgreSQL unreachable |
-| `POST /api/inquiries` | Public (3 req / 10 min / IP) | Persist lead in `contact_inquiries` + enqueue `SEND_INQUIRY_ALERT` in `outbox_jobs` | Zod (`name`, `email`, `inquiryType`, `message`) + hidden honeypot field |
+| `POST /api/inquiries` | Public (3 req / 10 min / IP) | Persist lead in `contact_inquiries` + enqueue `SEND_INQUIRY_ALERT` in `outbox_jobs` | Zod (`name`, `email`, `inquiryType`, `message`) + hidden honeypot field; optional `metadata` keys for animation wizard: `creativeProjectType`, `youtubePackageId`, `preferredContact`, `creativeBrief` (≤4KB JSON) — see `inquiryMetadataSchema` |
 | `POST /api/careers/[slug]/apply` | Public (3 req / 10 min / IP) | Submit job application for `PUBLISHED` job | Zod + `UNIQUE(job_id, applicant_email)` returns `409 CONFLICT` cleanly |
 
 ---

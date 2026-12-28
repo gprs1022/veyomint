@@ -1,7 +1,6 @@
-import { PublishStatus } from "@prisma/client";
-import { prisma } from "@/lib/db";
 import { getCurrentSession } from "@/lib/auth/session";
 import { buildAccountMenuUser } from "@/lib/auth/account-menu-user";
+import { getHeaderNavProducts } from "@/modules/cms/cms.repo";
 import { HeaderNav, type NavProductItem, type NavUser } from "@/components/layout/HeaderNav";
 
 async function loadHeaderContext(): Promise<{
@@ -13,15 +12,7 @@ async function loadHeaderContext(): Promise<{
   }
 
   try {
-    const [session, products] = await Promise.all([
-      getCurrentSession(),
-      prisma.product.findMany({
-        where: { status: PublishStatus.PUBLISHED },
-        orderBy: { sortOrder: "asc" },
-        take: 4,
-        select: { slug: true, name: true },
-      }),
-    ]);
+    const [session, products] = await Promise.all([getCurrentSession(), getHeaderNavProducts()]);
 
     const user: NavUser | null = session ? await buildAccountMenuUser(session) : null;
 

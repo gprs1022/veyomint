@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { Award, MessagesSquare, Video } from "lucide-react";
+import { AUTH_VISUALS } from "@/modules/auth/auth.visuals";
 
 const POINTS = [
   { icon: Video, text: "Live and recorded classes for every batch" },
@@ -27,12 +28,12 @@ export function AuthShell({
     <main className="mx-auto grid min-h-[calc(100dvh-73px)] max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-14">
       <aside className="relative hidden overflow-hidden rounded-[2rem] border border-[var(--border-subtle)] lg:block">
         <Image
-          src="/creative/projects/jadui-beej.jpg"
+          src={AUTH_VISUALS.academyAside}
           alt=""
           fill
           priority
           sizes="640px"
-          className="hero-photo object-cover"
+          className="hero-photo object-cover object-[50%_22%]"
         />
         <div aria-hidden="true" className="auth-shell__scrim absolute inset-0" />
         <div className="absolute inset-x-0 bottom-0 p-10">

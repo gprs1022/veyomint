@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import {
+  AdminFeedbackBanner,
+  AdminStatCard,
+  AdminTabBar,
+} from "@/components/admin/AdminDashboardUi";
 
 type TabId = "overview" | "students" | "batches" | "lms" | "operations";
 
@@ -266,68 +271,45 @@ export function AcademyAdminPortalClient({
     }
   }
 
-  return (
-    <div className="space-y-6">
-      {feedback && (
-        <div role="status" className="rounded-xl border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] p-3 text-sm text-[var(--accent-creative-ink)]">
-          {feedback}
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-[var(--text-primary)]">
-          {error}
-        </div>
-      )}
+  const ACADEMY_TABS = [
+    { id: "overview" as const, label: "Overview" },
+    { id: "students" as const, label: "Students" },
+    { id: "batches" as const, label: "Batches & classes" },
+    { id: "lms" as const, label: "Materials" },
+    { id: "operations" as const, label: "Fees & support" },
+  ];
 
-      {/* Metrics Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {[
-          { label: "Students", value: String(data.metrics.studentCount) },
-          { label: "Courses", value: String(data.metrics.courseCount) },
-          { label: "Active Batches", value: String(data.metrics.batchCount) },
-          { label: "Enrollments", value: String(data.metrics.activeEnrollments) },
-          { label: "Academy Revenue", value: formatMinorCurrency(data.metrics.paidRevenueMinor, "INR") },
-        ].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <p className="text-[11px] uppercase text-[var(--text-muted)]">{card.label}</p>
-            <p className="mt-1 font-[var(--font-jetbrains-mono)] text-xl font-bold">{card.value}</p>
-          </div>
-        ))}
+  return (
+    <div className="space-y-8">
+      {feedback ? <AdminFeedbackBanner kind="success" message={feedback} /> : null}
+      {error ? <AdminFeedbackBanner kind="error" message={error} /> : null}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <AdminStatCard label="Students" value={String(data.metrics.studentCount)} icon="users" />
+        <AdminStatCard label="Courses" value={String(data.metrics.courseCount)} icon="book" tone="creative" />
+        <AdminStatCard label="Active batches" value={String(data.metrics.batchCount)} icon="layers" tone="tech" />
+        <AdminStatCard
+          label="Enrollments"
+          value={String(data.metrics.activeEnrollments)}
+          icon="graduation"
+          tone="creative"
+        />
+        <AdminStatCard
+          label="Academy revenue"
+          value={formatMinorCurrency(data.metrics.paidRevenueMinor, "INR")}
+          icon="coins"
+          tone="creative"
+        />
       </div>
 
-      {/* Tabs & Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: "overview", label: "Overview & Branding" },
-              { id: "students", label: "Students & Assignments" },
-              { id: "batches", label: "Batches, Teachers & Classes" },
-              { id: "lms", label: "Materials & Certificates" },
-              { id: "operations", label: "Fees, Notices & Support" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                tab === item.id
-                  ? "bg-[var(--accent-creative)] text-[var(--text-inverse)]"
-                  : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AdminTabBar tabs={ACADEMY_TABS} active={tab} onChange={setTab} />
         <a
           href="/api/academy-admin/reports"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          Export Enrollments CSV
+          Export enrollments CSV
         </a>
       </div>
 
@@ -540,7 +522,11 @@ export function AcademyAdminPortalClient({
                 </select>
                 <select value={sessionForm.batchId} onChange={(e) => setSessionForm((p) => ({ ...p, batchId: e.target.value }))} className={INPUT_CLASS}>
                   <option value="">All Batches</option>
-                  {data.batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  {data.batches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.course.title} — {b.name}
+                    </option>
+                  ))}
                 </select>
                 <input type="text" required placeholder="Session Title" value={sessionForm.title} onChange={(e) => setSessionForm((p) => ({ ...p, title: e.target.value }))} className={INPUT_CLASS} />
                 <input type="datetime-local" required value={sessionForm.startsAt} onChange={(e) => setSessionForm((p) => ({ ...p, startsAt: e.target.value }))} className={INPUT_CLASS} />

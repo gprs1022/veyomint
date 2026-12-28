@@ -13,10 +13,12 @@ import {
   UserCog,
 } from "lucide-react";
 import { CardArrow } from "@/components/home/SectionHeading";
-import { RollingText } from "@/components/motion/MotionPrimitives";
+import { RollingText } from "@/components/motion/RollingText";
 import { requireUser } from "@/lib/auth/guards";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { getStudentPortalOverview } from "@/modules/academy/academy.repo";
+import { getAcademyCourseCover } from "@/modules/academy/academy-course.marketing";
+import { AdminStatCard } from "@/components/admin/AdminDashboardUi";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +45,9 @@ export default async function AcademyDashboardPage() {
     { href: "/store/account", icon: Download, label: "Store downloads", badge: 0 },
   ];
   const stats = [
-    { label: "Enrolled courses", value: enrollments.length },
-    { label: "Pending invoices", value: pendingInvoices },
-    { label: "Announcements", value: announcements.length },
+    { label: "Enrolled courses", value: String(enrollments.length), icon: "book" as const, tone: "creative" as const },
+    { label: "Pending invoices", value: String(pendingInvoices), icon: "rupee" as const, tone: "tech" as const },
+    { label: "Announcements", value: String(announcements.length), icon: "bell" as const, tone: "neutral" as const },
   ];
 
   return (
@@ -75,16 +77,11 @@ export default async function AcademyDashboardPage() {
 
       {/* Overview */}
       <div className="mt-12 grid gap-4 lg:grid-cols-12">
-        <dl className="grid grid-cols-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-7">
+        <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
           {stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse border-l border-[var(--border-subtle)] p-5 first:border-l-0 sm:p-6">
-              <dt className="mt-1 text-sm text-[var(--text-muted)]">{s.label}</dt>
-              <dd className="text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-4xl">
-                {s.value}
-              </dd>
-            </div>
+            <AdminStatCard key={s.label} label={s.label} value={s.value} icon={s.icon} tone={s.tone} />
           ))}
-        </dl>
+        </div>
         <nav aria-label="Account shortcuts" className="grid gap-2 lg:col-span-5">
           {quickLinks.map((q) => (
             <Link
@@ -142,15 +139,16 @@ export default async function AcademyDashboardPage() {
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {enrollments.map(({ id, academy, batch, course }) => {
               const lessonCount = course.modules.reduce((acc, m) => acc + m._count.lessons, 0);
+              const coverSrc = getAcademyCourseCover(course.slug, course.thumbnailUrl);
               return (
                 <article
                   key={id}
                   className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-medium)]"
                 >
-                  {course.thumbnailUrl && (
+                  {coverSrc && (
                     <div className="relative aspect-[2/1] overflow-hidden border-b border-[var(--border-subtle)]">
                       <Image
-                        src={course.thumbnailUrl}
+                        src={coverSrc}
                         alt=""
                         fill
                         sizes="(max-width: 768px) 100vw, 640px"

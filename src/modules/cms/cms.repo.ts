@@ -6,6 +6,8 @@ import {
   caseStudySchema,
   contactSettingsSchema,
   creativeShowcaseSchema,
+  marketingTrustSchema,
+  type MarketingStudioFilter,
   privacyPolicySchema,
   productFaqSchema,
   socialLinksSchema,
@@ -13,6 +15,10 @@ import {
   teamAchievementsSchema,
   teamExperienceSchema,
 } from "@/modules/cms/cms.types";
+import {
+  resolveActiveAvailabilityLabel,
+  technologyStudioSettingSchema,
+} from "@/modules/technology/technology-availability";
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL);
 
@@ -38,6 +44,68 @@ export const getBrandAndContactSettings = unstable_cache(
   },
   ["cms-settings"],
   { tags: ["cms:settings", "cms:home"], revalidate: 300 },
+);
+
+function studioMatches(filter: MarketingStudioFilter, studio?: "TECHNOLOGY" | "CREATIVE") {
+  if (!studio) return true;
+  return filter === "BOTH" || filter === studio;
+}
+
+export type PublishedMarketingTrust = {
+  clientLogos: ReturnType<typeof marketingTrustSchema.parse>["clientLogos"];
+  metrics: ReturnType<typeof marketingTrustSchema.parse>["metrics"];
+  testimonials: ReturnType<typeof marketingTrustSchema.parse>["testimonials"];
+};
+
+export function selectPublishedMarketingTrust(
+  data: ReturnType<typeof marketingTrustSchema.parse>,
+  studio?: "TECHNOLOGY" | "CREATIVE",
+): PublishedMarketingTrust {
+  const published = PublishStatus.PUBLISHED;
+  const byOrder = <T extends { displayOrder: number }>(a: T, b: T) => a.displayOrder - b.displayOrder;
+
+  return {
+    clientLogos: data.clientLogos
+      .filter((row) => row.status === published && studioMatches(row.studio, studio))
+      .sort(byOrder),
+    metrics: data.metrics
+      .filter((row) => row.status === published && studioMatches(row.studio, studio))
+      .sort(byOrder),
+    testimonials: data.testimonials
+      .filter((row) => row.status === published && studioMatches(row.studio, studio))
+      .sort(byOrder),
+  };
+}
+
+export const getMarketingTrustSettings = unstable_cache(
+  async () => {
+    if (!hasDatabase()) {
+      return marketingTrustSchema.parse({});
+    }
+    const row = await prisma.siteSetting.findUnique({
+      where: { key: "marketing_trust" },
+      select: { value: true },
+    });
+    return marketingTrustSchema.parse(row?.value ?? {});
+  },
+  ["cms-marketing-trust"],
+  { tags: ["cms:settings", "cms:home", "cms:marketing"], revalidate: 300 },
+);
+
+export const getTechnologyStudioSettings = unstable_cache(
+  async () => {
+    if (!hasDatabase()) {
+      return { availabilityLabel: null as string | null };
+    }
+    const row = await prisma.siteSetting.findUnique({
+      where: { key: "technology_studio" },
+      select: { value: true },
+    });
+    const parsed = technologyStudioSettingSchema.parse(row?.value ?? {});
+    return { availabilityLabel: resolveActiveAvailabilityLabel(parsed) };
+  },
+  ["cms-technology-studio"],
+  { tags: ["cms:settings", "cms:marketing"], revalidate: 300 },
 );
 
 export const getCreativeShowcaseSettings = unstable_cache(
@@ -130,6 +198,21 @@ export const getPublishedServiceBySlug = unstable_cache(
   },
   ["cms-service-by-slug"],
   { tags: ["cms:services"], revalidate: 300 },
+);
+
+/** Slim nav list — cached separately from full product catalog reads. */
+export const getHeaderNavProducts = unstable_cache(
+  async () => {
+    if (!hasDatabase()) return [];
+    return prisma.product.findMany({
+      where: { status: PublishStatus.PUBLISHED },
+      orderBy: { sortOrder: "asc" },
+      take: 4,
+      select: { slug: true, name: true },
+    });
+  },
+  ["cms-header-nav-products"],
+  { tags: ["cms:products", "cms:home"], revalidate: 300 },
 );
 
 export const getPublishedProducts = unstable_cache(

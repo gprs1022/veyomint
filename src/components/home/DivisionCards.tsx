@@ -53,11 +53,11 @@ export function DivisionCards({ divisions }: { divisions: Division[] }) {
             <span className="font-[var(--font-jetbrains-mono)] text-xs text-[var(--text-muted)]">
               {d.num}
             </span>
-            <h3 className="mt-3 text-2xl tracking-[-0.02em] text-[var(--text-primary)]">
+            <h2 className="mt-3 text-2xl tracking-[-0.02em] text-[var(--text-primary)]">
               <Link href={d.href} className="after:absolute after:inset-0">
                 {d.name}
               </Link>
-            </h3>
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{d.summary}</p>
 
             {d.links.length > 0 && (

@@ -355,7 +355,7 @@ export function CmsCollectionEditor({
                 ? "Saving..."
                 : editingId
                   ? `Save Changes (${config.label})`
-                  : `Create Entry (${config.label})`}
+                  : `Create ${config.label}`}
             </button>
           </div>
         </form>

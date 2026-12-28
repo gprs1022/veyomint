@@ -22,12 +22,16 @@ export async function submitContactInquiry(
     };
   }
 
+  const normalizedEmail =
+    input.email?.trim().toLowerCase() ||
+    `phone-only+${(input.phone ?? "").replace(/\D/g, "") || "unknown"}@inquiries.veyomint.com`;
+
   const created = await prisma.$transaction(async (tx) => {
     const inquiry = await tx.contactInquiry.create({
       data: {
         userId: opts?.userId ?? null,
         name: input.name,
-        email: input.email,
+        email: normalizedEmail,
         phone: input.phone ? input.phone : null,
         inquiryType: input.inquiryType,
         budgetTier: input.budgetTier ? input.budgetTier : null,
@@ -46,7 +50,7 @@ export async function submitContactInquiry(
         payload: {
           inquiryId: inquiry.id,
           name: input.name,
-          email: input.email,
+          email: normalizedEmail,
           inquiryType: input.inquiryType,
           budgetTier: input.budgetTier ?? null,
           metadata: input.metadata ?? {},

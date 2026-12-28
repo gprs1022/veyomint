@@ -180,7 +180,7 @@ export const upsertFaqSchema = z.object({
 });
 
 export const updateSiteSettingSchema = z.object({
-  key: z.enum(["brand", "contact", "academy_settings", "creative_showcase"]),
+  key: z.enum(["brand", "contact", "academy_settings", "creative_showcase", "marketing_trust"]),
   value: z.record(z.unknown()),
 });
 

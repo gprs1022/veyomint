@@ -6,11 +6,33 @@
 
 ---
 
+## Local development
+
+Copy [`.env.example`](./.env.example) to `.env`, set `DATABASE_URL` and `DIRECT_URL`, then:
+
+```bash
+npm install
+npm run setup    # migrations + seed (first time, or after pulling new migrations)
+npm run dev      # http://localhost:3000
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Next.js dev server |
+| `npm run setup` | Apply migrations and seed local data |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run check` | Typecheck, lint, and unit tests |
+| `npm run db:migrate` | Create/apply migrations while changing the schema |
+
+Lockfile: **`package-lock.json`** (use `npm ci` in CI/Vercel for reproducible installs). If you previously used pnpm, stop any running dev server, delete `node_modules`, then run `npm install` again (Windows may lock Prisma’s query engine until the process exits).
+
+---
+
 ## Deploy (Vercel + Neon)
 
 1. Set **Production** env: `DATABASE_URL` (pooled), **`DIRECT_URL`** (direct — required for migrations), `AUTH_COOKIE_DOMAIN=.veyomint.com`, secrets per [docs/13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md](./docs/13-ENVIRONMENT-DEPLOYMENT-AND-RUNBOOK.md).  
-2. Push to `main` — Vercel runs `pnpm run vercel-build` (`migrate deploy` through **`0007`**, then `next build`).  
-3. Verify: `QA_BASE_URL=https://veyomint.com pnpm qa:smoke`
+2. Push to `main` — Vercel runs `npm run vercel-build` (`migrate deploy` through **`0007`**, then `next build`).  
+3. Verify: `QA_BASE_URL=https://veyomint.com npm run qa:smoke`
 
 ---
 

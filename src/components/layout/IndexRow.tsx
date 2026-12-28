@@ -14,6 +14,7 @@ export function IndexRow({
   description,
   meta,
   children,
+  titleAs: TitleTag = "h3",
 }: {
   index: number;
   href: string;
@@ -21,6 +22,7 @@ export function IndexRow({
   description?: string | null;
   meta?: ReactNode;
   children?: ReactNode;
+  titleAs?: "h2" | "h3";
 }) {
   return (
     <li className="group relative border-b border-[var(--border-subtle)] first:border-t">
@@ -29,11 +31,11 @@ export function IndexRow({
           {String(index + 1).padStart(2, "0")}
         </span>
         <div className="min-w-0">
-          <h3 className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] transition-transform duration-300 group-hover:translate-x-1 sm:text-2xl">
+          <TitleTag className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] transition-transform duration-300 group-hover:translate-x-1 sm:text-2xl">
             <Link href={href} className="after:absolute after:inset-0">
               {title}
             </Link>
-          </h3>
+          </TitleTag>
           {description && (
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
               {description}

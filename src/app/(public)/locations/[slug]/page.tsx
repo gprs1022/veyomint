@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, MapPin } from "lucide-react";
+import { formatLocationEyebrow } from "@/lib/location-eyebrow";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildFaqPageJsonLd, buildServiceJsonLd } from "@/lib/seo/schema";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -73,7 +74,7 @@ export default async function LocationDetailPage({
       <div className="max-w-3xl">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent-tech-ink)]">
           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-          {loc.city} • {loc.region}
+          {formatLocationEyebrow(loc.city, loc.region)}
         </p>
         <h1 className="mt-2 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">{loc.h1}</h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">

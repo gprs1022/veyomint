@@ -45,6 +45,8 @@ export default async function AdminAcademyPage() {
             passcode: true,
             recordingUrl: true,
             status: true,
+            course: { select: { title: true } },
+            batch: { select: { name: true, code: true } },
           },
         }),
         prisma.enrollment.findMany({

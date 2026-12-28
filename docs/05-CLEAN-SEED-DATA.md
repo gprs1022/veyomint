@@ -83,17 +83,19 @@ This document defines the **verified, de-duplicated, anti-slop seed dataset** to
 Marked as starter seed data so Pradeep can edit pricing, schedules, WhatsApp/Telegram invite URLs, and live class links directly from `/admin/academy`:
 
 1. **`2d-character-animation-fundamentals`**
+   - **Thumbnail:** `/marketing/academy/course-2d-cover.jpg` (canonical marketing art; UI also resolves via `getAcademyCourseCover`)
    - **Title:** 2D Character Animation & Storytelling Mastery
    - **Level:** Beginner to Intermediate | **Duration:** 8 Weeks • Live + Recorded
    - **Schedule Summary:** Mon, Wed, Fri • 8:00 PM IST
-   - **Instructor:** Pradeep Singh (`ToonAcharya`)
+   - **Instructor:** Sandeep Singh (`ToonAcharya`)
    - **Starter Modules:** Storyboarding & Timing -> Character Rigging -> Lip Sync & Acting -> Sound Design & Final Export
    - **Post-Purchase Deliverables:** WhatsApp Community + Telegram Community + Regular Live Classes & Replays
 
 2. **`3d-blender-creator-studio`**
+   - **Thumbnail:** `/marketing/academy/course-3d-cover.jpg`
    - **Title:** 3D Animation Pipeline with Blender for Creators
    - **Level:** Beginner to Intermediate | **Duration:** 10 Weeks • Live + Recorded
    - **Schedule Summary:** Tue, Thu, Sat • 8:00 PM IST
-   - **Instructor:** Pradeep Singh (`ToonAcharya`)
+   - **Instructor:** Sandeep Singh (`ToonAcharya`)
    - **Starter Modules:** Blender Modeling & Staging -> Character Rigging & Keyframing -> Lighting & Camera -> Compositing & YouTube Packaging
    - **Post-Purchase Deliverables:** WhatsApp Community + Telegram Community + Regular Live Classes & Replays

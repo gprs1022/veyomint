@@ -3,19 +3,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, Menu, MessageSquare, ShoppingBag, X } from "lucide-react";
+import { Check, Copy, Menu, MessageSquare, ShoppingBag, X } from "lucide-react";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { STORE_MOBILE_NAV_GROUPS, StoreDesktopNav } from "@/components/store/StoreNavMenus";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
 
-const STORE_LINKS = [
-  { href: "/store/shop", label: "Shop" },
-  { href: "/store/voice-artists", label: "Voice Artists" },
-  { href: "/store/script-writers", label: "Script Writers" },
-  { href: "/store/services", label: "Rate Card" },
-  { href: "/store/verify-license", label: "Verify License" },
-  { href: "/store/account", label: "My Downloads" },
-];
+const STORE_ACCOUNT_LINKS = [
+  { href: "/store/verify-license", label: "Verify license" },
+  { href: "/store/account", label: "My store downloads" },
+] as const;
 
 export function StoreHeader({
   promoCoupon,
@@ -84,38 +80,11 @@ export function StoreHeader({
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Store navigation" className="hidden items-center gap-5 text-xs font-medium text-[var(--text-secondary)] md:flex">
-          {STORE_LINKS.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-[var(--text-primary)]">
-              {item.label}
-            </Link>
-          ))}
-          <Link
-            href="/"
-            prefetch={false}
-            className="inline-flex items-center gap-1 text-[var(--text-primary)] hover:underline"
-          >
-            Veyomint.com
-            <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
-          </Link>
-          <Link href="/academy" prefetch={false} className="text-[var(--accent-creative-ink)] hover:underline">
-            Academy
-          </Link>
-          <Link href="/services/creative" prefetch={false} className="text-[var(--accent-tech-ink)] hover:underline">
-            Studio
-          </Link>
-        </nav>
+        <StoreDesktopNav />
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <span className="sm:hidden">
-            <ThemeToggle iconOnly />
-          </span>
-          <span className="hidden sm:inline-flex">
-            <ThemeToggle />
-          </span>
           {user ? (
-            <AccountMenu user={user} />
+            <AccountMenu user={user} extraLinks={[...STORE_ACCOUNT_LINKS]} />
           ) : (
             <Link
               href="/login?callbackUrl=%2Fstore%2Fcheckout"
@@ -151,49 +120,33 @@ export function StoreHeader({
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <nav aria-label="Mobile store navigation" className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 md:hidden">
-          <ul className="space-y-1 text-sm font-medium">
-            {STORE_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/"
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-lg px-3 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
-              >
-                Veyomint.com (main site)
-              </Link>
-            </li>
-            <li className="border-t border-[var(--border-subtle)] pt-2">
-              <Link
-                href="/academy"
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-lg px-3 py-2 text-[var(--accent-creative-ink)] hover:bg-[var(--bg-surface-hover)]"
-              >
-                Veyomint Academy
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/services/creative"
-                prefetch={false}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block rounded-lg px-3 py-2 text-[var(--accent-tech-ink)] hover:bg-[var(--bg-surface-hover)]"
-              >
-                Creative Studio
-              </Link>
-            </li>
-          </ul>
+          {STORE_MOBILE_NAV_GROUPS.map((group, gi) => (
+            <div key={group.heading} className={gi > 0 ? "mt-4 border-t border-[var(--border-subtle)] pt-3" : ""}>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{group.heading}</p>
+              <ul className="mt-1 space-y-1 text-sm font-medium">
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block min-h-11 rounded-lg px-3 py-2.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
+            <Link
+              href="/store/verify-license"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+            >
+              Verify license
+            </Link>
+          </div>
         </nav>
       )}
     </header>

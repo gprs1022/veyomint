@@ -233,6 +233,15 @@ async function seedSiteSettings() {
   });
 
   await prisma.siteSetting.upsert({
+    where: { key: "marketing_trust" },
+    update: {},
+    create: {
+      key: "marketing_trust",
+      value: { clientLogos: [], metrics: [], testimonials: [] },
+    },
+  });
+
+  await prisma.siteSetting.upsert({
     where: { key: "creative_showcase" },
     update: {},
     create: {
@@ -640,7 +649,7 @@ async function seedProducts() {
         "/products/balloon-kingdom/screenshot-3.png",
         "/products/balloon-kingdom/screenshot-4.png",
       ],
-      featureGraphic: null,
+      featureGraphic: "/products/balloon-kingdom/screenshot-2.png",
       playStoreUrl:
         "https://play.google.com/store/apps/details?id=com.gprstech.ballonpop",
       version: "1.0.0",
@@ -876,6 +885,44 @@ async function seedProducts() {
       supportEmail: VEYOMINT_CONTACT_EMAIL,
       sortOrder: 4,
     },
+    {
+      slug: "zingqr",
+      name: "ZingQR by Veyomint",
+      packageName: "com.veyomint.zingqr",
+      tagline: "QR codes and digital cards — by Veyomint",
+      shortDescription:
+        "Veyomint utility for QR generation and shareable digital identity cards — coming to Google Play.",
+      description:
+        "ZingQR is an in-development Veyomint product for creating branded QR experiences and lightweight digital cards. Store listing and package details will be updated when public release is live.",
+      category: "utility",
+      productStatus: "coming_soon",
+      platforms: ["android"],
+      iconUrl: "/marketing/products/zingqr-marketing-banner.jpg",
+      screenshots: [],
+      featureGraphic: "/marketing/products/zingqr-marketing-banner.jpg",
+      playStoreUrl: null,
+      version: "0.1.0",
+      features: ["Branded QR generation (in development)", "Shareable card layouts (in development)"],
+      privacyPolicy: {
+        effectiveDate: "2026-12-28",
+        lastReviewed: "2026-12-28",
+        dataCollected: ["Policy will be finalized before public store release."],
+        thirdParties: [],
+        retentionPolicy: "TBD before public launch.",
+        deletionInstructions: "Contact Veyomint support before launch.",
+        contactEmail: VEYOMINT_CONTACT_EMAIL,
+        coppaCompliant: false,
+        gdprCompliant: false,
+      },
+      faqs: [
+        {
+          question: "Is ZingQR available on Google Play yet?",
+          answer: "Not yet — follow the product page for updates when the listing goes live.",
+        },
+      ],
+      supportEmail: VEYOMINT_CONTACT_EMAIL,
+      sortOrder: 5,
+    },
   ];
 
   for (const product of products) {
@@ -902,7 +949,7 @@ async function seedProjects() {
       platforms: ["Web", "Responsive Desktop & Mobile"],
       technologies: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS"],
       year: "2026",
-      coverImageUrl: "/banner.png",
+      coverImageUrl: "/og-image.png",
       caseStudy: {
         problemOrBrief:
           "Replace static hardcoded pages with a database-driven company platform, admin CMS, and Academy checkout portal.",
@@ -1514,18 +1561,46 @@ async function seedTeamAndFaqs() {
 
   const faqs = [
     {
+      scope: "general",
+      question: "Where is Veyomint based and who do you work with?",
+      answer:
+        "Veyomint is headquartered in Noida, India. We work with founders, studios, and creators in India, the US, the UK, and worldwide on remote-friendly milestones (IST, GMT, and EST calls).",
+      sortOrder: 1,
+    },
+    {
       scope: "studio",
       question: "What does Veyomint build in Technology Studio vs Creator Studio?",
       answer:
         "Technology Studio builds mobile apps (Flutter/Android), full-stack web platforms (Next.js/PostgreSQL), custom admin software, and practical AI automations. Creator Studio produces 2D/3D animations, motion graphics, explainers, and YouTube/short-form edits.",
-      sortOrder: 1,
+      sortOrder: 2,
+    },
+    {
+      scope: "creative",
+      question: "Where are Animation Studio packages and pricing listed?",
+      answer:
+        "Published YouTube animation packages live at /services/creative#pricing. The legacy /store/services URL redirects there. GST, revision counts, and delivery windows are confirmed in writing before kickoff.",
+      sortOrder: 3,
+    },
+    {
+      scope: "store",
+      question: "What license do Creative Store downloads include?",
+      answer:
+        "Each asset page and checkout summary states the commercial license for that SKU. License verification and download history are available from your signed-in Store account after purchase.",
+      sortOrder: 4,
+    },
+    {
+      scope: "hire",
+      question: "How do I hire a voice artist or script writer safely?",
+      answer:
+        "Browse verified creators at /store/creators. Personal phone numbers are not shown publicly — use the Hire via Veyomint button so our Creator Studio team mediates scope, rates, and delivery on WhatsApp +91 88158 28455.",
+      sortOrder: 5,
     },
     {
       scope: "academy",
       question: "What do I get after enrolling in a Veyomint Academy course?",
       answer:
         "Immediately after payment verification, your Student Dashboard unlocks your batch WhatsApp Community invite, Telegram Community invite, and the regular live class schedule with meeting links and session recordings.",
-      sortOrder: 2,
+      sortOrder: 6,
     },
   ];
 
@@ -1585,12 +1660,12 @@ async function seedStarterCourses() {
         "A practical, production-focused cohort designed for aspiring creators and animators. Build real animated scenes end-to-end with live mentor feedback, community critique, and recorded replays.",
       category: "animation",
       level: "Beginner to Intermediate",
-      thumbnailUrl: "/banner.png",
+      thumbnailUrl: "/marketing/academy/course-2d-cover.jpg",
       priceMinor: 299900,
       currency: "INR",
       durationLabel: "8 Weeks • Live + Recorded",
       scheduleSummary: "Mon, Wed, Fri • 8:00 PM IST",
-      instructorName: "Pradeep Singh (ToonAcharya)",
+      instructorName: "Sandeep Singh (ToonAcharya)",
       sortOrder: 1,
       modules: [
         {
@@ -1625,12 +1700,12 @@ async function seedStarterCourses() {
         "Go from Blender fundamentals to complete 3D animated shots ready for YouTube and client production. Includes regular live classes, project files, and private WhatsApp/Telegram creator groups.",
       category: "animation",
       level: "Beginner to Intermediate",
-      thumbnailUrl: "/banner.png",
+      thumbnailUrl: "/marketing/academy/course-3d-cover.jpg",
       priceMinor: 499900,
       currency: "INR",
       durationLabel: "10 Weeks • Live + Recorded",
       scheduleSummary: "Tue, Thu, Sat • 8:00 PM IST",
-      instructorName: "Pradeep Singh (ToonAcharya)",
+      instructorName: "Sandeep Singh (ToonAcharya)",
       sortOrder: 2,
       modules: [
         {
@@ -2190,6 +2265,15 @@ async function main() {
     },
   });
   await seedDevRoleUsers();
+  await prisma.supportTicket.updateMany({
+    where: {
+      OR: [
+        { message: { contains: "sfdsfsdfds", mode: "insensitive" } },
+        { subject: { contains: "understnd the pricing", mode: "insensitive" } },
+      ],
+    },
+    data: { status: "CLOSED" },
+  });
   console.log("Veyomint PostgreSQL seed completed.");
 }
 

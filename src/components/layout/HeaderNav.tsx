@@ -7,12 +7,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
   ChevronDown,
-  GraduationCap,
   Menu,
   X,
 } from "lucide-react";
-import { RollingText } from "@/components/motion/MotionPrimitives";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { RollingText } from "@/components/motion/RollingText";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 
 export interface NavProductItem {
@@ -54,41 +52,34 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
   const headerRef = useRef<HTMLElement | null>(null);
 
   const navGroups: NavGroup[] = [
-    { id: "home", label: "Home", href: "/" },
     {
-      id: "studios",
-      label: "Studios",
-      href: "/services",
-      children: [
-        { label: "All Studios", href: "/services", description: "Complete engineering & creative offer" },
-        { label: "Technology Studio", href: "/services/technology", description: "Mobile, Web, SaaS & AI" },
-        { label: "Creator Studio", href: "/services/creative", description: "2D/3D Animation & Video" },
-        { label: "Creative Store", href: "/store", description: "Rigs, PSD Backgrounds & Assets" },
-      ],
+      id: "technology",
+      label: "Technology",
+      href: "/services/technology",
     },
     {
-      id: "products",
-      label: "Products",
-      href: "/products",
-      children: [
-        ...products.map((product) => ({
-          label: product.name,
-          href: `/products/${product.slug}`,
-        })),
-        { label: "View All Products", href: "/products" },
-      ],
+      id: "animation",
+      label: "Animation Studio",
+      href: "/services/creative",
     },
+    { id: "academy", label: "Academy", href: "/academy" },
     {
-      id: "portfolio",
-      label: "Portfolio",
+      id: "work",
+      label: "Work",
       href: "/portfolio",
       children: [
-        { label: "All Work", href: "/portfolio" },
+        { label: "Portfolio", href: "/portfolio", description: "Apps, web & creative case studies" },
         { label: "Apps", href: "/portfolio/apps" },
         { label: "Websites", href: "/portfolio/websites" },
         { label: "Animation & Creative", href: "/portfolio/animation" },
+        { label: "Published products", href: "/products", description: "Play Store & shipped apps" },
+        ...products.slice(0, 6).map((product) => ({
+          label: product.name,
+          href: `/products/${product.slug}`,
+        })),
       ],
     },
+    { id: "store", label: "Store", href: "/store" },
     {
       id: "company",
       label: "Company",
@@ -99,10 +90,11 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
         { label: "Blog & Insights", href: "/blog" },
         { label: "Careers", href: "/careers" },
         { label: "FAQs", href: "/faqs" },
+        { label: "Contact", href: "/contact" },
       ],
     },
   ];
-  const mobileGroups: NavGroup[] = [...navGroups, { id: "academy", label: "Academy", href: "/academy" }];
+  const mobileGroups: NavGroup[] = navGroups;
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -295,23 +287,9 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
             );
           })}
 
-          {/* Single dedicated Academy entry */}
-          <Link
-            href="/academy"
-            className={`ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
-              isActive("/academy")
-                ? "border-[var(--border-medium)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-medium)]"
-            }`}
-          >
-            <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            Academy
-          </Link>
         </nav>
 
-        {/* Theme + account, then the primary CTA (desktop) or menu button (mobile) */}
         <div className="flex shrink-0 items-center gap-1">
-          <ThemeToggle iconOnly />
           <div className="hidden sm:block">
             {user ? (
               <AccountMenu user={user} />

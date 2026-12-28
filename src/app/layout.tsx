@@ -4,8 +4,6 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
 
-const THEME_INIT_SCRIPT = `(function(){try{var k='veyomint-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
-
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   process.env.NEXT_PUBLIC_APP_URL ??
@@ -60,10 +58,10 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased"
+      >
         {children}
         <AnalyticsScripts
           gtmId={process.env.NEXT_PUBLIC_GTM_ID}

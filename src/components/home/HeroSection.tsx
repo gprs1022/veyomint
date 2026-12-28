@@ -11,16 +11,16 @@ import {
   Smartphone,
   type LucideIcon,
 } from "lucide-react";
-import { RollingText } from "@/components/motion/MotionPrimitives";
+import { RollingText } from "@/components/motion/RollingText";
+import { HOME_DIVISION_VISUALS } from "@/modules/marketing/home-division.visuals";
+import { HeroStatCount } from "@/components/home/HeroStatCount";
+import { HeroToolkitMarquee } from "@/components/home/HeroToolkitMarquee";
 
 const DIVISIONS: Array<{ icon: LucideIcon; label: string; detail: string; href: string }> = [
   { icon: Code2, label: "Technology", detail: "Apps, SaaS & AI platforms", href: "/services/technology" },
   { icon: Box, label: "Creative Studio", detail: "2D/3D animation & motion", href: "/services/creative" },
   { icon: GraduationCap, label: "Academy", detail: "Cohort learning & upskilling", href: "/academy" },
 ];
-
-/** Tools the studios actually ship with, named as text rather than shown as client logos. */
-const TOOLKIT = ["Next.js", "Flutter", "PostgreSQL", "Kotlin", "Blender", "Adobe Animate", "After Effects"];
 
 export interface HeroStats {
   projects: number;
@@ -85,7 +85,7 @@ export function HeroSection({ stats, showreelHref }: { stats: HeroStats; showree
                   <div className="flex flex-col-reverse">
                     <dt className="text-sm text-[var(--text-muted)]">{s.label}</dt>
                     <dd className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                      {s.value}
+                      <HeroStatCount value={s.value} />
                     </dd>
                   </div>
                 </div>
@@ -106,43 +106,18 @@ export function HeroSection({ stats, showreelHref }: { stats: HeroStats; showree
           />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tl-[7rem] rounded-br-[7rem] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:aspect-[5/6]">
             <Image
-              src="/home/hero-architecture.jpg"
-              alt="Glass tower among trees"
+              src={HOME_DIVISION_VISUALS.heroHumanAi}
+              alt=""
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 520px"
-              className="hero-photo object-cover"
+              className="hero-photo object-cover object-[38%_center]"
             />
           </div>
-          <figcaption className="relative mt-3 text-right text-[11px] text-[var(--text-muted)]">
-            Photo: AGC Glass Europe,{" "}
-            <a
-              href="https://creativecommons.org/licenses/by/2.0"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[var(--text-primary)]"
-            >
-              CC BY 2.0
-            </a>
-          </figcaption>
         </figure>
       </div>
 
-      {/* Toolkit strip */}
-      <div className="border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:gap-10 lg:px-8">
-          <p className="shrink-0 font-[var(--font-jetbrains-mono)] text-xs tracking-wider text-[var(--text-muted)] uppercase md:border-r md:border-[var(--border-subtle)] md:pr-10">
-            Our toolkit
-          </p>
-          <ul className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 md:justify-between md:gap-x-8">
-            {TOOLKIT.map((tool) => (
-              <li key={tool} className="text-base font-semibold sm:text-lg tracking-[-0.02em] text-[var(--text-secondary)]">
-                {tool}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <HeroToolkitMarquee />
 
       {/* Divisions */}
       <nav aria-label="Divisions" className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">

@@ -127,6 +127,32 @@ export async function getAdminOverviewData() {
   };
 }
 
+export async function requeueDeadOutboxJobs(actorId: string): Promise<number> {
+  const updated = await prisma.$transaction(async (tx) => {
+    const result = await tx.outboxJob.updateMany({
+      where: { status: OutboxStatus.DEAD },
+      data: {
+        status: OutboxStatus.PENDING,
+        attempts: 0,
+        nextRunAt: new Date(),
+        lastError: null,
+        processedAt: null,
+      },
+    });
+    if (result.count > 0) {
+      await recordAdminAudit(tx, {
+        actorId,
+        action: "OUTBOX_REQUEUE_DEAD",
+        targetType: "outbox_jobs",
+        targetId: "bulk",
+        metadata: { count: result.count },
+      });
+    }
+    return result.count;
+  });
+  return updated;
+}
+
 export async function updateCourseCommunityLinks(params: {
   actorId: string;
   courseId: string;

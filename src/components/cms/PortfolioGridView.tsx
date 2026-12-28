@@ -122,7 +122,7 @@ export async function PortfolioGridView({
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                   <Image
                     src={project.coverImageUrl}
-                    alt=""
+                    alt={project.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 640px"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"

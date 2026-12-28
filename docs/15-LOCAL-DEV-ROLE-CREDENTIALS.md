@@ -5,20 +5,20 @@
 Apply (or refresh) accounts:
 
 ```bash
-pnpm db:seed
+npm run db:seed
 ```
 
 If the database already has users, seed still **upserts** the QA accounts below (`seedDevRoleUsers`) and syncs **`UserCapability`** rows (Buyer / Student).
 
-**Account hub smoke** (after `pnpm dev`):
+**Account hub smoke** (after `npm run dev`):
 
 ```bash
 $env:QA_BASE_URL='http://localhost:3000'
-pnpm qa:account
-pnpm qa:smoke
+npm run qa:account
+npm run qa:smoke
 ```
 
-If port 3000 serves an **old** dev process (login 500, legacy register UI), stop that process and run a single `pnpm dev` with `NODE_ENV=development`. See [18-CENTRAL-ACCOUNT-AND-CAPABILITIES.md](./18-CENTRAL-ACCOUNT-AND-CAPABILITIES.md).
+If port 3000 serves an **old** dev process (login 500, legacy register UI), stop that process and run a single `npm run dev` with `NODE_ENV=development`. See [18-CENTRAL-ACCOUNT-AND-CAPABILITIES.md](./18-CENTRAL-ACCOUNT-AND-CAPABILITIES.md).
 
 On **Vercel production**, QA accounts are **skipped** unless you set `SEED_DEV_ROLE_USERS=1` (not recommended on live Neon). Use **Preview** or local Postgres for role QA.
 

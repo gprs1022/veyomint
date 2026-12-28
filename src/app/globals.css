@@ -3,7 +3,7 @@
 
 /*
  * VoltAgent design system — see DESIGN.md at the repo root.
- * Dark is the default; light mode is a Veyomint extension with the same rules: hairline
+ * Dark-only theme: hairline
  * borders instead of shadows and a single green accent (--accent-creative*) reserved for
  * primary actions and status.
  * Legacy --accent-tech* names are kept so existing components keep working; they now
@@ -14,7 +14,7 @@
   /* Mono substitute for SF Mono (see DESIGN.md): JetBrains Mono everywhere. */
   --font-jetbrains-mono: "JetBrains Mono Variable", SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", monospace;
-  /* Third-party brand marks keep their official colours in both themes. */
+  /* Third-party brand marks keep their official colours. */
   --brand-instagram-1: #feda75;
   --brand-instagram-2: #fa7e1e;
   --brand-instagram-3: #d62976;
@@ -55,40 +55,6 @@ html[data-theme="dark"] {
   --accent-creative-bg: rgba(0, 217, 146, 0.1);
   --accent-lime: #2fd6a1;
   --focus-ring: #2fd6a1;
-}
-
-/* Light counterpart: same hairline + single-green system on a white canvas. */
-html[data-theme="light"] {
-  color-scheme: light;
-  --backdrop-dot-base: 0.12;
-  --backdrop-dot-boost: 0.55;
-  --bg-canvas: #ffffff;
-  --bg-elevated: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f5f5f4;
-  --bg-subtle: #f5f5f4;
-  --bg-code: #f5f5f4;
-
-  --border-subtle: #e2dfdd;
-  --border-medium: #b8b3b0;
-  --border-tech: #b8b3b0;
-  --border-creative: #00a874;
-
-  --text-primary: #101010;
-  --text-secondary: #3d3a39;
-  --text-muted: #5f6670;
-  --text-inverse: #101010;
-
-  --accent-tech: #101010;
-  --accent-tech-ink: #101010;
-  --accent-tech-bg: #f5f5f4;
-  --accent-tech-deep: #101010;
-  --accent-creative: #00d992;
-  /* #00d992 is too light for text on white; this deep green keeps >= 5:1 contrast. */
-  --accent-creative-ink: #047857;
-  --accent-creative-bg: rgba(0, 217, 146, 0.12);
-  --accent-lime: #047857;
-  --focus-ring: #047857;
 }
 
 @theme {
@@ -323,6 +289,310 @@ h2[class*="text-5xl"] {
   .hero-shape,
   .hero-photo {
     animation: none;
+  }
+}
+
+@keyframes tech-marquee-scroll-left {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tech-marquee-scroll-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tech-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.tech-marquee-track--engineering {
+  animation: tech-marquee-scroll-left 28s linear infinite;
+}
+
+.tech-marquee-track--ai {
+  animation: tech-marquee-scroll-right 34s linear infinite;
+}
+
+.tech-marquee-paused {
+  animation-play-state: paused !important;
+}
+
+.tech-marquee-stage:hover .tech-marquee-track--engineering,
+.tech-marquee-stage:hover .tech-marquee-track--ai,
+.tech-marquee-stage:focus-within .tech-marquee-track--engineering,
+.tech-marquee-stage:focus-within .tech-marquee-track--ai,
+.tech-marquee-stage.tech-marquee-paused .tech-marquee-track--engineering,
+.tech-marquee-stage.tech-marquee-paused .tech-marquee-track--ai {
+  animation-play-state: paused;
+}
+
+.tech-bento-dots {
+  background-color: var(--bg-surface);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--text-muted) 28%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+
+/* Technology Studio — full-width bands inside a centered page column. */
+.tech-viewport-bleed {
+  position: relative;
+  right: 50%;
+  left: 50%;
+  width: 100vw;
+  max-width: 100vw;
+  margin-right: -50vw;
+  margin-left: -50vw;
+}
+
+/* Technology Studio — cinematic robotic backgrounds (decorative photos). */
+.tech-studio-hero-frame {
+  isolation: isolate;
+  background: var(--bg-canvas);
+}
+
+.tech-studio-hero-frame .tech-studio-hero-photo {
+  object-position: 62% center;
+  transform: scale(1.04);
+}
+
+.tech-studio-hero-vignette {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--bg-canvas) 92%, transparent) 0%,
+    color-mix(in srgb, var(--bg-canvas) 78%, transparent) 32%,
+    color-mix(in srgb, var(--bg-canvas) 28%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+.tech-studio-hero-glow {
+  background: radial-gradient(
+    ellipse 55% 45% at 78% 42%,
+    color-mix(in srgb, var(--accent-creative) 14%, transparent),
+    transparent 68%
+  );
+}
+
+.tech-studio-hero-grain {
+  opacity: 0.35;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--text-muted) 22%, transparent) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 3px 3px;
+}
+
+.tech-robotic-backdrop__photo {
+  opacity: 0.42;
+  filter: saturate(0.92) contrast(1.05);
+}
+
+.tech-robotic-backdrop__grid {
+  opacity: 0.55;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--text-muted) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+.tech-robotic-backdrop__accent {
+  background: radial-gradient(
+    ellipse 50% 40% at 80% 50%,
+    color-mix(in srgb, var(--accent-creative) 8%, transparent),
+    transparent 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track--engineering,
+  .tech-marquee-track--ai {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+  .tech-marquee-mask {
+    mask-image: none;
+  }
+  .tech-marquee-stage:hover .tech-marquee-track--engineering,
+  .tech-marquee-stage:hover .tech-marquee-track--ai {
+    animation-play-state: running;
+  }
+}
+
+/* Creative Studio — cinematic hero (folklore full-bleed). */
+.creative-studio-hero-frame {
+  isolation: isolate;
+  background: var(--bg-canvas);
+}
+
+.creative-studio-hero-frame .creative-studio-hero-photo {
+  object-position: 72% 48%;
+  transform: scale(1.04);
+}
+
+.creative-studio-hero-vignette {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--bg-canvas) 92%, transparent) 0%,
+    color-mix(in srgb, var(--bg-canvas) 80%, transparent) 34%,
+    color-mix(in srgb, var(--bg-canvas) 30%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+.creative-studio-hero-glow {
+  background: radial-gradient(
+    ellipse 55% 45% at 72% 48%,
+    color-mix(in srgb, var(--accent-creative) 16%, transparent),
+    transparent 68%
+  );
+}
+
+/* Creative Studio — tools/skills marquee */
+.creative-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.creative-marquee-track--software {
+  animation: tech-marquee-scroll-left 30s linear infinite;
+}
+
+.creative-marquee-track--skills {
+  animation: tech-marquee-scroll-right 36s linear infinite;
+}
+
+.creative-marquee-stage:hover .creative-marquee-track--software,
+.creative-marquee-stage:hover .creative-marquee-track--skills,
+.creative-marquee-stage:focus-within .creative-marquee-track--software,
+.creative-marquee-stage:focus-within .creative-marquee-track--skills,
+.creative-marquee-stage.creative-marquee-paused .creative-marquee-track--software,
+.creative-marquee-stage.creative-marquee-paused .creative-marquee-track--skills {
+  animation-play-state: paused;
+}
+
+.creative-pricing-glow {
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 40%,
+    color-mix(in srgb, var(--accent-creative) 10%, transparent),
+    transparent 70%
+  );
+}
+
+.creative-frost-card {
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@supports not (backdrop-filter: blur(12px)) {
+  .creative-frost-card {
+    background: var(--bg-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creative-marquee-track--software,
+  .creative-marquee-track--skills {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    gap: 1rem;
+  }
+  .creative-marquee-mask {
+    mask-image: none;
+  }
+}
+
+/* Veyomint Academy — track cards & tools marquee */
+.academy-track-card {
+  display: flex;
+  height: 100%;
+  min-height: 12rem;
+  flex-direction: column;
+  rounded: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 1.5rem;
+  transition: border-color 0.15s ease;
+}
+
+.academy-track-card--available:hover {
+  border-color: color-mix(in srgb, var(--accent-creative) 35%, var(--border-subtle));
+}
+
+.academy-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.academy-marquee-track--taught {
+  animation: tech-marquee-scroll-left 32s linear infinite;
+}
+
+.academy-marquee-track--planned {
+  animation: tech-marquee-scroll-right 38s linear infinite;
+}
+
+.academy-marquee-stage:hover .academy-marquee-track--taught,
+.academy-marquee-stage:hover .academy-marquee-track--planned,
+.academy-marquee-stage:focus-within .academy-marquee-track--taught,
+.academy-marquee-stage:focus-within .academy-marquee-track--planned,
+.academy-marquee-stage.academy-marquee-paused .academy-marquee-track--taught,
+.academy-marquee-stage.academy-marquee-paused .academy-marquee-track--planned {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .academy-marquee-track--taught,
+  .academy-marquee-track--planned {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    gap: 1rem;
+  }
+  .academy-marquee-mask {
+    mask-image: none;
+  }
+}
+
+/* Homepage hero — toolkit marquee (single row, icon chips) */
+.home-toolkit-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.home-toolkit-track {
+  animation: tech-marquee-scroll-left 40s linear infinite;
+}
+
+.home-toolkit-marquee-stage:hover .home-toolkit-track,
+.home-toolkit-marquee-stage:focus-within .home-toolkit-track,
+.home-toolkit-marquee-stage.home-toolkit-marquee-paused .home-toolkit-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-toolkit-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    gap: 1rem;
+  }
+  .home-toolkit-marquee-mask {
+    mask-image: none;
   }
 }
 

@@ -6,12 +6,12 @@ This specification defines the **Product Design (UX, Visual System, Accessibilit
 
 ## 1. Visual Identity & Accessible Token System
 
-> **Superseded (2026-12-22):** colours, type, radii and elevation now follow [DESIGN.md](../DESIGN.md) (VoltAgent; dark by default, light theme via the header toggle). The token table below is kept for history; `src/app/globals.css` holds the live values.
+> **Superseded (2026-12-22):** colours, type, radii and elevation now follow [DESIGN.md](../DESIGN.md) (VoltAgent; **dark-only** site). The token table below is kept for history; `src/app/globals.css` holds the live values.
 
 Derived from Veyomint's brand mark (`logo.png` / `banner.png`) and upgraded in Tailwind CSS (`src/app/globals.css` `@theme`) for **WCAG 2.1 AA contrast compliance**:
 
-### A. Dual-Theme Surface & Semantic Tokens (Light & Dark Mode)
-Veyomint supports **Dark Mode (default)** and **Light Mode** via CSS custom properties on `html[data-theme="dark"]` and `html[data-theme="light"]`, controlled by a zero-flash inline `<head>` script + accessible `ThemeToggle` in the utility header (`localStorage` key `veyomint-theme` + `prefers-color-scheme` fallback).
+### A. Surface & Semantic Tokens (dark)
+Veyomint uses a **dark-only** theme via CSS custom properties on `:root` and `html[data-theme="dark"]` (fixed in root layout; no theme toggle).
 
 | Token | Dark Mode (`[data-theme="dark"]`) | Light Mode (`[data-theme="light"]`) | Purpose & WCAG AA Contrast Rule |
 | :--- | :--- | :--- | :--- |

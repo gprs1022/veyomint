@@ -28,7 +28,7 @@ This repository (`d:\veyomint`) is the full-stack web platform for **Veyomint** 
 
 ## Design system
 
-- Follow [DESIGN.md](./DESIGN.md) (VoltAgent: dark by default with a user-selectable light theme, `#101010` canvas, hairline borders, single green accent `#00d992`, Inter + JetBrains Mono). Use its tokens through the CSS variables in `src/app/globals.css`; never hard-code hex, px or font values.
+- Follow [DESIGN.md](./DESIGN.md) (VoltAgent: dark-only UI, `#101010` canvas, hairline borders, single green accent `#00d992`, Inter + JetBrains Mono). Use its tokens through the CSS variables in `src/app/globals.css`; never hard-code hex, px or font values.
 - `--accent-creative*` is the one green accent (primary actions and status only, never body text). `--accent-tech*` is a legacy name that now resolves to neutral ink.
 - DESIGN.md decides the look, not the content: page structure, copy and pictures come from Veyomint itself.
 
@@ -55,3 +55,6 @@ Skills: `.cursor/skills/unslop` → `vendor/unslop/skills/unslop`. Run `.agents/
 - [docs/05-CLEAN-SEED-DATA.md](./docs/05-CLEAN-SEED-DATA.md) — Audited canonical brand, product, project, and Academy seed data
 - [docs/06-IMPLEMENTATION-PLAN.md](./docs/06-IMPLEMENTATION-PLAN.md) — Phased build roadmap and verification gates
 - [docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md](./docs/07-PRODUCT-DESIGN-AND-UI-SYSTEM.md) — Visual tokens, header/drawer UX, RSC/client boundaries, and UI state checklists
+- [docs/19-TECHNOLOGY-LANDING-MASTER-PLAN.md](./docs/19-TECHNOLOGY-LANDING-MASTER-PLAN.md) — `/services/technology` CRO overhaul (IMP-019): scope, section order, assets
+- [docs/20-TECHNOLOGY-LANDING-IMPLEMENTATION-PLAN.md](./docs/20-TECHNOLOGY-LANDING-IMPLEMENTATION-PLAN.md) — IMP-019 execution: Sprint 0, PR-A→D, AC, tests, rollout
+- [docs/21-TECHNOLOGY-LANDING-VISUAL-PASS.md](./docs/21-TECHNOLOGY-LANDING-VISUAL-PASS.md) — IMP-019b hero/marquee refs; no product screenshots on landing

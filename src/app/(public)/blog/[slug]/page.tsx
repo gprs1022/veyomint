@@ -7,6 +7,7 @@ import { buildBlogPostingJsonLd } from "@/lib/seo/schema";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/cms/MarkdownContent";
+import { estimateReadingMinutesFromText } from "@/lib/read-time";
 
 function toIsoDate(value: Date | string | null | undefined): string | undefined {
   if (!value) return undefined;
@@ -71,7 +72,7 @@ export default async function BlogPostPage({
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
         <span className="uppercase">{post.category}</span>
         <span>•</span>
-        <span>{post.readingTimeMinutes} min read</span>
+        <span>{estimateReadingMinutesFromText(post.contentMarkdown)} min read</span>
         {post.author?.name && (
           <>
             <span>•</span>
