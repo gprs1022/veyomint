@@ -13,6 +13,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import { VEYOMINT_CONTACT_EMAIL } from "../src/lib/contact-email";
+import { seedStoreSamples } from "./seed-store-samples";
 import { hashPassword } from "../src/lib/crypto";
 
 const prisma = new PrismaClient();
@@ -2241,6 +2242,7 @@ async function main() {
       console.log("Veyomint PostgreSQL database already seeded; skipping base seed.");
       await seedSeoStarterOnceIfNeeded();
       await seedDevRoleUsers();
+      await seedStoreSamples();
       return;
     }
   }

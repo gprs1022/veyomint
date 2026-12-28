@@ -142,7 +142,7 @@ const STORE_ASSETS = [
   },
 ];
 
-async function main() {
+export async function seedStoreSamples() {
   for (const asset of STORE_ASSETS) {
     await prisma.storeAsset.upsert({
       where: { sku: asset.sku },
@@ -165,6 +165,10 @@ async function main() {
   });
 
   console.log(`Updated ${STORE_ASSETS.length} store assets + LAUNCH20 coupon.`);
+}
+
+async function main() {
+  await seedStoreSamples();
 }
 
 main()

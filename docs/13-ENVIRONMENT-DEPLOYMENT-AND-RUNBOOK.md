@@ -36,6 +36,9 @@ npm install
 # First-time DB (migrations + seeds)
 npm run setup
 
+# Store catalog only (idempotent upsert; use against Neon prod with production DATABASE_URL)
+npm run db:seed:store
+
 # Start dev server
 npm run dev
 
@@ -92,7 +95,7 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
    - `AUTH_COOKIE_DOMAIN` = `.veyomint.com` (store + main SSO)  
    - `RESEND_API_KEY`, `EMAIL_FROM`, Razorpay live keys as applicable  
 3. **Build** uses [`vercel.json`](../vercel.json) → `npm run vercel-build`:  
-   `prisma generate` → **`migrate deploy`** (applies `0007` capability tables + backfill) → `seed --if-empty` (skips base seed on existing DB; still syncs QA users per seed rules) → `next build`.
+   `prisma generate` → **`migrate deploy`** → `seed --if-empty` (skips base seed when users exist; still runs SEO starter rules, dev QA users, and **`seedStoreSamples()`** for `/store/shop` assets) → `next build`.
 4. After deploy succeeds, verify:  
    ```powershell
    $env:QA_BASE_URL='https://veyomint.com'
