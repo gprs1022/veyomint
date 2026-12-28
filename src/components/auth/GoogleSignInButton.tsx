@@ -96,7 +96,7 @@ export function GoogleSignInButton({
     <div className="space-y-2">
       <div ref={containerRef} className="flex justify-center" />
       {error && (
-        <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-center text-sm text-[var(--text-danger)]">
           {error}
         </p>
       )}

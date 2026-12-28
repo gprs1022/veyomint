@@ -91,7 +91,7 @@ export function AccountProfileClient({
         </p>
       )}
       {err && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-[var(--text-danger)]">
           {err}
         </p>
       )}

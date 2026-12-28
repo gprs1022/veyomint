@@ -32,7 +32,7 @@ export const YOUTUBE_PACKAGES: YoutubePackage[] = [
     ],
     recommended: false,
     popular: false,
-    ctaLabel: "Choose AutoDraft",
+    ctaLabel: "Request AutoDraft",
     contactService: "youtube-autodraft",
   },
   {
@@ -48,7 +48,7 @@ export const YOUTUBE_PACKAGES: YoutubePackage[] = [
     ],
     recommended: false,
     popular: false,
-    ctaLabel: "Choose Basic",
+    ctaLabel: "Request Basic",
     contactService: "youtube-basic",
   },
   {
@@ -64,7 +64,7 @@ export const YOUTUBE_PACKAGES: YoutubePackage[] = [
     ],
     recommended: true,
     popular: true,
-    ctaLabel: "Choose Premium",
+    ctaLabel: "Request Premium",
     contactService: "youtube-premium",
   },
   {
@@ -80,7 +80,7 @@ export const YOUTUBE_PACKAGES: YoutubePackage[] = [
     ],
     recommended: false,
     popular: false,
-    ctaLabel: "Start My YouTube Channel",
+    ctaLabel: "Discuss Pro program",
     contactService: "youtube-pro",
   },
 ];
@@ -227,7 +227,7 @@ export const PRICING_POLICY_NOTES = [
   "Software access: Access and setup assistance are subject to the relevant providers’ licensing terms. Third-party software remains the property of its respective owners. No affiliation or lifetime software license is implied.",
   "Lifetime Creator Care: Ongoing technical, software and YouTube guidance is subject to fair use, service availability and platform policies. This does not include unlimited new videos, paid software subscriptions or continued channel management after the Pro milestone.",
   "Pro monetization: Veyomint handles production and channel management until the agreed monetization milestone, subject to the service agreement. Final monetization eligibility is determined by YouTube. Channel ownership and monetization revenue remain with the client.",
-  "Prices are exclusive of applicable GST unless your invoice states otherwise.",
+  "Packages are not sold via instant checkout on this site. After we align on scope, you receive a written quote and milestone invoice; taxes and totals appear on that invoice when applicable.",
   "*4K final export is the intended delivery specification; verify supported source quality and export workflow before promising native 4K.",
 ] as const;
 

@@ -82,7 +82,7 @@ const METHODOLOGY_STAGES = [
   {
     num: "03",
     title: "Design",
-    desc: "Craft accessible Light/Dark interface tokens alongside custom rigged character turnarounds and storyboards.",
+    desc: "Craft accessible semantic interface tokens on the dark canvas alongside custom rigged character turnarounds and storyboards.",
   },
   {
     num: "04",

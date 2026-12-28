@@ -45,6 +45,7 @@ html[data-theme="dark"] {
   --text-secondary: #bdbdbd;
   --text-muted: #8b949e;
   --text-inverse: #101010;
+  --text-danger: #f87171;
 
   --accent-tech: #f2f2f2;
   --accent-tech-ink: #f2f2f2;

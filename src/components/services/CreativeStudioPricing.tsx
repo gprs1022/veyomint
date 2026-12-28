@@ -27,7 +27,7 @@ export function CreativeStudioPricing() {
           id="pricing"
           label="YouTube creator packages"
           title="Find the right production plan"
-          subtitle="From animation using your existing assets to complete channel production."
+          subtitle="Indicative package pricing. We confirm scope, milestones, and payment on a call before production starts."
           className="scroll-mt-24 border-t-0 py-0"
         >
         <div className="creative-pricing-glow relative mt-12 rounded-[var(--radius-xl)] p-1 sm:p-2">
@@ -52,7 +52,7 @@ export function CreativeStudioPricing() {
                     {pkg.priceLabel}
                     <span className="text-sm font-normal text-[var(--text-muted)]"> {pkg.billingUnit}</span>
                   </p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">+ applicable GST</p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">Starts from — final quote on invoice</p>
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">{pkg.tagline}</p>
                   <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {pkg.highlights.map((h) => (

@@ -95,16 +95,6 @@ export function PageBackdrop() {
       pointer.y = -9999;
     };
 
-    // Re-read tokens when the theme toggle flips the <html> class/attribute.
-    const themeObserver = new MutationObserver(() => {
-      readColors();
-      if (reduced) draw(0);
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "data-theme", "style"],
-    });
-
     const io = new IntersectionObserver(([entry]) => {
       visible = Boolean(entry?.isIntersecting);
     });
@@ -124,7 +114,6 @@ export function PageBackdrop() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      themeObserver.disconnect();
       io.disconnect();
     };
   }, []);
