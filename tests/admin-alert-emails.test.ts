@@ -5,7 +5,15 @@ import {
   parseAdminAlertEmails,
   resolveInquiryReplyTo,
 } from "@/lib/admin-alert-emails";
+import { isResendSandboxFrom } from "@/lib/email-from";
 import { buildInquiryAlertEmailText } from "@/modules/cms/outbox-email-bodies";
+
+describe("email from / sandbox guard", () => {
+  it("detects Resend sandbox From addresses", () => {
+    expect(isResendSandboxFrom("onboarding@resend.dev")).toBe(true);
+    expect(isResendSandboxFrom("Veyomint <noreply@veyomint.com>")).toBe(false);
+  });
+});
 
 describe("admin alert emails", () => {
   it("defaults to both Super Admin inboxes", () => {

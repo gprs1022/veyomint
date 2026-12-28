@@ -5,6 +5,7 @@ import { constantTimeStringEqual } from "@/lib/crypto";
 import { logger } from "@/lib/logger";
 import { parseAdminAlertEmails, resolveInquiryReplyTo } from "@/lib/admin-alert-emails";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+import { assertProductionEmailFrom, resolveEmailFrom } from "@/lib/email-from";
 import {
   buildEmailVerificationEmailHtml,
   buildEnrollmentEmailHtml,
@@ -70,7 +71,8 @@ async function sendResendEmail(
 
 async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "Veyomint <noreply@veyomint.com>";
+  const from = resolveEmailFrom();
+  assertProductionEmailFrom(from);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://veyomint.com";
   const adminAlertRecipients = parseAdminAlertEmails();
   const replyTo = process.env.EMAIL_REPLY_TO ?? VEYOMINT_CONTACT_EMAIL;
