@@ -29,6 +29,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "db:seed:store": "tsx --env-file-if-exists=.env prisma/seed-store-samples.ts",
+    "db:seed:sync": "tsx --env-file-if-exists=.env prisma/seed.ts --sync-catalog",
     "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --if-empty && next build",
     "perf:html-baseline": "node scripts/perf-html-baseline.mjs",
     "qa:smoke": "node --env-file-if-exists=.env scripts/qa-prod-smoke.mjs",

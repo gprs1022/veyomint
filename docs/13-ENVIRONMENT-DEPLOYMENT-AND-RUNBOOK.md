@@ -36,8 +36,13 @@ npm install
 # First-time DB (migrations + seeds)
 npm run setup
 
-# Store catalog only (idempotent upsert; use against Neon prod with production DATABASE_URL)
+# Store catalog only (idempotent upsert)
 npm run db:seed:store
+
+# Full published catalog from repo → target DB (services, products, courses, store, blog, SEO pages)
+# Point at Neon Production first — copy `DATABASE_URL` from Vercel → Settings → Environment Variables:
+#   PowerShell: $env:DATABASE_URL="postgresql://…"; $env:DIRECT_URL=$env:DATABASE_URL; npm run db:seed:sync
+npm run db:seed:sync
 
 # Start dev server
 npm run dev
