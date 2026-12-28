@@ -12,11 +12,50 @@ import {
   SubscriptionStatus,
   UserRole,
 } from "@prisma/client";
+import { SANDEEP_SUPER_ADMIN_EMAIL } from "../src/lib/admin-alert-emails";
 import { VEYOMINT_CONTACT_EMAIL } from "../src/lib/contact-email";
 import { seedStoreSamples } from "./seed-store-samples";
 import { hashPassword } from "../src/lib/crypto";
 
 const prisma = new PrismaClient();
+
+async function seedSuperAdminRoster(adminPasswordHash: string) {
+  const primary = (process.env.SEED_ADMIN_EMAIL ?? "admin@veyomint.com").toLowerCase();
+  const roster: { email: string; name: string }[] = [
+    { email: VEYOMINT_CONTACT_EMAIL.toLowerCase(), name: "Veyomint Studio" },
+    { email: SANDEEP_SUPER_ADMIN_EMAIL.toLowerCase(), name: "Sandeep Singh" },
+  ];
+
+  for (const account of roster) {
+    if (account.email === primary) {
+      await prisma.user.updateMany({
+        where: { email: account.email },
+        data: {
+          role: UserRole.SUPER_ADMIN,
+          isActive: true,
+          emailVerifiedAt: new Date(),
+        },
+      });
+      continue;
+    }
+    await prisma.user.upsert({
+      where: { email: account.email },
+      update: {
+        role: UserRole.SUPER_ADMIN,
+        isActive: true,
+        emailVerifiedAt: new Date(),
+      },
+      create: {
+        email: account.email,
+        name: account.name,
+        emailVerifiedAt: new Date(),
+        passwordHash: adminPasswordHash,
+        role: UserRole.SUPER_ADMIN,
+        isActive: true,
+      },
+    });
+  }
+}
 
 async function seedAdminUser() {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@veyomint.com").toLowerCase();
@@ -42,6 +81,8 @@ async function seedAdminUser() {
       isActive: true,
     },
   });
+
+  await seedSuperAdminRoster(passwordHash);
 }
 
 /** Vercel-safe capability sync (no imports from `src/`). */
