@@ -134,6 +134,7 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
 | Symptom | Root Cause | Fix |
 | --- | --- | --- |
 | Verification email not received on `veyomint.com` | `EMAIL_FROM` or `RESEND_API_KEY` missing/stale in Vercel Production | Set both in Vercel → Production env and **Redeploy** |
+| Inquiry saves (`201`) but no Lead Alert / Visitor Confirmation; Vercel logs `validation_error: You can only send testing emails to your own email address` | Production `EMAIL_FROM` still `onboarding@resend.dev` (Dec 2025 sandbox default) | Vercel → **`EMAIL_FROM`** = `Veyomint <noreply@veyomint.com>`, **`ADMIN_ALERT_EMAILS`** = `veyomint@gmail.com,sandeepsingh957528@gmail.com`, **Redeploy** (domain already verified in Resend) |
 | Local verification email logs `"invalid_from_address"` | `.env` still uses `onboarding@resend.dev` | Set `EMAIL_FROM="Veyomint <noreply@veyomint.com>"` and restart `next dev` |
 | `prisma generate` fails with `EPERM` on Windows | Running `next dev` Node process locks `query_engine-windows.dll.node` | Stop dev server, re-run `prisma generate`, restart |
 | Blog detail page crashes on cached request | `unstable_cache` serializes `Date` to ISO string | Always pass `Date \| string` through `toIsoDate()` helper |
