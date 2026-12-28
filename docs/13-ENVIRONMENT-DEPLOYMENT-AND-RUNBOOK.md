@@ -24,6 +24,8 @@ Practical runbook for running, verifying, deploying, and troubleshooting **Veyom
 | `RAZORPAY_KEY_ID` | `rzp_test_...` (Test Mode) | `rzp_live_...` (Live Mode) | Keep test keys locally so real money is never charged |
 | `RAZORPAY_KEY_SECRET` | Test secret | Live secret | Never expose to client |
 | `RAZORPAY_WEBHOOK_SECRET` | *(optional locally)* | Live webhook secret | Verifies `x-razorpay-signature` on `/api/webhooks/razorpay` |
+| `NEXT_PUBLIC_GTM_ID` | `GTM-PB4ZWMRM` *(optional)* | **`GTM-PB4ZWMRM`** | Loads GTM after visitor clicks **Accept**; GA4 (`G-LD8YBS4W41`) runs inside GTM (see [25-GTM-GA4-SETUP.md](./25-GTM-GA4-SETUP.md)) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `""` (empty) | `""` (empty) | Keep empty when using GTM (app loads GTM OR direct GA4, never both) |
 
 ---
 
@@ -35,6 +37,24 @@ npm install
 
 # First-time DB (migrations + seeds)
 npm run setup
+
+# Store catalog only (idempotent upsert)
+npm run db:seed:store
+
+# Full published catalog from repo → target DB (services, products, courses, store, blog, SEO pages)
+# Point at Neon Production first — copy `DATABASE_URL` from Vercel → Settings → Environment Variables:
+#   PowerShell: $env:DATABASE_URL="postgresql://…"; $env:DIRECT_URL=$env:DATABASE_URL; npm run db:seed:sync
+npm run db:seed:sync
+# Prod URL from `.env.production.local` (gitignored):
+npm run db:deploy:prod
+npm run db:seed:sync:prod
+
+# If Prisma says "Can't reach database server" but Vercel prod works: router DNS may not resolve `*.neon.tech`
+# (common on JioFiber). Test: `nslookup your-endpoint-pooler.region.aws.neon.tech 8.8.8.8` — if only Google DNS works,
+# set Windows Ethernet/Wi‑Fi DNS to 1.1.1.1 and 8.8.8.8, then retry. Or rely on Vercel `vercel-build` seed after merge.
+
+# Analytics (production): GTM + GA4 inside GTM — see docs/25-GTM-GA4-SETUP.md
+# NEXT_PUBLIC_GTM_ID on Vercel; view users at https://analytics.google.com → Realtime
 
 # Start dev server
 npm run dev
@@ -91,8 +111,9 @@ Switch between Dev (`http://localhost:3000`) and Prod (`https://veyomint.com`) u
    - `DIRECT_URL` — Neon **direct** connection string (required for `prisma migrate deploy` in build)  
    - `AUTH_COOKIE_DOMAIN` = `.veyomint.com` (store + main SSO)  
    - `RESEND_API_KEY`, `EMAIL_FROM`, Razorpay live keys as applicable  
+   - `NEXT_PUBLIC_GTM_ID` = `GTM-PB4ZWMRM` (and leave `NEXT_PUBLIC_GA_MEASUREMENT_ID` empty; see [25-GTM-GA4-SETUP.md](./25-GTM-GA4-SETUP.md))  
 3. **Build** uses [`vercel.json`](../vercel.json) → `npm run vercel-build`:  
-   `prisma generate` → **`migrate deploy`** (applies `0007` capability tables + backfill) → `seed --if-empty` (skips base seed on existing DB; still syncs QA users per seed rules) → `next build`.
+   `prisma generate` → **`migrate deploy`** → `seed --if-empty` (skips base seed when users exist; still runs SEO starter rules, dev QA users, and **`seedStoreSamples()`** for `/store/shop` assets) → `next build`.
 4. After deploy succeeds, verify:  
    ```powershell
    $env:QA_BASE_URL='https://veyomint.com'

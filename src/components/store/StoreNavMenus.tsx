@@ -23,7 +23,7 @@ const HIRE_MENU: NavItem[] = [
     description: "Animation, BG, character & edit requests",
   },
   { href: "/services/creative#pricing", label: "Studio packages", description: "YouTube animation pricing" },
-  { href: "/store/voice-artists/apply", label: "Join our team", description: "Apply as a verified creator" },
+  { href: "/store/creators/apply", label: "Join our team", description: "Apply as a verified creator" },
 ];
 
 function StoreNavDropdown({

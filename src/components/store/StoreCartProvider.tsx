@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, Trash2, X } from "lucide-react";
-import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { formatMinorCurrency } from "@/lib/format-currency";
 
 export interface CartItem {
   id: string;

@@ -28,10 +28,14 @@ export type MarketplaceCreator = {
   hireHref: string;
 };
 
-const HIRE_WHATSAPP = "918815828455";
-
-function hireMessage(name: string, role: string) {
-  return `Hi Veyomint Creator Studio, I want to hire ${name} (${role}) through Veyomint.`;
+function contactHref(name: string, roleLabel: string, slug: string) {
+  const params = new URLSearchParams({
+    studio: "creative",
+    inquiryType: "hire_creator",
+    creator: slug,
+    service: `${name} — ${roleLabel}`,
+  });
+  return `/contact?${params.toString()}`;
 }
 
 export async function listApprovedMarketplaceCreators(): Promise<MarketplaceCreator[]> {
@@ -51,7 +55,7 @@ export async function listApprovedMarketplaceCreators(): Promise<MarketplaceCrea
       avatarUrl: artist.avatarUrl,
       verified: true,
       sampleHref: artist.sampleAudioUrl ?? undefined,
-      hireHref: `https://wa.me/${HIRE_WHATSAPP}?text=${encodeURIComponent(hireMessage(artist.name, "Voice artist"))}`,
+      hireHref: contactHref(artist.name, "Voice artist", artist.slug),
     };
   });
 
@@ -66,7 +70,7 @@ export async function listApprovedMarketplaceCreators(): Promise<MarketplaceCrea
     turnaroundLabel: writer.wordCountLabel,
     avatarUrl: writer.avatarUrl,
     verified: true,
-    hireHref: `https://wa.me/${HIRE_WHATSAPP}?text=${encodeURIComponent(hireMessage(writer.name, "Script writer"))}`,
+    hireHref: contactHref(writer.name, "Script writer", writer.slug),
   }));
 
   return [...voiceRows, ...writerRows].sort((a, b) => a.name.localeCompare(b.name));

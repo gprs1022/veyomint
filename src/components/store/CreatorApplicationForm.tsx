@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
@@ -25,19 +26,49 @@ export function CreatorApplicationForm({
     bio: "",
     website: "",
   });
+  const [avatarSlug, setAvatarSlug] = useState<string | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  async function onAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/store/creators/avatar", { method: "POST", body });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json?.error?.message ?? "Could not upload profile photo.");
+        return;
+      }
+      setAvatarSlug(json.data.slug as string);
+      setAvatarPreview(json.data.url as string);
+    } catch {
+      setError("Network error uploading profile photo.");
+    } finally {
+      setBusy(false);
+      e.target.value = "";
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!avatarSlug) {
+      setError("Profile photo is required.");
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
       const res = await fetch("/api/store/creators/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roleType, ...form }),
+        body: JSON.stringify({ roleType, ...form, avatarMediaSlug: avatarSlug }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -105,6 +136,31 @@ export function CreatorApplicationForm({
           value={form.website}
           onChange={(e) => setForm((p) => ({ ...p, website: e.target.value }))}
         />
+      </div>
+
+      <div>
+        <label htmlFor="creator-avatar" className="block text-xs font-semibold text-[var(--text-secondary)]">
+          Profile photo *
+        </label>
+        <div className="mt-2 flex flex-wrap items-center gap-4">
+          <div className="relative h-20 w-20 overflow-hidden rounded-full border border-[var(--border-medium)] bg-[var(--bg-subtle)]">
+            {avatarPreview ? (
+              <Image src={avatarPreview} alt="" fill className="object-cover" sizes="80px" unoptimized />
+            ) : (
+              <span className="flex h-full items-center justify-center text-[10px] text-[var(--text-muted)]">No photo</span>
+            )}
+          </div>
+          <input
+            id="creator-avatar"
+            name="avatar"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            required={!avatarSlug}
+            onChange={(e) => void onAvatarChange(e)}
+            className="max-w-xs text-xs text-[var(--text-secondary)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--bg-subtle)] file:px-3 file:py-2 file:text-xs file:font-semibold"
+          />
+        </div>
+        <p className="mt-1 text-[11px] text-[var(--text-muted)]">PNG, JPEG or WebP · max 512 KB · shown on your public card after approval.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

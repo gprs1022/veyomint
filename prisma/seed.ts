@@ -13,6 +13,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import { VEYOMINT_CONTACT_EMAIL } from "../src/lib/contact-email";
+import { seedStoreSamples } from "./seed-store-samples";
 import { hashPassword } from "../src/lib/crypto";
 
 const prisma = new PrismaClient();
@@ -2234,13 +2235,49 @@ async function seedSeoStarterOnceIfNeeded() {
   console.log("SEO starter hubs and articles seeded.");
 }
 
+/** Idempotent CMS / Academy / Store catalog sync — safe on Neon prod (no admin password reset). */
+async function seedCatalogSync() {
+  console.log("[seed] Syncing catalog from repo into DATABASE_URL (production-safe)…");
+  await seedSiteSettings();
+  await seedServices();
+  await seedProducts();
+  await seedProjects();
+  await seedTeamAndFaqs();
+  await seedStarterCourses();
+  await seedLocationPages();
+  await seedBlogPosts();
+  await seedStoreSamples();
+  await prisma.siteSetting.upsert({
+    where: { key: "seo_initial_seed_v1" },
+    create: {
+      key: "seo_initial_seed_v1",
+      value: { seededAt: new Date().toISOString() },
+    },
+    update: {
+      value: { seededAt: new Date().toISOString(), catalogSyncAt: new Date().toISOString() },
+    },
+  });
+  console.log(
+    "[seed] Catalog sync done (services, products, projects, team, FAQs, courses, SEO pages, blog, store assets).",
+  );
+  console.log(
+    "[seed] Note: existing marketing_trust CMS edits are preserved (seed only creates that key if missing).",
+  );
+}
+
 async function main() {
+  if (process.argv.includes("--sync-catalog")) {
+    await seedCatalogSync();
+    return;
+  }
+
   if (process.argv.includes("--if-empty")) {
     const existingUsers = await prisma.user.count();
     if (existingUsers > 0) {
       console.log("Veyomint PostgreSQL database already seeded; skipping base seed.");
       await seedSeoStarterOnceIfNeeded();
       await seedDevRoleUsers();
+      await seedStoreSamples();
       return;
     }
   }

@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { CMS_COLLECTIONS, type CmsCollectionConfig } from "@/components/admin/cms-schemas";
 import { CmsCollectionEditor } from "@/components/admin/CmsCollectionEditor";
 import { MarketingTrustManager } from "@/components/admin/MarketingTrustManager";
+import { CreatorProfilesPanel, type CreatorApplicationRow } from "@/components/admin/CreatorProfilesPanel";
 import { TeamProfileManager } from "@/components/admin/TeamProfileManager";
 import type { BrandSettingsData, ContactSettingsData, MarketingTrustData } from "@/modules/cms/cms.types";
 
-type CmsTab = "inquiries" | CmsCollectionConfig["id"] | "settings" | "marketing";
+type CmsTab = "inquiries" | "creatorProfiles" | CmsCollectionConfig["id"] | "settings" | "marketing";
 
 interface InquiryRow {
   id: string;
@@ -35,7 +36,8 @@ const INPUT_CLASS =
   "mt-1 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]";
 
 const TABS: Array<{ id: CmsTab; label: string }> = [
-  { id: "inquiries", label: "Inquiries & Applications" },
+  { id: "inquiries", label: "Contact inquiries" },
+  { id: "creatorProfiles", label: "Creator profiles" },
   { id: "services", label: "Services" },
   { id: "products", label: "Products & Privacy" },
   { id: "projects", label: "Portfolio" },
@@ -49,11 +51,13 @@ const TABS: Array<{ id: CmsTab; label: string }> = [
 
 export function AdminCmsClient({
   inquiries,
+  creatorApplications,
   jobApplications,
   initialSettings,
   counts,
 }: {
   inquiries: InquiryRow[];
+  creatorApplications: CreatorApplicationRow[];
   jobApplications: JobApplicationRow[];
   initialSettings: {
     brand: BrandSettingsData;
@@ -307,6 +311,18 @@ export function AdminCmsClient({
             )}
           </section>
         </div>
+      ) : activeTab === "creatorProfiles" ? (
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <h2 className="text-lg font-bold">Creator profile applications</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Publish once to list on{" "}
+            <a href="/store/creators" className="text-[var(--accent-creative-ink)] underline">
+              /store/creators
+            </a>
+            . Phone and email stay off the public card.
+          </p>
+          <CreatorProfilesPanel applications={creatorApplications} />
+        </section>
       ) : activeTab === "marketing" ? (
         <MarketingTrustManager
           initial={initialSettings.marketingTrust}
