@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Portfolio placeholder">
+  <rect width="800" height="500" fill="#101010"/>
+  <rect x="16" y="16" width="768" height="468" rx="12" fill="#161616" stroke="#262626" stroke-width="2"/>
+  <rect x="348" y="196" width="104" height="72" rx="8" fill="none" stroke="#52525b" stroke-width="3"/>
+  <path d="M358 256l26-26 18 18 16-14 22 22" fill="none" stroke="#3f3f46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="316" text-anchor="middle" fill="#71717a" font-family="system-ui,sans-serif" font-size="16">Veyomint Portfolio</text>
+</svg>

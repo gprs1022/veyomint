@@ -1,46 +1,28 @@
-import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/guards";
 import { apiOk, handleApiError, PRIVATE_NO_STORE_HEADERS, ValidationError } from "@/lib/http";
+import { buildMediaSlug, detectImageMime, MAX_PUBLIC_AVATAR_BYTES } from "@/lib/media-image";
+import { getImageKitServerConfig } from "@/lib/imagekit/config";
+import {
+  uploadImageToImageKit,
+  validateImageUploadBytes,
+} from "@/lib/imagekit/image-upload.server";
+import { MAX_IMAGEKIT_UPLOAD_BYTES } from "@/lib/imagekit/image-validation";
 import { recordAdminAudit } from "@/modules/admin/admin.service";
 
 export const dynamic = "force-dynamic";
 
-const MAX_UPLOAD_BYTES = 512 * 1024; // 512 KB
-
-function detectImageMime(buf: Uint8Array): "image/png" | "image/jpeg" | "image/webp" | null {
-  if (
-    buf.length >= 8 &&
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47 &&
-    buf[4] === 0x0d &&
-    buf[5] === 0x0a &&
-    buf[6] === 0x1a &&
-    buf[7] === 0x0a
-  ) {
-    return "image/png";
-  }
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return "image/jpeg";
-  }
-  if (
-    buf.length >= 12 &&
-    buf[0] === 0x52 &&
-    buf[1] === 0x49 &&
-    buf[2] === 0x46 &&
-    buf[3] === 0x46 &&
-    buf[8] === 0x57 &&
-    buf[9] === 0x45 &&
-    buf[10] === 0x42 &&
-    buf[11] === 0x50
-  ) {
-    return "image/webp";
-  }
-  return null;
-}
+const ALLOWED_ADMIN_FOLDERS: Record<string, string> = {
+  team: "veyomint/company/team",
+  testimonials: "veyomint/company/testimonials",
+  courses: "veyomint/academy/thumbnails",
+  products: "veyomint/store/products",
+  portfolio: "veyomint/creative/portfolio",
+  blog: "veyomint/blog/thumbnails",
+  banners: "veyomint/home/banners",
+  shared: "veyomint/shared/marketing",
+};
 
 export async function POST(req: NextRequest) {
   const requestId = req.headers.get("x-request-id") ?? undefined;
@@ -48,31 +30,85 @@ export async function POST(req: NextRequest) {
     const admin = await requireAdmin();
     const formData = await req.formData();
     const file = formData.get("file");
+    const folderKeyRaw = String(formData.get("folder") ?? "shared").toLowerCase().trim();
+    const folder = ALLOWED_ADMIN_FOLDERS[folderKeyRaw] ?? ALLOWED_ADMIN_FOLDERS.shared!;
 
     if (!(file instanceof File)) {
       throw new ValidationError("Please attach an image file under the 'file' field.");
     }
 
-    if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
-      throw new ValidationError("Image size must be between 1 byte and 512 KB.");
+    const ikConfig = getImageKitServerConfig();
+    const maxBytes = ikConfig.enabled && ikConfig.hasPrivateKey ? MAX_IMAGEKIT_UPLOAD_BYTES : MAX_PUBLIC_AVATAR_BYTES;
+
+    if (file.size <= 0 || file.size > maxBytes) {
+      throw new ValidationError(
+        ikConfig.enabled && ikConfig.hasPrivateKey
+          ? "Image size must be between 1 byte and 4 MB."
+          : "Image size must be between 1 byte and 512 KB.",
+      );
     }
 
     const arrayBuffer = await file.arrayBuffer();
     const bytes = new Uint8Array(arrayBuffer);
+
+    // Preferred path: upload directly to ImageKit when enabled & configured.
+    if (ikConfig.enabled && ikConfig.hasPrivateKey) {
+      let validated;
+      try {
+        validated = validateImageUploadBytes(bytes);
+      } catch (err) {
+        throw new ValidationError(err instanceof Error ? err.message : "Invalid image file.");
+      }
+
+      const uploaded = await uploadImageToImageKit({
+        bytes,
+        filename: file.name || `asset.${validated.ext}`,
+        folder,
+        tags: ["admin-upload", folderKeyRaw],
+        useUniqueFileName: true,
+      });
+
+      await prisma.$transaction(async (tx) => {
+        await recordAdminAudit(tx, {
+          actorId: admin.user.id,
+          action: "IMAGEKIT_ASSET_UPLOADED",
+          targetType: "imagekit_asset",
+          targetId: uploaded.fileId,
+          metadata: {
+            filePath: uploaded.filePath,
+            size: uploaded.size,
+            mimeType: uploaded.mimeType,
+            width: uploaded.width,
+            height: uploaded.height,
+          },
+        });
+      });
+
+      return apiOk(
+        {
+          id: uploaded.fileId,
+          fileId: uploaded.fileId,
+          filePath: uploaded.filePath,
+          filename: uploaded.name,
+          mimeType: uploaded.mimeType,
+          byteSize: uploaded.size,
+          width: uploaded.width,
+          height: uploaded.height,
+          url: uploaded.url,
+          provider: "imagekit",
+        },
+        { status: 201, headers: PRIVATE_NO_STORE_HEADERS },
+      );
+    }
+
+    // Fallback path: store small PNG/JPEG/WebP images in PostgreSQL MediaAsset (preserves existing behavior).
     const mimeType = detectImageMime(bytes);
     if (!mimeType) {
       throw new ValidationError("Only PNG, JPEG, and WebP images are allowed.");
     }
 
     const ext = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
-    const sanitizedBase = (file.name || "avatar")
-      .toLowerCase()
-      .replace(/\.[^.]+$/, "")
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "asset";
-
-    const slug = `${sanitizedBase}-${randomUUID().slice(0, 8)}.${ext}`;
+    const slug = buildMediaSlug(file.name || "asset", ext);
 
     const created = await prisma.$transaction(async (tx) => {
       const asset = await tx.mediaAsset.create({
@@ -108,6 +144,7 @@ export async function POST(req: NextRequest) {
       {
         ...created,
         url: `/api/media/${created.slug}`,
+        provider: "database",
       },
       { status: 201, headers: PRIVATE_NO_STORE_HEADERS },
     );

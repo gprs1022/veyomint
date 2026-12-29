@@ -1704,6 +1704,7 @@ async function seedStarterCourses() {
       level: "Beginner to Intermediate",
       thumbnailUrl: "/marketing/academy/course-2d-cover.jpg",
       priceMinor: 299900,
+      compareAtMinor: 399900,
       currency: "INR",
       durationLabel: "8 Weeks • Live + Recorded",
       scheduleSummary: "Mon, Wed, Fri • 8:00 PM IST",
@@ -1744,6 +1745,7 @@ async function seedStarterCourses() {
       level: "Beginner to Intermediate",
       thumbnailUrl: "/marketing/academy/course-3d-cover.jpg",
       priceMinor: 499900,
+      compareAtMinor: 649900,
       currency: "INR",
       durationLabel: "10 Weeks • Live + Recorded",
       scheduleSummary: "Tue, Thu, Sat • 8:00 PM IST",
@@ -1783,6 +1785,10 @@ async function seedStarterCourses() {
     });
 
     if (existing) {
+      await prisma.course.update({
+        where: { id: existing.id },
+        data: { compareAtMinor: item.compareAtMinor },
+      });
       await prisma.courseCommunityLink.upsert({
         where: { courseId: existing.id },
         update: {
@@ -1835,6 +1841,7 @@ async function seedStarterCourses() {
         level: item.level,
         thumbnailUrl: item.thumbnailUrl,
         priceMinor: item.priceMinor,
+        compareAtMinor: item.compareAtMinor,
         currency: item.currency,
         durationLabel: item.durationLabel,
         scheduleSummary: item.scheduleSummary,

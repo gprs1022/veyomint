@@ -43,7 +43,7 @@ function TrackBody({
   return (
     <>
       <span
-        className={`inline-block rounded-full px-2.5 py-0.5 font-[var(--font-jetbrains-mono)] text-[10px] tracking-wide uppercase ${
+        className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 font-[var(--font-jetbrains-mono)] text-[10px] tracking-wide uppercase ${
           available
             ? "bg-[var(--accent-creative-bg)] text-[var(--accent-creative-ink)]"
             : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"

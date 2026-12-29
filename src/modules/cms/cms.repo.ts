@@ -200,21 +200,6 @@ export const getPublishedServiceBySlug = unstable_cache(
   { tags: ["cms:services"], revalidate: 300 },
 );
 
-/** Slim nav list — cached separately from full product catalog reads. */
-export const getHeaderNavProducts = unstable_cache(
-  async () => {
-    if (!hasDatabase()) return [];
-    return prisma.product.findMany({
-      where: { status: PublishStatus.PUBLISHED },
-      orderBy: { sortOrder: "asc" },
-      take: 4,
-      select: { slug: true, name: true },
-    });
-  },
-  ["cms-header-nav-products"],
-  { tags: ["cms:products", "cms:home"], revalidate: 300 },
-);
-
 export const getPublishedProducts = unstable_cache(
   async (category?: string) => {
     if (!hasDatabase()) return [];
@@ -623,6 +608,7 @@ export const getFeaturedCoursesPreview = unstable_cache(
         level: true,
         thumbnailUrl: true,
         priceMinor: true,
+        compareAtMinor: true,
         currency: true,
         durationLabel: true,
         scheduleSummary: true,

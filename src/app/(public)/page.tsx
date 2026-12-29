@@ -22,7 +22,8 @@ import {
   getPublishedProjects,
   getPublishedServices,
 } from "@/modules/cms/cms.repo";
-import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { AcademyCoursePrice } from "@/components/academy/AcademyCoursePrice";
+import { resolveCourseListPriceMinor } from "@/modules/academy/academy-pricing";
 import { HOME_DIVISION_VISUALS } from "@/modules/marketing/home-division.visuals";
 import { resolveHomeCreativeCover } from "@/modules/marketing/home-creative-covers";
 import { getAcademyCourseCover } from "@/modules/academy/academy-course.marketing";
@@ -37,11 +38,8 @@ import { HowWeWork } from "@/components/home/HowWeWork";
 import { CreativeShowreelSpotlight } from "@/components/home/HomepageShowcases";
 import { FaqAccordion } from "@/components/home/HomeInteractiveSections";
 import { HomeInquirySection } from "@/components/home/HomeInquirySection";
-import {
-  ClientLogoStrip,
-  TestimonialsSection,
-  VerifiedMetricsStrip,
-} from "@/components/marketing/MarketingTrustSections";
+import { HomeTestimonialsSection } from "@/components/marketing/HomeTestimonialsSection";
+import { ClientLogoStrip, VerifiedMetricsStrip } from "@/components/marketing/MarketingTrustSections";
 
 const SERVICE_LINK_LIMIT = 4;
 
@@ -328,9 +326,12 @@ export default async function HomePage() {
                         <span className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[var(--text-muted)]">
                           {course.level}
                         </span>
-                        <span className="font-[var(--font-jetbrains-mono)] text-[var(--text-primary)]">
-                          {formatMinorCurrency(course.priceMinor, course.currency)}
-                        </span>
+                        <AcademyCoursePrice
+                          layout="card"
+                          priceMinor={course.priceMinor}
+                          compareAtMinor={resolveCourseListPriceMinor(course.slug, course.compareAtMinor)}
+                          currency={course.currency}
+                        />
                       </span>
                       <span className="mt-4 text-lg font-medium text-[var(--text-primary)]">
                         {course.title}
@@ -353,13 +354,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {publishedMarketing.testimonials.length > 0 && (
-        <TestimonialsSection
-          testimonials={publishedMarketing.testimonials}
-          title="What clients say"
-          headingId="home-testimonials-heading"
-        />
-      )}
+      <HomeTestimonialsSection testimonials={publishedMarketing.testimonials} />
 
       {/* How we work: pinned heading, scroll-linked stage list */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28">
@@ -400,9 +395,6 @@ export default async function HomePage() {
       )}
 
       <HomeInquirySection
-        businessEmail={settings.contact.businessEmail}
-        techWhatsappDisplay={settings.contact.whatsappDisplayNumber}
-        techWhatsappInternational={settings.contact.whatsappNumberInternational}
         technologyTestimonials={technologyTestimonials}
         creativeTestimonials={creativeTestimonials}
       />

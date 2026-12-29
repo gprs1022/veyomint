@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Copy, Menu, MessageSquare, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Menu, ShoppingBag, X } from "lucide-react";
+import { RollingText } from "@/components/motion/RollingText";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 import { STORE_MOBILE_NAV_GROUPS, StoreDesktopNav } from "@/components/store/StoreNavMenus";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
@@ -23,6 +24,14 @@ export function StoreHeader({
   const { items, openCart } = useStoreCart();
   const [copied, setCopied] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   async function copyCoupon() {
     if (!promoCoupon) return;
@@ -36,7 +45,11 @@ export function StoreHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+    <header
+      className={`site-header sticky top-0 z-40 border-b transition-[border-color,background-color] duration-300 ${
+        scrolled || mobileMenuOpen ? "border-[var(--border-subtle)]" : "border-transparent"
+      }`}
+    >
       {promoCoupon && (
         <div className="border-b border-[var(--border-subtle)] bg-[var(--accent-creative-bg)] px-3 py-1.5 text-center text-[11px] font-medium text-[var(--accent-creative-ink)]">
           <span className="hidden sm:inline">{promoCoupon.description || "Special Offer — use code:"} </span>
@@ -60,66 +73,77 @@ export function StoreHeader({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-2.5 py-2.5 sm:gap-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
-          href="/"
-          title="Back to Veyomint.com"
-          className="inline-flex min-w-0 shrink items-center gap-1.5 whitespace-nowrap rounded-lg py-1 text-xs font-bold tracking-tight sm:shrink-0 sm:gap-2.5 sm:text-base"
+          href="/store"
+          className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg py-1 pr-2 text-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
         >
           <Image
             src="/logo.png"
-            alt="Veyomint"
-            width={32}
-            height={32}
-            className="h-7 w-7 shrink-0 rounded-full object-contain sm:h-8 sm:w-8"
+            alt="Veyomint logo"
+            width={34}
+            height={34}
+            className="h-8 w-8 shrink-0 rounded-full object-contain"
             priority
           />
           <span className="truncate">
-            <span className="hidden min-[340px]:inline">Veyomint </span>
-            <span className="text-[var(--accent-tech-ink)]">Store</span>
+            Veyomint <span className="font-medium text-[var(--text-secondary)]">Store</span>
           </span>
         </Link>
 
         <StoreDesktopNav />
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          {user ? (
-            <AccountMenu user={user} extraLinks={[...STORE_ACCOUNT_LINKS]} />
-          ) : (
+        <div className="flex shrink-0 items-center gap-2">
+          {!user ? (
             <Link
               href="/login?callbackUrl=%2Fstore%2Fcheckout"
-              className="hidden rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold sm:inline-flex"
+              className="hidden h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] sm:inline-flex"
             >
-              Sign in
+              Sign In
             </Link>
-          )}
+          ) : null}
+          <Link
+            href="/contact?studio=creative"
+            className="group hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] xl:inline-flex"
+          >
+            <RollingText>Start a Project</RollingText>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
           <button
             type="button"
             onClick={openCart}
             aria-label={`Open cart (${items.length} items)`}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:gap-1.5 sm:px-3"
+            className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
           >
-            <ShoppingBag className="h-3.5 w-3.5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="rounded-full bg-[var(--accent-creative-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent-creative-ink)]">
-              {items.length}
-            </span>
+            <ShoppingBag className="h-4 w-4 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+            {items.length > 0 ? (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-creative)] px-0.5 text-[9px] font-bold text-[var(--text-inverse)]">
+                {items.length > 9 ? "9+" : items.length}
+              </span>
+            ) : null}
           </button>
+          {user ? <AccountMenu user={user} extraLinks={[...STORE_ACCOUNT_LINKS]} emphasis="header" /> : null}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? "Close store menu" : "Open store menu"}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] md:hidden"
+            className="ml-1 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] xl:hidden"
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <nav aria-label="Mobile store navigation" className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 md:hidden">
+        <nav
+          aria-label="Mobile store navigation"
+          className="nav-pop fixed inset-x-0 top-[73px] z-50 max-h-[calc(100dvh-73px)] overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-4 xl:hidden"
+        >
           {STORE_MOBILE_NAV_GROUPS.map((group, gi) => (
             <div key={group.heading} className={gi > 0 ? "mt-4 border-t border-[var(--border-subtle)] pt-3" : ""}>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{group.heading}</p>
@@ -150,39 +174,5 @@ export function StoreHeader({
         </nav>
       )}
     </header>
-  );
-}
-
-export function StoreFooter() {
-  return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-10 text-xs text-[var(--text-muted)]">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
-        <div className="space-y-1.5">
-          <p className="text-sm font-semibold text-[var(--text-primary)]">Veyomint Creative Store</p>
-          <p>Licensed 2D/3D animation rigs, PSD backgrounds, voice-over &amp; scripts for creators.</p>
-          <p className="inline-flex items-center gap-1.5 pt-1 text-[var(--text-secondary)]">
-            <MessageSquare className="h-3.5 w-3.5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            Store &amp; Creator Studio:{" "}
-            <a
-              href="https://wa.me/918815828455"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[var(--accent-creative-ink)] hover:underline"
-            >
-              +91 88158 28455
-            </a>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link href="/store/verify-license" className="hover:text-[var(--text-primary)]">Verify License</Link>
-          <Link href="/store/account" className="hover:text-[var(--text-primary)]">My Downloads</Link>
-          <Link href="/store/voice-artists/apply" className="hover:text-[var(--text-primary)]">Join as Voice Artist</Link>
-          <Link href="/store/script-writers/apply" className="hover:text-[var(--text-primary)]">Join as Writer</Link>
-          <Link href="/services/creative" prefetch={false} className="hover:text-[var(--text-primary)]">Creative Studio</Link>
-          <Link href="/academy" prefetch={false} className="hover:text-[var(--text-primary)]">Academy</Link>
-          <Link href="/contact?studio=creative" prefetch={false} className="hover:text-[var(--text-primary)]">Support</Link>
-        </div>
-      </div>
-    </footer>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { MailChannelIcon, WhatsAppIcon } from "@/components/contact/ContactChannelIcons";
 import { INPUT_CLASS, FORM_ERROR_CLASS } from "@/components/cms/contact-form-styles";
 import { useSubmitInquiry } from "@/components/cms/useSubmitInquiry";
 import type { PackagePrefill } from "@/modules/creative/creative-enquiry.package-prefill";
@@ -488,7 +489,7 @@ function CreativeEnquiryChipGroup({
   value,
   onChange,
 }: {
-  options: readonly { value: string; label: string }[];
+  options: readonly { value: string; label: React.ReactNode }[];
   value: string;
   onChange: (v: string) => void;
 }) {
@@ -774,8 +775,24 @@ function EnquiryContactSection(props: React.ComponentProps<typeof ContactFieldsB
           value={preferredContact}
           onChange={(v) => setPreferredContact(v as "email" | "whatsapp")}
           options={[
-            { value: "email", label: "Email" },
-            { value: "whatsapp", label: "WhatsApp" },
+            {
+              value: "email",
+              label: (
+                <span className="inline-flex items-center gap-2">
+                  <MailChannelIcon className="h-3.5 w-3.5 text-[var(--accent-creative-ink)]" />
+                  Email
+                </span>
+              ),
+            },
+            {
+              value: "whatsapp",
+              label: (
+                <span className="inline-flex items-center gap-2">
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[var(--brand-whatsapp)]" />
+                  WhatsApp
+                </span>
+              ),
+            },
           ]}
         />
       </fieldset>

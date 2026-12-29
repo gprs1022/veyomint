@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MapPin } from "lucide-react";
 import { toSafeAssetUrl, toSafeExternalUrl } from "@/lib/url";
 import { getNameInitials, type TeamAchievementItem, type TeamExperienceItem } from "@/modules/cms/cms.types";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 export interface TeamMemberProfile {
   id: string;
@@ -82,12 +82,12 @@ export function TeamRosterView({ members }: { members: TeamMemberProfile[] }) {
                 <div className="flex items-start gap-4">
                   {safeAvatar ? (
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-canvas)]">
-                      <Image
+                      <OptimizedImage
                         src={safeAvatar}
                         alt={member.name}
+                        imageType="team-profile"
                         fill
                         sizes="64px"
-                        unoptimized={safeAvatar.startsWith("http") || safeAvatar.startsWith("/api/media/")}
                         className="object-cover"
                       />
                     </div>

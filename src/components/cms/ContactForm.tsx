@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { INPUT_CLASS, FORM_ERROR_CLASS } from "@/components/cms/contact-form-styles";
 import { InquiryReceiptCard } from "@/components/cms/InquiryReceiptCard";
 import { useSubmitInquiry } from "@/components/cms/useSubmitInquiry";
+import { createInquirySchema } from "@/modules/cms/inquiries.schema";
 
 const INQUIRY_OPTIONS = [
   { value: "mobile", label: "Mobile App Development (Flutter / Android)" },
@@ -15,7 +16,7 @@ const INQUIRY_OPTIONS = [
 ];
 
 const BUDGET_OPTIONS = [
-  { value: "", label: "Select budget range (optional)" },
+  { value: "", label: "Select budget range" },
   { value: "starter", label: "Starter / MVP Build" },
   { value: "growth", label: "Production Build" },
   { value: "enterprise", label: "Full System & Multi-Discipline" },
@@ -55,6 +56,21 @@ export function ContactForm({
     metadata,
     inquiryTypeForAnalytics: defaultInquiryType,
   });
+
+  const canSubmit = useMemo(() => {
+    const parsed = createInquirySchema.safeParse({
+      name,
+      email,
+      phone,
+      inquiryType,
+      budgetTier,
+      message,
+      metadata,
+      website,
+    });
+    const budgetSelected = lockInquiryType || budgetTier.trim().length > 0;
+    return parsed.success && budgetSelected;
+  }, [name, email, phone, inquiryType, budgetTier, message, metadata, website, lockInquiryType]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -174,6 +190,7 @@ export function ContactForm({
           </label>
           <select
             id="contact-budget"
+            required
             value={budgetTier}
             onChange={(e) => setBudgetTier(e.target.value)}
             className={INPUT_CLASS}
@@ -205,8 +222,8 @@ export function ContactForm({
 
       <button
         type="submit"
-        disabled={submitting}
-        className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-creative)] px-5 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90 disabled:opacity-50"
+        disabled={submitting || !canSubmit}
+        className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-creative)] px-5 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {submitting ? "Sending..." : submitLabel}
       </button>

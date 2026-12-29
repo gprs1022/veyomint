@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 type NavItem = { href: string; label: string; description?: string };
 
@@ -26,62 +27,99 @@ const HIRE_MENU: NavItem[] = [
   { href: "/store/creators/apply", label: "Join our team", description: "Apply as a verified creator" },
 ];
 
+const STORE_NAV_GROUPS = [
+  { id: "shop", label: "Shop", href: "/store/shop", children: SHOP_MENU },
+  { id: "hire", label: "Hire team", href: "/store/creators", children: HIRE_MENU },
+] as const;
+
 function StoreNavDropdown({
-  menuId,
+  id,
   label,
+  href,
   items,
   openMenu,
   setOpenMenu,
+  clearHoverTimer,
+  scheduleClose,
 }: {
-  menuId: string;
+  id: string;
   label: string;
+  href: string;
   items: NavItem[];
   openMenu: string | null;
   setOpenMenu: (id: string | null) => void;
+  clearHoverTimer: () => void;
+  scheduleClose: () => void;
 }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const isOpen = openMenu === menuId;
-
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpenMenu(null);
-    }
-    if (isOpen) document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [isOpen, setOpenMenu]);
+  const pathname = usePathname();
+  const active =
+    pathname === href ||
+    pathname.startsWith(`${href}/`) ||
+    items.some((i) => {
+      const base = i.href.split("?")[0] ?? "";
+      return base.length > 0 && (pathname === base || pathname.startsWith(`${base}/`));
+    });
+  const isOpen = openMenu === id;
 
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        id={`store-nav-${menuId}`}
-        aria-expanded={isOpen}
-        aria-controls={`store-nav-panel-${menuId}`}
-        onClick={() => setOpenMenu(isOpen ? null : menuId)}
-        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-      >
-        {label}
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
+    <div
+      className="relative"
+      onMouseEnter={() => {
+        clearHoverTimer();
+        setOpenMenu(id);
+      }}
+      onMouseLeave={scheduleClose}
+    >
+      <div className="flex items-center">
+        <Link
+          href={href}
+          aria-current={active ? "page" : undefined}
+          className={`relative whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors ${
+            active || isOpen ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          {label}
+          {active && (
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--accent-creative)]"
+            />
+          )}
+        </Link>
+        <button
+          type="button"
+          aria-label={`Toggle ${label} menu`}
+          aria-expanded={isOpen}
+          aria-controls={`store-nav-panel-${id}`}
+          onClick={() => setOpenMenu(isOpen ? null : id)}
+          className="-ml-1.5 cursor-pointer rounded-md p-1.5 text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
+        >
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </div>
+
       {isOpen && (
         <div
-          id={`store-nav-panel-${menuId}`}
-          role="menu"
-          aria-labelledby={`store-nav-${menuId}`}
-          className="nav-pop absolute top-full left-0 z-50 mt-2 w-72 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xl"
+          id={`store-nav-panel-${id}`}
+          className="nav-pop site-header__panel absolute top-full left-0 mt-3 w-72 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] p-1.5 shadow-xl"
         >
           {items.map((item) => (
             <Link
               key={item.href + item.label}
-              role="menuitem"
               href={item.href}
               onClick={() => setOpenMenu(null)}
-              className="block rounded-lg px-3 py-2.5 hover:bg-[var(--bg-surface-hover)]"
+              className="group/item flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-[var(--bg-surface-hover)]"
             >
-              <span className="block text-sm font-medium text-[var(--text-primary)]">{item.label}</span>
-              {item.description && (
-                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{item.description}</span>
-              )}
+              <span>
+                <span className="block font-medium text-[var(--text-primary)]">{item.label}</span>
+                {item.description ? (
+                  <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{item.description}</span>
+                ) : null}
+              </span>
+              <ArrowRight
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 -translate-x-1 text-[var(--accent-creative-ink)] opacity-0 transition-all duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100"
+                aria-hidden="true"
+              />
             </Link>
           ))}
         </div>
@@ -90,20 +128,40 @@ function StoreNavDropdown({
   );
 }
 
-/** Desktop store primary nav — Shop ▾ and Hire team ▾ (IMP-011). */
+/** Desktop store primary nav — matches marketing `HeaderNav` chrome. */
 export function StoreDesktopNav() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearHoverTimer = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleClose = () => {
+    clearHoverTimer();
+    closeTimerRef.current = setTimeout(() => setOpenMenu(null), 120);
+  };
+
+  useEffect(() => () => clearHoverTimer(), []);
 
   return (
-    <nav aria-label="Store navigation" className="hidden items-center gap-1 md:flex">
-      <StoreNavDropdown menuId="shop" label="Shop" items={SHOP_MENU} openMenu={openMenu} setOpenMenu={setOpenMenu} />
-      <StoreNavDropdown
-        menuId="hire"
-        label="Hire team"
-        items={HIRE_MENU}
-        openMenu={openMenu}
-        setOpenMenu={setOpenMenu}
-      />
+    <nav aria-label="Store navigation" className="hidden items-center gap-0.5 xl:flex">
+      {STORE_NAV_GROUPS.map((group) => (
+        <StoreNavDropdown
+          key={group.id}
+          id={group.id}
+          label={group.label}
+          href={group.href}
+          items={[...group.children]}
+          openMenu={openMenu}
+          setOpenMenu={setOpenMenu}
+          clearHoverTimer={clearHoverTimer}
+          scheduleClose={scheduleClose}
+        />
+      ))}
     </nav>
   );
 }

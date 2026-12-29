@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCurrentSession } from "@/lib/auth/session";
 import { buildAccountMenuUser } from "@/lib/auth/account-menu-user";
 import { getActivePromoBannerCoupon } from "@/modules/store/store.repo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StoreLayoutClient } from "@/components/store/StoreLayoutClient";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <StoreLayoutClient
       user={user}
+      footer={<SiteFooter />}
       promoCoupon={
         promoCoupon
           ? { code: promoCoupon.code, description: promoCoupon.description }

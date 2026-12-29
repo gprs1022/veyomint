@@ -5,7 +5,8 @@ import { TechnologyPageSection } from "@/components/services/TechnologyPageSecti
 import { getAcademyCourseCover, getAcademyCourseMarketing } from "@/modules/academy/academy-course.marketing";
 import { resolveCourseInstructorName } from "@/modules/academy/academy.instructor";
 import { ACADEMY_VISUALS } from "@/modules/academy/academy.visuals";
-import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { AcademyCoursePrice } from "@/components/academy/AcademyCoursePrice";
+import { resolveCourseListPriceMinor } from "@/modules/academy/academy-pricing";
 
 type CatalogCourse = {
   slug: string;
@@ -15,6 +16,7 @@ type CatalogCourse = {
   level: string;
   thumbnailUrl: string;
   priceMinor: number;
+  compareAtMinor?: number | null;
   currency: string;
   durationLabel: string;
   scheduleSummary: string;
@@ -40,18 +42,18 @@ export function AcademyFeaturedCourses({ courses }: { courses: CatalogCourse[] }
           {courses.length === 0 ? (
             <p className="mt-10 text-center text-[var(--text-secondary)]">Courses are being prepared. Check back soon.</p>
           ) : (
-            <ul className="mt-10 grid gap-8 lg:grid-cols-2">
+            <ul className="mt-10 grid auto-rows-fr gap-8 lg:grid-cols-2">
               {courses.map((course) => {
                 const marketing = getAcademyCourseMarketing(course.slug);
                 const cover = getAcademyCourseCover(course.slug, course.thumbnailUrl);
                 const instructor = resolveCourseInstructorName(course.category, course.instructorName);
                 return (
-                  <li key={course.slug}>
-                    <article className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] backdrop-blur-sm">
-                      <div className="relative aspect-[16/10] w-full border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <li key={course.slug} className="min-h-0">
+                    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] backdrop-blur-sm">
+                      <div className="relative aspect-[16/10] w-full shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                         <Image src={cover} alt="" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
                       </div>
-                      <div className="p-6 sm:p-8">
+                      <div className="flex flex-1 flex-col p-6 sm:p-8">
                         <p className="font-[var(--font-jetbrains-mono)] text-[10px] tracking-wider text-[var(--accent-creative-ink)] uppercase">
                           {marketing?.trackLabel ?? course.level}
                         </p>
@@ -76,10 +78,13 @@ export function AcademyFeaturedCourses({ courses }: { courses: CatalogCourse[] }
                             <dd className="font-medium text-[var(--text-primary)]">{course.scheduleSummary}</dd>
                           </div>
                         </dl>
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6">
-                          <span className="font-[var(--font-jetbrains-mono)] text-xl font-semibold text-[var(--text-primary)]">
-                            {formatMinorCurrency(course.priceMinor, course.currency)}
-                          </span>
+                        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-[var(--border-subtle)] pt-6">
+                          <AcademyCoursePrice
+                            layout="footer"
+                            priceMinor={course.priceMinor}
+                            compareAtMinor={resolveCourseListPriceMinor(course.slug, course.compareAtMinor)}
+                            currency={course.currency}
+                          />
                           <Link
                             href={`/academy/courses/${course.slug}`}
                             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent-creative)] px-5 text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90"

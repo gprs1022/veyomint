@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Star } from "lucide-react";
 import { StoreAssetCategory } from "@prisma/client";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 export interface StoreAssetCardData {
   id: string;
@@ -48,12 +48,12 @@ export function StoreAssetCard({ asset }: { asset: StoreAssetCardData }) {
           isCharacterSheet ? "bg-slate-900/90 p-2" : "bg-[var(--bg-canvas)]"
         }`}
       >
-        <Image
+        <OptimizedImage
           src={asset.thumbnailUrl}
           alt={asset.title}
+          imageType="product-thumbnail"
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
-          unoptimized={asset.thumbnailUrl.startsWith("http") || asset.thumbnailUrl.startsWith("/api/media/")}
           className={`transition duration-300 group-hover:scale-105 ${
             isCharacterSheet ? "object-contain p-1" : "object-cover"
           }`}
@@ -124,7 +124,7 @@ export function StoreAssetCard({ asset }: { asset: StoreAssetCardData }) {
                 thumbnailUrl: asset.thumbnailUrl,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-creative)] px-3 py-1.5 text-xs font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--accent-creative)] px-3 py-1.5 text-xs font-semibold text-[var(--text-inverse)] transition hover:opacity-90"
           >
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
             Add

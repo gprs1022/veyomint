@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Mail, MessageSquare } from "lucide-react";
-import { getBrandAndContactSettings } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { CardArrow } from "@/components/home/SectionHeading";
 import { ContactForm } from "@/components/cms/ContactForm";
-import { SocialIconRow } from "@/components/layout/SocialLinks";
 import { CreativeEnquiryPanel } from "@/components/services/CreativeEnquiryPanel";
 import { shouldUseCreativeEnquiryWizard } from "@/modules/creative/creative-contact-route";
 
@@ -71,10 +67,7 @@ export default async function ContactPage({
     timeline?: string;
   }>;
 }) {
-  const [params, { contact }] = await Promise.all([
-    searchParams,
-    getBrandAndContactSettings(),
-  ]);
+  const params = await searchParams;
 
   const creativeWizard = shouldUseCreativeEnquiryWizard(params);
 
@@ -111,10 +104,10 @@ export default async function ContactPage({
           .filter(Boolean)
           .join("\n")
       : "";
-  const channels = [
-    { icon: Mail, label: "Email", value: contact.businessEmail, href: `mailto:${contact.businessEmail}`, external: false },
-    { icon: MessageSquare, label: "WhatsApp · Technology Studio", value: "+91 74711 78742", href: "https://wa.me/917471178742", external: true },
-    { icon: MessageSquare, label: "WhatsApp · Creator Studio & Store", value: "+91 88158 28455", href: "https://wa.me/918815828455", external: true },
+  const briefTips = [
+    "What you want to build or produce, and who it is for",
+    "Rough timeline, budget band, and any must-have integrations",
+    "Links to references, repos, or sketches if you have them",
   ];
 
   return (
@@ -135,32 +128,16 @@ export default async function ContactPage({
         <aside className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
             <p className="font-[var(--font-jetbrains-mono)] text-xs tracking-wider text-[var(--text-muted)] uppercase">
-              Direct lines
+              Help us reply faster
             </p>
-            <ul className="mt-4 border-t border-[var(--border-subtle)]">
-              {channels.map((channel) => (
-                <li key={channel.href}>
-                  <a
-                    href={channel.href}
-                    {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex items-center gap-4 border-b border-[var(--border-subtle)] py-5"
-                  >
-                    <channel.icon
-                      className="h-5 w-5 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-creative-ink)]"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-[var(--text-muted)]">{channel.label}</span>
-                      <span className="block truncate text-lg text-[var(--text-primary)]">{channel.value}</span>
-                    </span>
-                    <CardArrow>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </CardArrow>
-                  </a>
-                </li>
+            <ul className="mt-4 list-disc space-y-3 border-t border-[var(--border-subtle)] pt-6 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {briefTips.map((tip) => (
+                <li key={tip}>{tip}</li>
               ))}
             </ul>
-            <SocialIconRow variant="pill" className="mt-8" />
+            <p className="mt-6 text-sm text-[var(--text-muted)]">
+              Email, WhatsApp, and social links are in the footer on every page.
+            </p>
           </div>
         </aside>
 

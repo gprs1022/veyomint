@@ -1,17 +1,19 @@
 import type { PublishedMarketingTrust } from "@/modules/cms/cms.repo";
-import { TestimonialsSection } from "@/components/marketing/MarketingTrustSections";
+import { TestimonialsSection } from "@/components/marketing/TestimonialsSection";
+import { buildTechnologyTestimonialCarousel } from "@/modules/marketing/technology-testimonial.seeds";
 
 export function TechnologyTestimonialsPreCta({
   testimonials,
 }: {
   testimonials: PublishedMarketingTrust["testimonials"];
 }) {
-  if (testimonials.length === 0) return null;
+  const slides = buildTechnologyTestimonialCarousel(testimonials);
   return (
     <TestimonialsSection
-      testimonials={testimonials}
+      testimonials={slides}
       title="What our clients say"
       headingId="tech-testimonials-heading"
+      layout="carousel"
     />
   );
 }

@@ -19,11 +19,38 @@ const securityHeaders = [
   },
 ];
 
+const imageKitRemoteHostname = (() => {
+  const raw = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+})();
+
+const imageRemotePatterns = [
+  {
+    protocol: "https" as const,
+    hostname: "ik.imagekit.io",
+  },
+  ...(imageKitRemoteHostname && imageKitRemoteHostname !== "ik.imagekit.io"
+    ? [
+        {
+          protocol: "https" as const,
+          hostname: imageKitRemoteHostname,
+        },
+      ]
+    : []),
+];
+
 const nextConfig: NextConfig = {
   outputFileTracingRoot: projectRoot,
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+    remotePatterns: imageRemotePatterns,
   },
   async headers() {
     return [

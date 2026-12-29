@@ -1,24 +1,17 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { parseBrandStoryStages } from "@/lib/brand-story";
 
 const STEP_MS = 900;
 const HOLD_STEPS = 3;
-
-/** Splits a CMS story like "Idea → Product → Story → Growth" into its words. */
-function toStages(story: string) {
-  return story
-    .split(/\s*(?:→|->|›|»)\s*/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
 
 /**
  * The brand story as one centred row. A fill sweeps through it: each word fills from muted to
  * primary, then the hairline after it fills with the accent. Holds when complete, then loops.
  */
 export function BrandStory({ story }: { story: string }) {
-  const stages = toStages(story);
+  const stages = parseBrandStoryStages(story);
   const ref = useRef<HTMLDivElement | null>(null);
   // Progress counts words and links in reading order: word0, link0, word1, link1, ...
   const total = stages.length * 2 - 1;
@@ -60,14 +53,17 @@ export function BrandStory({ story }: { story: string }) {
   }
 
   return (
-    <div ref={ref} className="flex justify-center">
+    <div ref={ref} className="flex justify-center px-2">
       <p className="sr-only">{story}</p>
       <div
         aria-hidden="true"
-        className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-6"
+        className="flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-4 sm:gap-x-6"
       >
         {stages.map((word, i) => (
-          <Fragment key={`${word}-${i}`}>
+          <span
+            key={`${word}-${i}`}
+            className="inline-flex max-w-full items-center gap-x-4 whitespace-nowrap sm:gap-x-6"
+          >
             <span
               data-on={progress >= i * 2}
               className="brand-story__word text-3xl leading-tight tracking-[-0.03em] sm:text-5xl lg:text-6xl"
@@ -77,12 +73,12 @@ export function BrandStory({ story }: { story: string }) {
             {i < stages.length - 1 && (
               <span
                 data-on={progress >= i * 2 + 1}
-                className="brand-story__link relative block h-px w-8 bg-[var(--border-medium)] sm:w-14 lg:w-20"
+                className="brand-story__link relative block h-px w-8 shrink-0 bg-[var(--border-medium)] sm:w-14 lg:w-20"
               >
                 <span className="absolute inset-0 bg-[var(--accent-creative)]" />
               </span>
             )}
-          </Fragment>
+          </span>
         ))}
       </div>
     </div>

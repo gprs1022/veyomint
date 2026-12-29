@@ -1,7 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useState } from "react";
-import { TECHNOLOGY_AI_PILLS, TECHNOLOGY_ENGINEERING_PILLS } from "@/modules/technology/technology-stack.data";
+import {
+  TECHNOLOGY_AI_PILLS,
+  TECHNOLOGY_ENGINEERING_PILLS,
+  type TechnologyMarqueeItem,
+} from "@/modules/technology/technology-stack.data";
 
 type Props = {
   /** Sits flush under the hero (reference layout). */
@@ -9,29 +14,36 @@ type Props = {
 };
 
 function MarqueeTrack({
-  labels,
+  items,
   trackClass,
 }: {
-  labels: readonly string[];
+  items: TechnologyMarqueeItem[];
   trackClass: "tech-marquee-track--engineering" | "tech-marquee-track--ai";
 }) {
+  const belt = [...items, ...items];
   return (
     <>
       <div className="tech-marquee-mask min-w-0 flex-1 overflow-hidden">
-        <div className={`flex w-max gap-8 ${trackClass}`} aria-hidden="true">
-          {[...labels, ...labels].map((pill, i) => (
-            <span
-              key={`${pill}-${i}`}
-              className="shrink-0 text-sm font-semibold tracking-tight text-[var(--text-primary)]"
-            >
-              {pill}
+        <div className={`flex w-max gap-10 ${trackClass}`} aria-hidden="true">
+          {belt.map((item, i) => (
+            <span key={`${item.name}-${i}`} className="inline-flex shrink-0 items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5">
+                <Image
+                  src={item.iconSrc}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="h-7 w-7 object-contain opacity-90"
+                />
+              </span>
+              <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">{item.name}</span>
             </span>
           ))}
         </div>
       </div>
       <ul className="sr-only">
-        {labels.map((pill) => (
-          <li key={pill}>{pill}</li>
+        {items.map((item) => (
+          <li key={item.name}>{item.name}</li>
         ))}
       </ul>
     </>
@@ -71,6 +83,7 @@ export function TechnologyDualMarquee({ attached = true }: Props) {
           <button
             type="button"
             onClick={toggle}
+            aria-pressed={paused}
             className="min-h-9 rounded-md px-2 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           >
             {paused ? "Resume" : "Pause motion"}
@@ -84,14 +97,14 @@ export function TechnologyDualMarquee({ attached = true }: Props) {
           >
             Software engineering
           </p>
-          <MarqueeTrack labels={TECHNOLOGY_ENGINEERING_PILLS} trackClass="tech-marquee-track--engineering" />
+          <MarqueeTrack items={TECHNOLOGY_ENGINEERING_PILLS} trackClass="tech-marquee-track--engineering" />
         </div>
 
         <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] px-4 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
           <p className="shrink-0 text-sm text-[var(--text-muted)] sm:max-w-[11rem] sm:border-r sm:border-[var(--border-subtle)] sm:pr-6">
             AI &amp; prompt engineering
           </p>
-          <MarqueeTrack labels={TECHNOLOGY_AI_PILLS} trackClass="tech-marquee-track--ai" />
+          <MarqueeTrack items={TECHNOLOGY_AI_PILLS} trackClass="tech-marquee-track--ai" />
         </div>
       </div>
     </section>

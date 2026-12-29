@@ -37,6 +37,6 @@ export const ACADEMY_LANDING_FAQ: AcademyFaqItem[] = [
   {
     question: "Where do I access my course after payment?",
     answer:
-      "Use My Courses to open the Student Dashboard — live class links, communities and materials unlock after successful enrolment.",
+      "Open My Courses in your account menu to reach the Student Dashboard — live class links, communities, and materials unlock after successful enrolment.",
   },
 ];

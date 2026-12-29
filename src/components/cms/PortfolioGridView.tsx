@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedProjects } from "@/modules/cms/cms.repo";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 const CATEGORY_TABS = [
   { label: "All Work", href: "/portfolio", key: undefined },
@@ -114,43 +114,53 @@ export async function PortfolioGridView({
           </Link>
         </div>
       ) : (
-        <div className="grid gap-x-8 gap-y-16 md:grid-cols-2">
+        <ul className="mx-auto grid w-full auto-rows-fr gap-5 border-t border-[var(--border-subtle)] pt-10 sm:grid-cols-2 sm:gap-6 sm:pt-12 lg:max-w-5xl lg:gap-7">
           {projects.map((project) => {
             const isCreative = project.studio === "CREATIVE";
+            const studioLabel =
+              project.caseStudy.creativeDiscipline ??
+              (isCreative ? "Creator Studio" : "Technology Studio");
             return (
-              <article key={project.id} className="group relative">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-                  <Image
-                    src={project.coverImageUrl}
-                    alt={project.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 640px"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute right-4 bottom-4 inline-flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-[var(--accent-creative)] text-[var(--text-inverse)] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-[var(--font-jetbrains-mono)] text-[11px] tracking-wider text-[var(--text-muted)] uppercase">
-                  <span>
-                    {project.caseStudy.creativeDiscipline ??
-                      (isCreative ? "Creator Studio" : "Technology Studio")}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{project.attribution}</span>
-                </div>
-                <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-                  <Link href={`/portfolio/${project.slug}`} className="after:absolute after:inset-0">
-                    {project.title}
-                  </Link>
-                </h2>
-                <p className="mt-2 line-clamp-2 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
-                  {project.headline}
-                </p>
-              </article>
+              <li key={project.id} className="min-h-0">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_srgb,var(--accent-creative)_28%,var(--border-subtle))]">
+                  <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-[var(--bg-elevated)]">
+                    <OptimizedImage
+                      src={project.coverImageUrl}
+                      alt=""
+                      imageType="portfolio"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 480px"
+                      className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent-creative)_40%,transparent)] bg-[color-mix(in_srgb,var(--bg-canvas)_88%,transparent)] text-[var(--accent-creative-ink)] backdrop-blur-sm transition group-hover:bg-[var(--accent-creative)] group-hover:text-[var(--text-inverse)]">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <p className="font-[var(--font-jetbrains-mono)] text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
+                      <span>{studioLabel}</span>
+                      <span aria-hidden="true" className="mx-1.5 text-[var(--border-medium)]">
+                        ·
+                      </span>
+                      <span>{project.attribution}</span>
+                    </p>
+                    <h2 className="mt-2 text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-xl">
+                      <Link
+                        href={`/portfolio/${project.slug}`}
+                        className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                      >
+                        {project.title}
+                      </Link>
+                    </h2>
+                    <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {project.headline}
+                    </p>
+                  </div>
+                </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </main>
   );

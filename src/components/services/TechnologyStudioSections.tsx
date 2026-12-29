@@ -1,11 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Cpu, Globe, Smartphone, Sparkles } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RollingText } from "@/components/motion/RollingText";
-import { TECHNOLOGY_STUDIO_VISUALS } from "@/modules/technology/technology-studio.visuals";
+import { MarketingHeroCarousel } from "@/components/marketing/MarketingHeroCarousel";
+import { TECHNOLOGY_STUDIO_HERO_SLIDES } from "@/modules/technology/technology-studio.visuals";
+import { InquiryChannelLink } from "@/components/contact/InquiryChannelLink";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
 
 const SECTION_BORDER = "border-t border-[var(--border-subtle)]";
@@ -139,25 +140,20 @@ export function TechnologyStudioHero({
 }) {
   return (
     <header data-tech-hero className="pb-0">
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Services", href: "/services" },
-            { label: "Technology Studio" },
-          ]}
-        />
-      </div>
+      <Breadcrumbs
+        showNav={false}
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Services", href: "/services" },
+          { label: "Technology Studio" },
+        ]}
+      />
 
-      <div className="tech-viewport-bleed mt-8 overflow-hidden border-y border-[var(--border-subtle)] lg:mt-10">
+      <div className="tech-viewport-bleed overflow-hidden border-y border-[var(--border-subtle)]">
         <div className="tech-studio-hero-frame relative min-h-[28rem] overflow-hidden sm:min-h-[32rem] lg:min-h-[38rem]">
-          <Image
-            src={TECHNOLOGY_STUDIO_VISUALS.heroEngineerHumanoid}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="tech-studio-hero-photo object-cover"
+          <MarketingHeroCarousel
+            slides={TECHNOLOGY_STUDIO_HERO_SLIDES}
+            imageClassName="tech-studio-hero-photo"
           />
           <div aria-hidden="true" className="absolute inset-0 tech-studio-hero-vignette" />
           <div aria-hidden="true" className="absolute inset-0 tech-studio-hero-glow" />
@@ -257,15 +253,17 @@ export function TechnologyDeliveryProcess() {
         A predictable four-step path from first call to production — timelines adjust with scope, not surprises.
       </p>
       <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {DELIVERY_STEPS.map((step, i) => (
-          <li key={step.index} className="relative min-w-0">
-            {i < DELIVERY_STEPS.length - 1 && (
+        {DELIVERY_STEPS.map((step) => (
+          <li key={step.index} className="min-w-0">
+            <div className="flex min-h-5 items-center gap-3">
+              <p className="shrink-0 font-[var(--font-jetbrains-mono)] text-xs leading-none text-[var(--accent-creative-ink)]">
+                {step.index}
+              </p>
               <span
                 aria-hidden="true"
-                className="absolute top-5 left-[calc(100%+0.5rem)] hidden h-px w-4 bg-[var(--border-medium)] lg:block"
+                className="hidden h-px min-h-px flex-1 bg-[var(--border-medium)] lg:block"
               />
-            )}
-            <p className="font-[var(--font-jetbrains-mono)] text-xs text-[var(--accent-creative-ink)]">{step.index}</p>
+            </div>
             <h3 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{step.title}</h3>
             <p className="mt-1 text-xs text-[var(--text-muted)]">{step.hint}</p>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{step.body}</p>
@@ -359,20 +357,12 @@ export function TechnologyConversionCta() {
             Contact form
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <a
-            href={TECH_WHATSAPP.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
+          <InquiryChannelLink channel="whatsapp" href={TECH_WHATSAPP.href} className="px-5">
             WhatsApp {TECH_WHATSAPP.display}
-          </a>
-          <a
-            href={`mailto:${VEYOMINT_CONTACT_EMAIL}`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
+          </InquiryChannelLink>
+          <InquiryChannelLink channel="email" href={`mailto:${VEYOMINT_CONTACT_EMAIL}`} className="px-5">
             Email us
-          </a>
+          </InquiryChannelLink>
         </div>
         <p className="mt-5 text-xs text-[var(--text-muted)]">
           Inquiry data is handled per our{" "}

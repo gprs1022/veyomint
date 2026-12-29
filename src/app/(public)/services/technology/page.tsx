@@ -44,7 +44,7 @@ export default async function TechnologyStudioPage() {
   const publishedMarketing = selectPublishedMarketingTrust(marketingTrust, "TECHNOLOGY");
 
   return (
-    <main className="overflow-x-clip pb-24">
+    <main className="w-full min-w-0 overflow-x-clip pb-24">
       <JsonLd
         data={buildServiceJsonLd({
           title: "Veyomint Technology Studio",
@@ -81,6 +81,7 @@ export default async function TechnologyStudioPage() {
       <TechnologyTestimonialsPreCta testimonials={publishedMarketing.testimonials} />
       <TechnologyFaqs />
       <TechnologyEnquiryPanel />
+      </div>
       <TechnologyCatalogCollapse
         services={services.map((s) => ({
           id: s.id,
@@ -90,7 +91,6 @@ export default async function TechnologyStudioPage() {
           deliverables: s.deliverables,
         }))}
       />
-      </div>
       <TechnologyStickyCtaBar />
     </main>
   );

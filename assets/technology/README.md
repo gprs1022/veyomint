@@ -12,4 +12,6 @@ When implementing, optimize for web (`webp`/`avif`), copy paths under `public/ma
 
 **Hero / Featured work** product proof: prefer [`../products/kagazgo-marketing-banner.jpg`](../products/kagazgo-marketing-banner.jpg) for wide banner; in-app chrome can still use `public/products/kagazgo/screenshot-*.png`. **ZingQR:** [`../products/zingqr-marketing-banner.jpg`](../products/zingqr-marketing-banner.jpg) for Built-by strip.
 
-**Launch:** Do not ship AI vendor logos as partnership badges; marquee uses text pills per compliance rules in the blueprint.
+**Marquee tool icons:** Raster sources live in `assets/technology/tools/{slug}.png`. Run `npm run sync:technology-icons` to emit `{slug}.svg` (PNG embedded in SVG) under `assets/technology/tools/` and `public/marketing/technology/tools/`. The dual marquee loads **23** icons from category folders: `…/categories/engineering/` and `…/categories/ai/` — see `src/modules/technology/technology-stack.data.ts`. Icons are decorative stack labels, not partnership endorsements.
+
+**Launch:** Do not present AI vendor logos as official partnership badges; keep marquee copy honest (tools we use, not “certified partner” claims).

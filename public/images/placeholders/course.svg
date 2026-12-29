@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Course thumbnail placeholder">
+  <rect width="800" height="450" fill="#101010"/>
+  <rect x="16" y="16" width="768" height="418" rx="12" fill="#161616" stroke="#262626" stroke-width="2"/>
+  <path d="M350 205l50-24 50 24-50 24-50-24z" fill="none" stroke="#52525b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M370 218v26c0 8 60 8 60 0v-26" fill="none" stroke="#52525b" stroke-width="3" stroke-linecap="round"/>
+  <text x="400" y="290" text-anchor="middle" fill="#71717a" font-family="system-ui,sans-serif" font-size="16">Veyomint Academy</text>
+</svg>

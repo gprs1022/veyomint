@@ -1,31 +1,27 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RollingText } from "@/components/motion/RollingText";
-import { ACADEMY_VISUALS } from "@/modules/academy/academy.visuals";
+import { MarketingHeroCarousel } from "@/components/marketing/MarketingHeroCarousel";
+import { ACADEMY_STUDIO_HERO_SLIDES } from "@/modules/academy/academy.visuals";
 
 export function AcademyStudioHero({ afterHero }: { afterHero?: ReactNode }) {
   return (
     <header data-academy-hero className="pb-0">
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Veyomint Academy" }]} />
-      </div>
+      <Breadcrumbs
+        showNav={false}
+        items={[{ label: "Home", href: "/" }, { label: "Veyomint Academy" }]}
+      />
 
-      <div className="tech-viewport-bleed mt-8 overflow-hidden border-y border-[var(--border-subtle)] lg:mt-10">
-        <div className="creative-studio-hero-frame relative min-h-[28rem] overflow-hidden sm:min-h-[32rem] lg:min-h-[38rem]">
-          <Image
-            src={ACADEMY_VISUALS.heroMentoredLearning}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="creative-studio-hero-photo object-cover object-[72%_center]"
+      <div className="tech-viewport-bleed overflow-hidden border-y border-[var(--border-subtle)]">
+        <div className="academy-studio-hero-frame creative-studio-hero-frame relative min-h-[28rem] overflow-hidden sm:min-h-[32rem] lg:min-h-[38rem]">
+          <MarketingHeroCarousel
+            slides={ACADEMY_STUDIO_HERO_SLIDES}
+            imageClassName="academy-studio-hero-photo"
           />
           <div aria-hidden="true" className="absolute inset-0 creative-studio-hero-vignette" />
           <div aria-hidden="true" className="absolute inset-0 creative-studio-hero-glow" />
-          <div aria-hidden="true" className="absolute inset-0 tech-studio-hero-grain" />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-transparent to-[var(--bg-canvas)]/25 lg:from-transparent"

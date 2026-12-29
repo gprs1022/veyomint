@@ -1,28 +1,22 @@
 import { getCurrentSession } from "@/lib/auth/session";
 import { buildAccountMenuUser } from "@/lib/auth/account-menu-user";
-import { getHeaderNavProducts } from "@/modules/cms/cms.repo";
-import { HeaderNav, type NavProductItem, type NavUser } from "@/components/layout/HeaderNav";
+import { HeaderNav, type NavUser } from "@/components/layout/HeaderNav";
 
-async function loadHeaderContext(): Promise<{
-  user: NavUser | null;
-  products: NavProductItem[];
-}> {
+async function loadHeaderContext(): Promise<{ user: NavUser | null }> {
   if (!process.env.DATABASE_URL) {
-    return { user: null, products: [] };
+    return { user: null };
   }
 
   try {
-    const [session, products] = await Promise.all([getCurrentSession(), getHeaderNavProducts()]);
-
+    const session = await getCurrentSession();
     const user: NavUser | null = session ? await buildAccountMenuUser(session) : null;
-
-    return { user, products };
+    return { user };
   } catch {
-    return { user: null, products: [] };
+    return { user: null };
   }
 }
 
 export async function SiteHeader() {
-  const { user, products } = await loadHeaderContext();
-  return <HeaderNav user={user} products={products} />;
+  const { user } = await loadHeaderContext();
+  return <HeaderNav user={user} />;
 }

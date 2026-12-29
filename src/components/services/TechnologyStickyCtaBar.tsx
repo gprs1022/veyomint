@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { InquiryChannelLink } from "@/components/contact/InquiryChannelLink";
 
 const WHATSAPP = "https://wa.me/917471178742";
 
@@ -42,14 +43,9 @@ export function TechnologyStickyCtaBar() {
         >
           Start project
         </Link>
-        <a
-          href={WHATSAPP}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[var(--border-medium)] px-3 text-sm font-semibold text-[var(--text-primary)]"
-        >
+        <InquiryChannelLink channel="whatsapp" href={WHATSAPP} className="min-h-11 flex-1 px-3">
           WhatsApp
-        </a>
+        </InquiryChannelLink>
       </div>
     </div>
   );

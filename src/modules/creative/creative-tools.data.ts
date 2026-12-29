@@ -17,6 +17,7 @@ export type CreativeSoftwareTool = {
 
 export const CREATIVE_SOFTWARE_TOOLS: CreativeSoftwareTool[] = [
   { name: "Adobe Animate", iconSrc: "/marketing/creative/tools/adobe-animate.svg" },
+  { name: "After Effects", iconSrc: "/marketing/creative/tools/adobe-after-effects.svg" },
   { name: "Adobe Illustrator", iconSrc: "/marketing/creative/tools/adobe-illustrator.svg" },
   { name: "Adobe Photoshop", iconSrc: "/marketing/creative/tools/adobe-photoshop.svg" },
   { name: "Media Encoder", iconSrc: "/marketing/creative/tools/adobe-media-encoder.svg" },

@@ -3,6 +3,8 @@
 **Audit date:** 2026-12-28  
 **Lead QA:** Regression pass (automated + 5/6 parallel scope agents + read-only browser on production)
 
+**Google Drive trackers:** [`docs/26-GOOGLE-DRIVE-BUG-REGISTRY.md`](docs/26-GOOGLE-DRIVE-BUG-REGISTRY.md) — [Doc `GDOC-001`–`026` (public)](https://docs.google.com/document/d/1Ez322ctsysDxv0msA9uA8Ps1nByk9h_ifVzcaaH2L48/edit?usp=sharing) · [Sheet `VEYO-*` / `BUG-*`](https://docs.google.com/spreadsheets/d/1l27qPVKINIfaIrWlXCm-uho98dWz7KwPypVr6Yfdc8w/edit?gid=0#gid=0) · fix detail in [`docs/QA-BUG-REPORT-HINGLISH.md`](docs/QA-BUG-REPORT-HINGLISH.md)
+
 ---
 
 ## 1. Build under test

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getPublishedCourses } from "@/modules/academy/academy.repo";
+import { getMarketingTrustSettings, selectPublishedMarketingTrust } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildOrganizationGraphJsonLd } from "@/lib/seo/schema";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
@@ -10,8 +11,9 @@ import { AcademyLearningTracks } from "@/components/academy/AcademyLearningTrack
 import { AcademyFeaturedCourses } from "@/components/academy/AcademyFeaturedCourses";
 import { AcademyInstructorSection } from "@/components/academy/AcademyInstructorSection";
 import { AcademyHowItWorks } from "@/components/academy/AcademyHowItWorks";
-import { AcademyVisionSection } from "@/components/academy/AcademyVisionSection";
-import { AcademyLandingFaq } from "@/components/academy/AcademyLandingFaq";
+import { AcademyTestimonialsSection } from "@/components/academy/AcademyTestimonialsSection";
+import { AcademyFaqSection } from "@/components/academy/AcademyFaqSection";
+import { AcademyEnquiryPanel } from "@/components/academy/AcademyEnquiryPanel";
 import { AcademyStickyCtaBar } from "@/components/academy/AcademyStickyCtaBar";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -22,7 +24,9 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function AcademyCatalogPage() {
-  const courses = await getPublishedCourses();
+  const [courses, marketingTrust] = await Promise.all([getPublishedCourses(), getMarketingTrustSettings()]);
+  const publishedMarketing = selectPublishedMarketingTrust(marketingTrust);
+  const courseOptions = courses.map((c) => ({ value: c.slug, label: c.title }));
 
   return (
     <main className="overflow-x-clip pb-24">
@@ -40,8 +44,17 @@ export default async function AcademyCatalogPage() {
         <AcademyHowItWorks />
       </div>
       <AcademyFeaturedCourses courses={courses} />
-      <AcademyVisionSection />
-      <AcademyLandingFaq />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <AcademyTestimonialsSection testimonials={publishedMarketing.testimonials} />
+        <AcademyFaqSection />
+        <AcademyEnquiryPanel
+          courseOptions={[
+            ...courseOptions,
+            { value: "undecided", label: "Not sure yet" },
+            { value: "general", label: "General Academy question" },
+          ]}
+        />
+      </div>
       <AcademyStickyCtaBar />
     </main>
   );

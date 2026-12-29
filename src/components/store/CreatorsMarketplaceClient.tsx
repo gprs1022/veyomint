@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeCheck } from "lucide-react";
+import { CreatorMarketplaceCard } from "@/components/store/CreatorMarketplaceCard";
 import {
   CREATOR_ROLE_FILTERS,
   type CreatorRoleFilter,
@@ -17,14 +16,6 @@ const COMING_SOON_ROLES: CreatorRoleFilter[] = [
   "character_designer",
   "video_editor",
 ];
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 export function CreatorsMarketplaceClient({
   creators,
@@ -95,67 +86,10 @@ export function CreatorsMarketplaceClient({
           No verified creators in this category yet. Check back after admin approval.
         </p>
       ) : (
-        <ul className="mt-8 grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid auto-rows-fr min-w-0 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((creator) => (
-            <li key={creator.id}>
-              <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-                <div className="relative h-24 bg-[var(--bg-surface)]">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-br from-[var(--bg-subtle)] to-[var(--bg-surface)]"
-                  />
-                  <div className="absolute -bottom-8 left-5 h-16 w-16 overflow-hidden rounded-full border-2 border-[var(--bg-canvas)] bg-[var(--bg-subtle)]">
-                    <div className="relative flex h-full w-full items-center justify-center text-sm font-semibold text-[var(--text-primary)]">
-                      {creator.avatarUrl ? (
-                        <Image
-                          src={creator.avatarUrl}
-                          alt=""
-                          fill
-                          className="object-cover"
-                          sizes="64px"
-                          unoptimized={creator.avatarUrl.startsWith("/api/media/")}
-                        />
-                      ) : (
-                        initials(creator.name)
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col px-5 pt-10 pb-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold text-[var(--text-primary)]">{creator.name}</h2>
-                    {creator.verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-creative-ink)]">
-                        <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                        Verified
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{creator.roleLabel}</p>
-                  <p className="mt-2 line-clamp-2 text-xs text-[var(--text-muted)]">{creator.niche}</p>
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <dt className="text-[var(--text-muted)]">Rate</dt>
-                      <dd className="mt-0.5 font-semibold tabular-nums text-[var(--text-primary)]">
-                        {creator.rateLabel}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[var(--text-muted)]">Turnaround</dt>
-                      <dd className="mt-0.5 text-[var(--text-secondary)]">{creator.turnaroundLabel}</dd>
-                    </div>
-                  </dl>
-                  {creator.sampleHref && (
-                    <audio controls preload="none" src={creator.sampleHref} className="mt-4 w-full" />
-                  )}
-                  <Link
-                    href={creator.hireHref}
-                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--text-primary)]"
-                  >
-                    Contact
-                  </Link>
-                </div>
-              </article>
+            <li key={creator.id} className="min-h-0">
+              <CreatorMarketplaceCard creator={creator} />
             </li>
           ))}
         </ul>

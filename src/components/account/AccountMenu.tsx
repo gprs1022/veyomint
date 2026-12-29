@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import { getNameInitials } from "@/modules/cms/cms.types";
 import { CAPABILITY_LABELS } from "@/modules/account/capabilities.schema";
-import type { CapabilityStatus, PlatformCapability } from "@prisma/client";
+import { PlatformCapability, type CapabilityStatus } from "@prisma/client";
 
 export interface AccountMenuUser {
   name: string;
@@ -15,6 +15,17 @@ export interface AccountMenuUser {
   customerRole: "BUYER" | "STUDENT" | "BOTH" | null;
   staffAcademyName?: string | null;
   capabilities?: { capability: PlatformCapability; status: CapabilityStatus }[];
+}
+
+function userHasStudentAccess(user: AccountMenuUser): boolean {
+  if (user.customerRole === "STUDENT" || user.customerRole === "BOTH") {
+    return true;
+  }
+  return (
+    user.capabilities?.some(
+      (c) => c.capability === PlatformCapability.STUDENT && c.status === "ACTIVE",
+    ) ?? false
+  );
 }
 
 function capabilitySubtitle(user: AccountMenuUser): string {
@@ -36,15 +47,31 @@ function capabilitySubtitle(user: AccountMenuUser): string {
 export function AccountMenu({
   user,
   extraLinks,
+  emphasis = "default",
 }: {
   user: AccountMenuUser;
   /** Shown under a "Store" heading (e.g. verify license on Creative Store). */
   extraLinks?: { href: string; label: string }[];
+  /** High-contrast trigger for dark marketing headers. */
+  emphasis?: "default" | "header";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearHoverTimer = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleMenuClose = () => {
+    clearHoverTimer();
+    closeTimerRef.current = setTimeout(() => setOpen(false), 140);
+  };
 
   useEffect(() => {
     function onDoc(e: MouseEvent) {
@@ -53,6 +80,8 @@ export function AccountMenu({
     if (open) document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
+
+  useEffect(() => () => clearHoverTimer(), []);
 
   async function signOut() {
     setSigningOut(true);
@@ -74,41 +103,70 @@ export function AccountMenu({
     links.push({ href: "/academy-admin", label: "Academy Admin", section: "work" });
   }
 
-  links.push({ href: "/account", label: "My dashboard" });
-  links.push({ href: "/account/profile", label: "My profile" });
-  links.push({ href: "/account/orders", label: "My orders & purchase history" });
-  links.push({ href: "/account/downloads", label: "My downloads" });
-  links.push({ href: "/account/inquiries", label: "My projects & inquiries" });
+  links.push({ href: "/account", label: "Dashboard" });
+  if (userHasStudentAccess(user)) {
+    links.push({ href: "/academy/dashboard", label: "Courses" });
+  }
+  links.push({ href: "/account/profile", label: "Profile" });
+  links.push({ href: "/account/orders", label: "Orders & purchase history" });
+  links.push({ href: "/account/downloads", label: "Downloads" });
+  links.push({ href: "/account/inquiries", label: "Projects & inquiries" });
   links.push({ href: "/account/roles", label: "Manage roles" });
   links.push({ href: "/account/settings", label: "Account settings" });
   links.push({ href: "/support", label: "Help & support" });
 
   const subtitle = capabilitySubtitle(user);
+  const isHeader = emphasis === "header";
 
   return (
-    <div className="relative" ref={panelRef}>
+    <div
+      className="relative"
+      ref={panelRef}
+      onMouseEnter={() => {
+        if (!isHeader) return;
+        clearHoverTimer();
+        setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (!isHeader) return;
+        scheduleMenuClose();
+      }}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${user.name}`}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:w-auto sm:max-w-[12rem] sm:gap-2 sm:px-2.5"
+        className={
+          isHeader
+            ? "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-creative)] text-[11px] font-bold tracking-tight text-[var(--text-inverse)] shadow-[0_0_0_2px_var(--bg-canvas),0_0_0_3px_color-mix(in_srgb,var(--accent-creative)_55%,transparent)] transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            : "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:w-auto sm:max-w-[12rem] sm:gap-2 sm:px-2.5"
+        }
       >
         <span
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-tech-bg)] text-[10px] font-bold text-[var(--accent-tech-ink)]"
+          aria-hidden={!isHeader}
+          className={
+            isHeader
+              ? "leading-none"
+              : "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-tech-bg)] text-[10px] font-bold text-[var(--accent-tech-ink)]"
+          }
         >
           {getNameInitials(user.name)}
         </span>
-        <span className="hidden truncate sm:inline">{user.name.split(/\s+/)[0]}</span>
-        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
+        {!isHeader ? (
+          <>
+            <span className="hidden truncate sm:inline">{user.name.split(/\s+/)[0]}</span>
+            <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
+          </>
+        ) : null}
       </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full z-50 mt-1.5 max-h-[min(28rem,70vh)] min-w-[15rem] overflow-y-auto rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] py-1.5 shadow-xl"
-        >
+      {open ? (
+        <div className="absolute right-0 top-full z-50 pt-2">
+          <div
+            role="menu"
+            className="max-h-[min(28rem,70vh)] min-w-[15rem] overflow-y-auto rounded-xl border border-[var(--border-medium)] bg-[var(--bg-surface)] py-1.5 shadow-xl"
+          >
           <p className="border-b border-[var(--border-subtle)] px-3.5 py-2 text-[11px] text-[var(--text-muted)]">
             <span className="block truncate font-medium text-[var(--text-primary)]">{user.name}</span>
             <span className="block truncate">{user.email}</span>
@@ -167,8 +225,9 @@ export function AccountMenu({
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             {signingOut ? "Logging out…" : "Log out"}
           </button>
+          </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
