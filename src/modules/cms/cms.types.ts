@@ -162,6 +162,7 @@ export const marketingTestimonialSchema = z.object({
   role: z.string().trim().max(120).optional().default(""),
   company: z.string().trim().max(120).optional().default(""),
   avatarUrl: z.string().trim().optional().nullable(),
+  rating: z.coerce.number().int().min(1).max(5).optional().nullable(),
   projectSlug: z.string().trim().optional().nullable(),
   studio: marketingStudioFilterSchema.default("BOTH"),
   status: z.nativeEnum(PublishStatus).default(PublishStatus.DRAFT),

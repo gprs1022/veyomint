@@ -1,30 +1,52 @@
-/** Homepage hero toolkit — single marquee row (tools + software + skills). */
+import {
+  CREATIVE_ANIMATION_SKILLS,
+  CREATIVE_SOFTWARE_TOOLS,
+} from "@/modules/creative/creative-tools.data";
+import {
+  TECHNOLOGY_AI_PILLS,
+  TECHNOLOGY_ENGINEERING_PILLS,
+} from "@/modules/technology/technology-stack.data";
+
+/** Homepage hero toolkit — single marquee (technology + creative software + craft skills). */
 export type HomeToolkitItem = {
   id: string;
   name: string;
   iconSrc?: string;
 };
 
-export const HOME_TOOLKIT_ITEMS: HomeToolkitItem[] = [
-  { id: "nextjs", name: "Next.js" },
-  { id: "typescript", name: "TypeScript" },
-  { id: "postgresql", name: "PostgreSQL" },
-  { id: "flutter", name: "Flutter" },
-  { id: "kotlin", name: "Kotlin" },
-  { id: "prisma", name: "Prisma" },
-  { id: "razorpay", name: "Razorpay" },
-  { id: "vscode", name: "VS Code" },
-  { id: "adobe-animate", name: "Adobe Animate", iconSrc: "/marketing/creative/tools/adobe-animate.svg" },
-  { id: "after-effects", name: "After Effects" },
-  { id: "blender", name: "Blender", iconSrc: "/marketing/creative/tools/blender.svg" },
-  { id: "photoshop", name: "Adobe Photoshop", iconSrc: "/marketing/creative/tools/adobe-photoshop.svg" },
-  { id: "illustrator", name: "Illustrator", iconSrc: "/marketing/creative/tools/adobe-illustrator.svg" },
-  { id: "media-encoder", name: "Media Encoder", iconSrc: "/marketing/creative/tools/adobe-media-encoder.svg" },
-  { id: "storyboarding", name: "Storyboarding" },
-  { id: "character-design", name: "Character Design" },
-  { id: "rigging", name: "2D Rigging" },
-  { id: "lip-sync", name: "Lip-Sync" },
-  { id: "compositing", name: "Compositing" },
-  { id: "sound-design", name: "Sound Design" },
+function toolkitIdFromIconSrc(iconSrc: string): string {
+  const match = /\/([^/]+)\.svg$/u.exec(iconSrc);
+  const slug = match?.[1];
+  if (!slug) {
+    throw new Error(`Invalid toolkit icon path: ${iconSrc}`);
+  }
+  return slug;
+}
+
+function iconToolkitItem(name: string, iconSrc: string): HomeToolkitItem {
+  return { id: toolkitIdFromIconSrc(iconSrc), name, iconSrc };
+}
+
+const SKILL_ID_BY_LABEL: Record<string, string> = {
+  Storyboarding: "storyboarding",
+  "Character Design": "character-design",
+  "2D Rigging": "rigging",
+  "Lip-Sync": "lip-sync",
+  Compositing: "compositing",
+  "Sound Design": "sound-design",
+};
+
+const HOME_TOOLKIT_SKILLS: HomeToolkitItem[] = [
+  ...CREATIVE_ANIMATION_SKILLS.map((skill) => ({
+    id: SKILL_ID_BY_LABEL[skill.label] ?? skill.label.toLowerCase().replace(/\s+/gu, "-"),
+    name: skill.label,
+  })),
   { id: "motion-graphics", name: "Motion Graphics" },
+];
+
+export const HOME_TOOLKIT_ITEMS: HomeToolkitItem[] = [
+  ...TECHNOLOGY_ENGINEERING_PILLS.map((pill) => iconToolkitItem(pill.name, pill.iconSrc)),
+  ...TECHNOLOGY_AI_PILLS.map((pill) => iconToolkitItem(pill.name, pill.iconSrc)),
+  ...CREATIVE_SOFTWARE_TOOLS.map((tool) => iconToolkitItem(tool.name, tool.iconSrc)),
+  ...HOME_TOOLKIT_SKILLS,
 ];

@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SocialIconRow } from "@/components/layout/SocialLinks";
 import { AboutExtendedSections } from "@/components/about/AboutExtendedSections";
+import { ThesisInline } from "@/components/home/ThesisInline";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About Veyomint",
@@ -45,10 +46,10 @@ export default async function AboutPage() {
         label={`About ${brand.name}`}
         title={brand.positioning}
         lead={
-          <>
-            {brand.name} operates around one simple thesis:{" "}
-            <span className="text-[var(--text-primary)]">{brand.story}</span>.
-          </>
+          <div className="space-y-3">
+            <p>{brand.name} operates around one simple thesis:</p>
+            <ThesisInline story={brand.story} className="text-base font-medium text-[var(--text-primary)] sm:text-lg" />
+          </div>
         }
       />
 

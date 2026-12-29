@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { LockOpen } from "lucide-react";
-import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { AcademyCoursePrice } from "@/components/academy/AcademyCoursePrice";
 
 type Props = {
   slug: string;
   priceMinor: number;
+  compareAtMinor?: number | null;
   currency: string;
   durationLabel: string;
   scheduleSummary: string;
@@ -17,6 +18,7 @@ type Props = {
 export function AcademyEnrollmentAside({
   slug,
   priceMinor,
+  compareAtMinor,
   currency,
   durationLabel,
   scheduleSummary,
@@ -30,8 +32,13 @@ export function AcademyEnrollmentAside({
       <p className="font-[var(--font-jetbrains-mono)] text-xs tracking-wider text-[var(--text-muted)] uppercase">
         Pricing &amp; enrolment
       </p>
-      <div className="mt-3 font-[var(--font-jetbrains-mono)] text-3xl font-bold text-[var(--text-primary)]">
-        {formatMinorCurrency(priceMinor, currency)}
+      <div className="mt-3">
+        <AcademyCoursePrice
+          layout="aside"
+          priceMinor={priceMinor}
+          compareAtMinor={compareAtMinor}
+          currency={currency}
+        />
       </div>
       <p className="mt-1 text-xs text-[var(--text-muted)]">
         {durationLabel} • {scheduleSummary}

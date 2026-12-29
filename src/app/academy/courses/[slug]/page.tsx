@@ -14,6 +14,7 @@ import {
   resolveAcademyCourseThumbnail,
 } from "@/modules/academy/academy-course.marketing";
 import { resolveCourseInstructorName } from "@/modules/academy/academy.instructor";
+import { resolveCourseListPriceMinor } from "@/modules/academy/academy-pricing";
 import { AcademyCourseInstructorCard } from "@/components/academy/AcademyCourseInstructorCard";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildCourseJsonLd } from "@/lib/seo/schema";
@@ -274,6 +275,7 @@ export default async function CourseDetailPage({
           <AcademyEnrollmentAside
             slug={course.slug}
             priceMinor={course.priceMinor}
+            compareAtMinor={resolveCourseListPriceMinor(course.slug, course.compareAtMinor)}
             currency={course.currency}
             durationLabel={course.durationLabel}
             scheduleSummary={course.scheduleSummary}

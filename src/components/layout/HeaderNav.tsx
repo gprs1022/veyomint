@@ -13,11 +13,6 @@ import {
 import { RollingText } from "@/components/motion/RollingText";
 import { AccountMenu, type AccountMenuUser } from "@/components/account/AccountMenu";
 
-export interface NavProductItem {
-  slug: string;
-  name: string;
-}
-
 export type NavUser = AccountMenuUser;
 
 interface NavChild {
@@ -35,10 +30,9 @@ interface NavGroup {
 
 interface HeaderNavProps {
   user: NavUser | null;
-  products: NavProductItem[];
 }
 
-export function HeaderNav({ user, products }: HeaderNavProps) {
+export function HeaderNav({ user }: HeaderNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -52,6 +46,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
   const headerRef = useRef<HTMLElement | null>(null);
 
   const navGroups: NavGroup[] = [
+    { id: "home", label: "Home", href: "/" },
     {
       id: "technology",
       label: "Technology",
@@ -68,15 +63,14 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
       label: "Work",
       href: "/portfolio",
       children: [
-        { label: "Portfolio", href: "/portfolio", description: "Apps, web & creative case studies" },
+        {
+          label: "All Work",
+          href: "/portfolio",
+          description: "Engineering & animation case studies",
+        },
         { label: "Apps", href: "/portfolio/apps" },
         { label: "Websites", href: "/portfolio/websites" },
         { label: "Animation & Creative", href: "/portfolio/animation" },
-        { label: "Published products", href: "/products", description: "Play Store & shipped apps" },
-        ...products.slice(0, 6).map((product) => ({
-          label: product.name,
-          href: `/products/${product.slug}`,
-        })),
       ],
     },
     { id: "store", label: "Store", href: "/store" },
@@ -289,22 +283,18 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
 
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <div className="hidden sm:block">
-            {user ? (
-              <AccountMenu user={user} />
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-              >
-                Sign In
-              </Link>
-            )}
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {!user ? (
+            <Link
+              href="/login"
+              className="hidden h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] sm:inline-flex"
+            >
+              Sign In
+            </Link>
+          ) : null}
           <Link
             href="/contact"
-            className="group ml-2 hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] xl:inline-flex"
+            className="group hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] xl:inline-flex"
           >
             <RollingText>Start a Project</RollingText>
             <ArrowRight
@@ -312,6 +302,7 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
               aria-hidden="true"
             />
           </Link>
+          {user ? <AccountMenu user={user} emphasis="header" /> : null}
 
           <button
             ref={menuButtonRef}
@@ -420,9 +411,6 @@ export function HeaderNav({ user, products }: HeaderNavProps) {
               <div className="flex items-center gap-4">
                 {user ? (
                   <>
-                    <Link href="/academy/dashboard" className="py-2 font-medium">
-                      My Courses
-                    </Link>
                     {user.role === "SUPER_ADMIN" && (
                       <Link href="/super-admin" className="py-2 font-medium text-[var(--accent-tech-ink)]">
                         Super Admin

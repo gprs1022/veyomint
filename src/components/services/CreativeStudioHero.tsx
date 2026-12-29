@@ -1,40 +1,34 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RollingText } from "@/components/motion/RollingText";
-import { CREATIVE_STUDIO_VISUALS } from "@/modules/creative/creative-studio.visuals";
+import { MarketingHeroCarousel } from "@/components/marketing/MarketingHeroCarousel";
+import { CREATIVE_STUDIO_HERO_SLIDES } from "@/modules/creative/creative-studio.visuals";
 
 export function CreativeStudioHero({ afterHero }: { afterHero?: ReactNode }) {
   return (
     <header data-creative-hero className="pb-0">
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Services", href: "/services" },
-            { label: "Animation Studio" },
-          ]}
-        />
-      </div>
+      <Breadcrumbs
+        showNav={false}
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Services", href: "/services" },
+          { label: "Animation Studio" },
+        ]}
+      />
 
-      <div className="tech-viewport-bleed mt-8 overflow-hidden border-y border-[var(--border-subtle)] lg:mt-10">
+      <div className="tech-viewport-bleed overflow-hidden border-y border-[var(--border-subtle)]">
         <div className="creative-studio-hero-frame relative min-h-[28rem] overflow-hidden sm:min-h-[32rem] lg:min-h-[38rem]">
-          <Image
-            src={CREATIVE_STUDIO_VISUALS.heroFolklore}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="creative-studio-hero-photo object-cover"
+          <MarketingHeroCarousel
+            slides={CREATIVE_STUDIO_HERO_SLIDES}
+            imageClassName="creative-studio-hero-photo"
           />
           <div aria-hidden="true" className="absolute inset-0 creative-studio-hero-vignette" />
           <div aria-hidden="true" className="absolute inset-0 creative-studio-hero-glow" />
-          <div aria-hidden="true" className="absolute inset-0 tech-studio-hero-grain" />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-transparent to-[var(--bg-canvas)]/25 lg:from-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-transparent to-[var(--bg-canvas)]/15 lg:from-transparent"
           />
 
           <div className="relative z-10 mx-auto flex min-h-[28rem] max-w-7xl flex-col justify-center px-4 py-14 sm:min-h-[32rem] sm:px-6 lg:min-h-[36rem] lg:px-8 lg:py-16">

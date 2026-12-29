@@ -4,6 +4,7 @@ import Image from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { InquiryChannelLink } from "@/components/contact/InquiryChannelLink";
 
 const INPUT_CLASS =
   "mt-1.5 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--focus-ring)] focus:outline-none";
@@ -104,14 +105,13 @@ export function CreatorApplicationForm({
           >
             Back to {isVoice ? "Voice Artists" : "Script Writers"}
           </Link>
-          <a
+          <InquiryChannelLink
+            channel="whatsapp"
             href="https://wa.me/918815828455"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold"
+            className="min-h-10 px-4 py-2 text-xs"
           >
             WhatsApp Studio (+91 88158 28455)
-          </a>
+          </InquiryChannelLink>
         </div>
       </div>
     );

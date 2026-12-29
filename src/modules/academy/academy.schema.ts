@@ -166,6 +166,7 @@ export const createAcademyCourseSchema = z.object({
   level: z.string().trim().min(2).max(80).default("Beginner to Intermediate"),
   thumbnailUrl: z.string().trim().min(1).default("/banner.png"),
   priceMinor: z.coerce.number().int().min(0),
+  compareAtMinor: z.coerce.number().int().min(0).optional().nullable(),
   currency: z.string().trim().length(3).toUpperCase().default("INR"),
   durationLabel: z.string().trim().min(2).max(100),
   scheduleSummary: z.string().trim().min(2).max(160),

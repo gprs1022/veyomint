@@ -659,6 +659,7 @@ model Course {
   thumbnailUrl     String        @map("thumbnail_url")
   previewVideoUrl  String?       @map("preview_video_url")
   priceMinor       Int           @map("price_minor")
+  compareAtMinor   Int?          @map("compare_at_minor")
   currency         String        @default("INR") @db.Char(3)
   durationLabel    String        @map("duration_label")
   scheduleSummary  String        @map("schedule_summary")

@@ -24,15 +24,19 @@ export function buildBreadcrumbListJsonLd(items: BreadcrumbItem[]) {
 export function Breadcrumbs({
   items,
   className = "",
+  showNav = true,
 }: {
   items: BreadcrumbItem[];
   className?: string;
+  /** When false, only JSON-LD is emitted (studio landings). */
+  showNav?: boolean;
 }) {
   if (items.length === 0) return null;
 
   return (
     <>
       <JsonLd data={buildBreadcrumbListJsonLd(items)} />
+      {showNav ? (
       <nav
         aria-label="Breadcrumb"
         className={`flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] ${className}`}
@@ -63,6 +67,7 @@ export function Breadcrumbs({
           );
         })}
       </nav>
+      ) : null}
     </>
   );
 }

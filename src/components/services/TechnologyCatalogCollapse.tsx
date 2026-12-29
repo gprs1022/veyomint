@@ -14,9 +14,12 @@ export function TechnologyCatalogCollapse({ services }: { services: ServiceRow[]
   if (services.length === 0) return null;
 
   return (
-    <section className="border-t border-[var(--border-subtle)] py-8 sm:py-10" aria-labelledby="tech-full-catalog">
-      <details className="group rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-6 marker:content-none [&::-webkit-details-marker]:hidden">
+    <section
+      className="w-full min-w-0 border-y border-[var(--border-subtle)] bg-[var(--bg-surface)]/40"
+      aria-labelledby="tech-full-catalog"
+    >
+      <details className="group w-full min-w-0">
+        <summary className="flex w-full min-w-0 cursor-pointer list-none items-center justify-between gap-6 border-b border-transparent px-4 py-5 marker:content-none group-open:border-[var(--border-subtle)] sm:px-6 lg:px-8 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span id="tech-full-catalog" className="block text-lg font-semibold text-[var(--text-primary)]">
               Full service catalog
@@ -25,17 +28,20 @@ export function TechnologyCatalogCollapse({ services }: { services: ServiceRow[]
               {services.length} published offerings — expand for deliverables per service.
             </span>
           </span>
-          <span aria-hidden="true" className="shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-45">
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-xl leading-none text-[var(--text-muted)] transition-transform group-open:rotate-45"
+          >
             +
           </span>
         </summary>
-        <div className="border-t border-[var(--border-subtle)] px-4 pb-6 sm:px-6">
+        <div className="w-full min-w-0 border-t border-[var(--border-subtle)] px-4 pb-10 pt-2 sm:px-6 lg:px-8">
           <p className="pt-4 text-sm text-[var(--text-secondary)]">
             <Link href="/services" className="font-semibold text-[var(--accent-creative-ink)] hover:underline">
               Browse all studios on Services hub
             </Link>
           </p>
-          <ol className="mt-6">
+          <ol className="mt-6 w-full min-w-0">
             {services.map((service, idx) => (
               <IndexRow
                 key={service.id}
@@ -46,7 +52,7 @@ export function TechnologyCatalogCollapse({ services }: { services: ServiceRow[]
                 titleAs="h3"
               >
                 {service.deliverables.length > 0 && (
-                  <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm text-[var(--text-secondary)] md:grid-cols-2">
+                  <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm text-[var(--text-secondary)] md:grid-cols-2 lg:grid-cols-3">
                     {service.deliverables.map((d) => (
                       <li key={d} className="flex gap-3">
                         <span

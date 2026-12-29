@@ -2,6 +2,7 @@
 
 > **Website Tested:** https://veyomint.com/  
 > **Google Sheet:** [Veyomint Bug Tracker](https://docs.google.com/spreadsheets/d/1l27qPVKINIfaIrWlXCm-uho98dWz7KwPypVr6Yfdc8w/edit?gid=0#gid=0)  
+> **Google Doc (public):** [Bugs & Improvements — 26 items](https://docs.google.com/document/d/1Ez322ctsysDxv0msA9uA8Ps1nByk9h_ifVzcaaH2L48/edit?usp=sharing) → repo `GDOC-001`–`GDOC-026` in [`26-GOOGLE-DRIVE-BUG-REGISTRY.md`](./26-GOOGLE-DRIVE-BUG-REGISTRY.md)  
 > **Date:** 2026-12-27  
 > **Last Doc Sync:** 2026-12-28 (deploy sprint — browser QA on `http://localhost:3000`; production retest pending)  
 > **Environment:** Production QA (read-only) + Local verify on `http://localhost:3000`  

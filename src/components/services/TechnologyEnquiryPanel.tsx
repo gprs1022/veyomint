@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { InquiryWhatsAppEmailRow } from "@/components/contact/InquiryChannelLink";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
 
 const BUILD_OPTIONS = [
@@ -239,20 +240,7 @@ export function TechnologyEnquiryPanel() {
               Book a 15-minute call
             </a>
           ) : null}
-          <a
-            href={TECH_WHATSAPP}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
-            Chat on WhatsApp
-          </a>
-          <a
-            href={`mailto:${VEYOMINT_CONTACT_EMAIL}`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
-            Email
-          </a>
+          <InquiryWhatsAppEmailRow whatsappHref={TECH_WHATSAPP} email={VEYOMINT_CONTACT_EMAIL} />
           <p className="w-full text-xs text-[var(--text-muted)]">
             Data handled per our{" "}
             <Link href="/privacy" className="text-[var(--accent-tech-ink)] underline">

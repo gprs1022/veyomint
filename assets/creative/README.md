@@ -1,5 +1,11 @@
 # Creator Studio — illustration & character art
 
+## Software tool icons
+
+PNG sources live in `tools/`. Run `npm run sync:creative-icons` to embed them as SVG under `public/marketing/creative/tools/` (wired on `/services/creative` marquee and Academy toolkit).
+
+## Scene & character art
+
 Source files for **Veyomint Creative Studio** marketing, portfolio, or story-driven landings. Not wired in code until a page references them.
 
 Live copies ship under `public/marketing/creative/` (wired on `/services/creative`). Registry: `src/modules/creative/creative-studio.visuals.ts`. GIF hero/process uses a still poster for reduced motion.
@@ -8,7 +14,9 @@ Live copies ship under `public/marketing/creative/` (wired on `/services/creativ
 |------|--------|
 | `lantern-storyteller-emerald-grove.gif` | Animated night grove + lantern; left negative space for copy |
 | `lanternlit-storyteller-banyan-tree.jpg` | Still hero variant — banyan + lantern |
-| `banyan-king-and-emerald-fate.jpg` | Hero full-bleed on `/services/creative` |
+| `hero-3d-*.jpg` (4 files) | Hero crossfade carousel on `/services/creative` |
+| `magical-indian-folktale-panorama.jpg` | Legacy hero still (optional) |
+| `banyan-king-and-emerald-fate.jpg` | Featured myth / legacy hero art |
 | `jungle-guru-and-boy-campfire.jpg` | Guru + boy, campfire; pricing section backdrop |
 | `indian-village-character-development-sheet.jpg` | Turnarounds + expressions + hero bust (production ref) |
 | `banyan-king-and-emerald-fate.jpg` | King, boy, glowing parrot, palace wide scene |

@@ -262,6 +262,14 @@ export const YOUTUBE_PACKAGE_FAQS = [
   },
 ] as const;
 
+/** Collapsible add-on grid on `/services/creative#pricing`. */
+export const CREATIVE_ALACARTE_SECTION = {
+  eyebrow: "Add-on services",
+  title: "Individual add-on starting prices",
+  description:
+    "Indicative pricing for animation, assets, voice, and scripts outside YouTube creator packages.",
+} as const;
+
 export const CREATIVE_ADDON_RATES = [
   { name: "2D scene staging", price: "From ₹1,500 / min", note: "Lip-sync staging when you supply characters & backgrounds." },
   { name: "Full 2D character animation", price: "From ₹3,500 / min", note: "Acting, camera, 24 FPS export." },

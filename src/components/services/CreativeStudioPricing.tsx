@@ -5,6 +5,7 @@ import { CreativePageSection } from "@/components/services/CreativePageSection";
 import { CREATIVE_STUDIO_VISUALS } from "@/modules/creative/creative-studio.visuals";
 import {
   CREATIVE_ADDON_RATES,
+  CREATIVE_ALACARTE_SECTION,
   PACKAGE_COMPARISON_SECTIONS,
   PRICING_POLICY_NOTES,
   YOUTUBE_PACKAGE_FAQS,
@@ -157,9 +158,22 @@ export function CreativeStudioPricing() {
         </div>
 
         <details className="group mt-10 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] px-4 py-2 backdrop-blur-sm sm:px-6">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-semibold text-[var(--text-primary)] marker:content-none [&::-webkit-details-marker]:hidden">
-            À la carte starting rates
-            <span aria-hidden="true" className="text-[var(--text-muted)] group-open:rotate-45">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 marker:content-none [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 text-left">
+              <p className="font-[var(--font-jetbrains-mono)] text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                {CREATIVE_ALACARTE_SECTION.eyebrow}
+              </p>
+              <span className="mt-2 block text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                {CREATIVE_ALACARTE_SECTION.title}
+              </span>
+              <span className="mt-1 block text-sm font-normal leading-relaxed text-[var(--text-secondary)]">
+                {CREATIVE_ALACARTE_SECTION.description}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="shrink-0 pt-1 text-xl leading-none text-[var(--text-muted)] transition-transform group-open:rotate-45"
+            >
               +
             </span>
           </summary>

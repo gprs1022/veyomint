@@ -9,19 +9,23 @@ export function AcademyStickyCtaBar() {
   useEffect(() => {
     const hero = document.querySelector("[data-academy-hero]");
     const faq = document.getElementById("faq");
-    if (!hero || !faq) return;
+    const enquiry = document.getElementById("academy-enquiry");
+    if (!hero) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const heroVisible = entries.some((e) => e.target === hero && e.isIntersecting);
-        const faqVisible = entries.some((e) => e.target === faq && e.isIntersecting);
-        setVisible(!heroVisible && !faqVisible);
+        const footerZoneVisible = entries.some(
+          (e) => (e.target === faq || e.target === enquiry) && e.isIntersecting,
+        );
+        setVisible(!heroVisible && !footerZoneVisible);
       },
       { threshold: 0.08, rootMargin: "0px 0px -20% 0px" },
     );
 
     observer.observe(hero);
-    observer.observe(faq);
+    if (faq) observer.observe(faq);
+    if (enquiry) observer.observe(enquiry);
     return () => observer.disconnect();
   }, []);
 

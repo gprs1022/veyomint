@@ -75,6 +75,7 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
   }
 
   const subtotalMinor = items.reduce((sum, item) => sum + item.priceMinor, 0);
+  const showCartFab = items.length > 0 && !isOpen;
 
   return (
     <StoreCartContext.Provider
@@ -91,10 +92,26 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
+      {showCartFab && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label={`Open cart (${items.length} ${items.length === 1 ? "item" : "items"})`}
+          className="store-cart-fab fixed right-5 bottom-5 z-40 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-[var(--border-creative)] bg-[var(--bg-surface)] text-[var(--accent-creative-ink)] shadow-xl transition hover:bg-[var(--bg-surface-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        >
+          <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-creative)] px-1 text-[10px] font-bold text-[var(--text-inverse)]">
+            {items.length}
+          </span>
+        </button>
+      )}
+
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-creative-ink)] shadow-xl"
+          className={`fixed right-5 z-50 rounded-xl border border-[var(--border-creative)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-creative-ink)] shadow-xl ${
+            showCartFab ? "bottom-24" : "bottom-5"
+          }`}
         >
           {toast}
         </div>
@@ -112,7 +129,7 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close cart drawer"
-                className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                className="cursor-pointer rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -125,7 +142,7 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/store/shop"
                     onClick={() => setIsOpen(false)}
-                    className="mt-4 inline-flex rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"
+                    className="mt-4 inline-flex cursor-pointer rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"
                   >
                     Browse Digital Assets
                   </Link>
@@ -150,7 +167,7 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
                         type="button"
                         onClick={() => removeItem(item.id)}
                         aria-label={`Remove ${item.title}`}
-                        className="rounded p-1 text-[var(--text-muted)] hover:bg-red-500/10 hover:text-red-500"
+                        className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-red-500/10 hover:text-red-500"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -175,14 +192,14 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/store/cart"
                     onClick={() => setIsOpen(false)}
-                    className="flex h-10 items-center justify-center rounded-lg border border-[var(--border-medium)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+                    className="flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-medium)] text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
                   >
                     View Cart
                   </Link>
                   <Link
                     href="/store/checkout"
                     onClick={() => setIsOpen(false)}
-                    className="flex h-10 items-center justify-center rounded-lg bg-[var(--accent-creative)] text-xs font-semibold text-[var(--text-inverse)] hover:opacity-90"
+                    className="flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[var(--accent-creative)] text-xs font-semibold text-[var(--text-inverse)] hover:opacity-90"
                   >
                     Checkout
                   </Link>

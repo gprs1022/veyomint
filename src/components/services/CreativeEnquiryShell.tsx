@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { InquiryWhatsAppEmailRow } from "@/components/contact/InquiryChannelLink";
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
 
 const CREATIVE_WHATSAPP = "https://wa.me/918815828455";
@@ -43,20 +44,7 @@ export function CreativeEnquiryShell({
         <div className="mt-8">{children}</div>
         <div className="mt-8 flex flex-wrap gap-3 border-t border-[var(--border-subtle)] pt-6">
           {footerExtra}
-          <a
-            href={CREATIVE_WHATSAPP}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
-            Chat on WhatsApp
-          </a>
-          <a
-            href={`mailto:${VEYOMINT_CONTACT_EMAIL}`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border-medium)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
-          >
-            Email
-          </a>
+          <InquiryWhatsAppEmailRow whatsappHref={CREATIVE_WHATSAPP} email={VEYOMINT_CONTACT_EMAIL} />
           <p className="w-full text-xs text-[var(--text-muted)]">
             Data handled per our{" "}
             <Link href="/privacy" className="text-[var(--accent-tech-ink)] underline">

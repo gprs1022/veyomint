@@ -21,6 +21,7 @@
   --brand-instagram-4: #962fbf;
   --brand-instagram-5: #4f5bd5;
   --brand-linkedin: #0a66c2;
+  --brand-whatsapp: #25d366;
   --brand-on-mark: #ffffff;
 }
 
@@ -361,8 +362,9 @@ h2[class*="text-5xl"] {
 }
 
 .tech-studio-hero-frame .tech-studio-hero-photo {
-  object-position: 62% center;
-  transform: scale(1.04);
+  object-position: 72% center;
+  transform: none;
+  image-rendering: auto;
 }
 
 .tech-studio-hero-vignette {
@@ -384,7 +386,7 @@ h2[class*="text-5xl"] {
 }
 
 .tech-studio-hero-grain {
-  opacity: 0.35;
+  opacity: 0.22;
   background-image: radial-gradient(
     circle,
     color-mix(in srgb, var(--text-muted) 22%, transparent) 0.6px,
@@ -440,26 +442,100 @@ h2[class*="text-5xl"] {
 }
 
 .creative-studio-hero-frame .creative-studio-hero-photo {
-  object-position: 72% 48%;
-  transform: scale(1.04);
+  object-position: 58% 42%;
+  transform: none;
+  filter: brightness(1.14) saturate(1.08) contrast(1.03);
 }
 
 .creative-studio-hero-vignette {
   background: linear-gradient(
     95deg,
-    color-mix(in srgb, var(--bg-canvas) 92%, transparent) 0%,
-    color-mix(in srgb, var(--bg-canvas) 80%, transparent) 34%,
-    color-mix(in srgb, var(--bg-canvas) 30%, transparent) 62%,
-    transparent 100%
+    color-mix(in srgb, var(--bg-canvas) 78%, transparent) 0%,
+    color-mix(in srgb, var(--bg-canvas) 52%, transparent) 30%,
+    color-mix(in srgb, var(--bg-canvas) 18%, transparent) 52%,
+    transparent 72%
   );
 }
 
 .creative-studio-hero-glow {
   background: radial-gradient(
-    ellipse 55% 45% at 72% 48%,
-    color-mix(in srgb, var(--accent-creative) 16%, transparent),
-    transparent 68%
+    ellipse 50% 42% at 62% 40%,
+    color-mix(in srgb, var(--accent-creative) 10%, transparent),
+    transparent 70%
   );
+}
+
+.academy-studio-hero-frame .academy-studio-hero-photo {
+  object-position: 55% 42%;
+  transform: none;
+  filter: brightness(1.1) saturate(1.06) contrast(1.03);
+}
+
+.marketing-hero-carousel__slide {
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+}
+
+.marketing-hero-carousel__slide.is-active {
+  opacity: 1;
+}
+
+.testimonial-carousel-card {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-hero-carousel__slide {
+    transition: none;
+  }
+
+  .marketing-hero-carousel__slide:not(.is-active) {
+    visibility: hidden;
+  }
+}
+
+/* Store landing — wide art (text-safe black on left in source assets). */
+.store-landing-hero-frame {
+  isolation: isolate;
+  background: var(--bg-canvas);
+}
+
+.store-landing-hero-frame .store-landing-hero-photo {
+  object-position: right center;
+}
+
+.store-landing-hero-vignette {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--bg-canvas) 94%, transparent) 0%,
+    color-mix(in srgb, var(--bg-canvas) 72%, transparent) 38%,
+    color-mix(in srgb, var(--bg-canvas) 22%, transparent) 52%,
+    transparent 72%
+  );
+}
+
+.store-landing-hero-glow {
+  background: radial-gradient(
+    ellipse 48% 42% at 82% 48%,
+    color-mix(in srgb, var(--accent-creative) 12%, transparent),
+    transparent 70%
+  );
+}
+
+@media (max-width: 639px) {
+  .store-landing-hero-frame .store-landing-hero-photo {
+    object-position: 78% center;
+  }
+
+  .store-landing-hero-vignette {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg-canvas) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 88%, transparent) 45%,
+      color-mix(in srgb, var(--bg-canvas) 40%, transparent) 70%,
+      transparent 100%
+    );
+  }
 }
 
 /* Creative Studio — tools/skills marquee */
