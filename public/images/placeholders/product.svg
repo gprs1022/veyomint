@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Product placeholder">
+  <rect width="600" height="600" fill="#101010"/>
+  <rect x="16" y="16" width="568" height="568" rx="16" fill="#161616" stroke="#262626" stroke-width="2"/>
+  <rect x="240" y="220" width="120" height="120" rx="16" fill="none" stroke="#52525b" stroke-width="3"/>
+  <path d="M268 280h64M300 248v64" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+  <text x="300" y="388" text-anchor="middle" fill="#71717a" font-family="system-ui,sans-serif" font-size="16">Veyomint Store</text>
+</svg>

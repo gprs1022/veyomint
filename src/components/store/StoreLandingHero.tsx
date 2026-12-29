@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { RollingText } from "@/components/motion/RollingText";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import {
   STORE_LANDING_HERO_SLIDES,
   STORE_LANDING_VERIFY_LICENSE_HREF,
@@ -29,25 +29,30 @@ export function StoreLandingHero() {
 
   if (!slide) return null;
 
+  const nextIndex = STORE_LANDING_HERO_SLIDES.length > 1 ? (index + 1) % STORE_LANDING_HERO_SLIDES.length : -1;
+
   return (
     <header className="pb-0">
       <div className="tech-viewport-bleed overflow-hidden border-b border-[var(--border-subtle)]">
         <div className="store-landing-hero-frame relative min-h-[22rem] overflow-hidden sm:min-h-[26rem] lg:min-h-[32rem]">
           {STORE_LANDING_HERO_SLIDES.map((s, i) => {
             const active = i === index;
+            const shouldMount = active || i === nextIndex;
+            if (!shouldMount) return null;
             return (
               <div
                 key={s.id}
                 className={`marketing-hero-carousel__slide absolute inset-0 ${active ? "is-active" : ""}`}
                 aria-hidden={!active}
               >
-                <Image
+                <OptimizedImage
                   src={s.imageSrc}
                   alt=""
+                  imageType="carousel"
                   fill
-                  priority={i === 0}
-                  quality={90}
-                  unoptimized
+                  priority={i === 0 && active}
+                  fetchPriority={i === 0 && active ? "high" : "low"}
+                  loading={active ? "eager" : "lazy"}
                   sizes="100vw"
                   className="store-landing-hero-photo object-cover"
                 />
