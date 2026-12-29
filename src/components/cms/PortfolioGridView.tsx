@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedProjects } from "@/modules/cms/cms.repo";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 const CATEGORY_TABS = [
   { label: "All Work", href: "/portfolio", key: undefined },
@@ -124,9 +124,10 @@ export async function PortfolioGridView({
               <li key={project.id} className="min-h-0">
                 <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-200 hover:border-[color-mix(in_srgb,var(--accent-creative)_28%,var(--border-subtle))]">
                   <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-[var(--bg-elevated)]">
-                    <Image
+                    <OptimizedImage
                       src={project.coverImageUrl}
                       alt=""
+                      imageType="portfolio"
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 480px"
                       className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.03]"

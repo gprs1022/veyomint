@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { getPublishedProjects } from "@/modules/cms/cms.repo";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 type TechProject = Awaited<ReturnType<typeof getPublishedProjects>>[number];
 
@@ -13,10 +13,6 @@ function resolveCover(project: TechProject) {
   const url = project.coverImageUrl?.trim();
   if (url && url !== "/banner.png") return url;
   return COVER_FALLBACK[project.slug] ?? "/og-image.png";
-}
-
-function isRemote(src: string) {
-  return src.startsWith("http") || src.startsWith("/api/media/");
 }
 
 export function pickTechProjects(projects: TechProject[]) {
@@ -51,12 +47,12 @@ function CaseStudyCard({
       }`}
     >
       <div className={`relative w-full bg-[var(--bg-surface)] ${featured ? "aspect-[16/10]" : "aspect-video"}`}>
-        <Image
+        <OptimizedImage
           src={cover}
           alt={project.title}
+          imageType="portfolio"
           fill
           sizes={featured ? "(max-width: 1024px) 100vw, 66vw" : "(max-width: 1024px) 100vw, 33vw"}
-          unoptimized={isRemote(cover)}
           className="object-contain p-2 sm:object-cover sm:p-0"
         />
       </div>

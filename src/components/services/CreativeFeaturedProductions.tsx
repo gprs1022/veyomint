@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TechnologyRoboticBackdrop } from "@/components/services/TechnologyRoboticBackdrop";
 import { CreativePageSection } from "@/components/services/CreativePageSection";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import {
   CREATIVE_FEATURED_PRODUCTIONS,
   CREATIVE_FEATURED_USE_SPRITE,
@@ -68,9 +68,10 @@ export function CreativeFeaturedProductions({ projects }: { projects: Project[] 
                 <li key={card.slug}>
                   <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] backdrop-blur-sm">
                     <div className="relative aspect-video w-full overflow-hidden bg-[var(--bg-canvas)]">
-                      <Image
+                      <OptimizedImage
                         src={imageSrc}
                         alt=""
+                        imageType="portfolio"
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"

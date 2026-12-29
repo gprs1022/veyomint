@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CardArrow } from "@/components/home/SectionHeading";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 
 export type Division = {
   num: string;
@@ -15,10 +15,6 @@ export type Division = {
 
 const LINK_LIMIT = 3;
 
-function isRemote(src: string) {
-  return src.startsWith("http") || src.startsWith("/api/media/");
-}
-
 /** Three division cards side by side: media on top (or an outlined numeral), copy and links below. */
 export function DivisionCards({ divisions }: { divisions: Division[] }) {
   return (
@@ -31,12 +27,12 @@ export function DivisionCards({ divisions }: { divisions: Division[] }) {
         >
           <div className="division-card__media relative aspect-[4/3] overflow-hidden border-b border-[var(--border-subtle)]">
             {d.imageUrl ? (
-              <Image
+              <OptimizedImage
                 src={d.imageUrl}
                 alt={d.imageAlt}
+                imageType="portfolio"
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 420px"
-                unoptimized={isRemote(d.imageUrl)}
                 className="object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.05]"
               />
             ) : (
