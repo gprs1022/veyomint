@@ -4,6 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { CapabilityStatus, PlatformCapability, UserRole } from "@prisma/client";
+import {
+  ACCOUNT_APPLICATION_STATUS_NAV_LABEL,
+  ACCOUNT_APPLICATION_STATUS_PATH,
+  ACCOUNT_MARKETPLACE_ROLES_PATH,
+} from "@/modules/account/account-hub.copy";
+import { shouldShowMarketplaceRolesNav } from "@/modules/account/account-marketplace-visibility";
 import { CAPABILITY_LABELS } from "@/modules/account/capabilities.schema";
 
 export interface AccountShellNavUser {
@@ -31,6 +37,15 @@ export function AccountShell({
     .filter((c) => c.status === "ACTIVE")
     .map((c) => CAPABILITY_LABELS[c.capability])
     .join(" · ");
+  const showApplicationStatus = shouldShowMarketplaceRolesNav(user, user.capabilities);
+  const statusPaths = [ACCOUNT_APPLICATION_STATUS_PATH, ACCOUNT_MARKETPLACE_ROLES_PATH] as const;
+
+  function statusNavClass() {
+    const active = statusPaths.some(
+      (href) => activePath === href || activePath.startsWith(`${href}/`),
+    );
+    return active ? NAV_ACTIVE : NAV_LINK;
+  }
 
   function navClass(href: string) {
     return activePath === href || activePath.startsWith(`${href}/`) ? NAV_ACTIVE : NAV_LINK;
@@ -58,9 +73,11 @@ export function AccountShell({
             <Link href="/account/profile" className={navClass("/account/profile")}>
               My profile
             </Link>
-            <Link href="/account/roles" className={navClass("/account/roles")}>
-              Manage roles
-            </Link>
+            {showApplicationStatus ? (
+              <Link href={ACCOUNT_APPLICATION_STATUS_PATH} className={statusNavClass()}>
+                {ACCOUNT_APPLICATION_STATUS_NAV_LABEL}
+              </Link>
+            ) : null}
             <Link href="/account/settings" className={navClass("/account/settings")}>
               Settings
             </Link>

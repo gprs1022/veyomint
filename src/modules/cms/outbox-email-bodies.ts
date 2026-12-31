@@ -337,7 +337,7 @@ export function buildRoleApplicationAlertEmailText(
     "Payload:",
     JSON.stringify(data.payload ?? {}, null, 2),
     "",
-    `Admin: ${appUrl}/account (Manage roles) · ${appUrl}/admin`,
+    `Review applications: ${appUrl}/super-admin · ${appUrl}/admin`,
   ].join("\n");
 }
 

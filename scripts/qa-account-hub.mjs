@@ -94,8 +94,11 @@ else if (!profilePage.text.includes("My profile")) fail("profile page content");
 else ok("/account/profile 200");
 
 const rolesPage = await get("/account/roles", cookie);
-if (rolesPage.status !== 200) fail(`/account/roles ${rolesPage.status}`);
-else ok("/account/roles 200");
+if (rolesPage.status < 300 || rolesPage.status >= 400) {
+  fail(`/account/roles buyer-only expected redirect, got ${rolesPage.status}`);
+} else if (!rolesPage.location?.includes("/account")) {
+  fail(`/account/roles redirect location ${rolesPage.location ?? "missing"}`);
+} else ok(`/account/roles redirects (${rolesPage.status})`);
 
 const profilePatch = await patch(
   "/api/account/profile",

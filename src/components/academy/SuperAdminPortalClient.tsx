@@ -640,9 +640,17 @@ export function SuperAdminPortalClient({
 
       {tab === "users" && (
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-          <h2 className="text-base font-bold">Search accounts &amp; manage access</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Search accounts &amp; manage access</h2>
+            <a
+              href="/super-admin/users"
+              className="text-xs font-semibold text-[var(--accent-creative-ink)] hover:underline"
+            >
+              Open full user management →
+            </a>
+          </div>
           <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Find a verified account by email. Use this when Create Admin reports a duplicate email.
+            Quick email lookup when Create Admin reports a duplicate. For paginated search, filters, and suspend/revoke, use User management.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <input

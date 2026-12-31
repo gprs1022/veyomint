@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     return apiOk(
       {
         message:
-          "If an account exists for that email, a password reset link has been queued.",
+          "If an account exists for that email, we sent a password reset link. Check your inbox.",
       },
       { status: 200, headers: PRIVATE_NO_STORE_HEADERS },
     );

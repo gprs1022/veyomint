@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { PlatformCapability, type CapabilityStatus, type UserRole } from "@prisma/client";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { CAPABILITY_LABELS } from "@/modules/account/capabilities.schema";
-
-const APPLY_CAPS = [
-  PlatformCapability.SELLER,
-  PlatformCapability.SCRIPT_WRITER,
-  PlatformCapability.VOICE_ARTIST,
-] as const;
+import {
+  ACCOUNT_APPLICATION_STATUS_LEAD,
+  SUPER_ADMIN_USER_ACCESS_LABEL,
+  SUPER_ADMIN_USER_ACCESS_PATH,
+} from "@/modules/account/account-hub.copy";
+import { PARTNER_APPLY_PATHS } from "@/modules/account/account-marketplace-visibility";
+import { CAPABILITY_LABELS, SIGNUP_APPLY_CAPABILITIES } from "@/modules/account/capabilities.schema";
 
 type CapRow = { capability: PlatformCapability; status: CapabilityStatus };
 
@@ -29,115 +27,120 @@ function statusLabel(status: CapabilityStatus) {
   }
 }
 
+function StaffWorkAccessCard({ userRole }: { userRole: UserRole }) {
+  if (userRole !== "SUPER_ADMIN" && userRole !== "ACADEMY_ADMIN") return null;
+
+  const isSuper = userRole === "SUPER_ADMIN";
+  return (
+    <section
+      aria-labelledby="account-work-access-heading"
+      className="rounded-xl border border-[color-mix(in_srgb,var(--accent-creative)_35%,var(--border-subtle))] bg-[var(--accent-creative-bg)] p-4"
+    >
+      <h2 id="account-work-access-heading" className="text-sm font-semibold text-[var(--text-primary)]">
+        Work access
+      </h2>
+      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        {isSuper ? "Super Admin" : "Academy Admin"} — staff tools are separate from marketplace programs below.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <Link
+          href={isSuper ? "/super-admin" : "/academy-admin"}
+          className="inline-flex min-h-9 items-center rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
+        >
+          Open work dashboard
+        </Link>
+        {isSuper ? (
+          <Link
+            href={SUPER_ADMIN_USER_ACCESS_PATH}
+            className="inline-flex min-h-9 items-center rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+          >
+            {SUPER_ADMIN_USER_ACCESS_LABEL}
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function submittedNoticeMessage(submitted: string): string | null {
+  const key = submitted.trim().toLowerCase();
+  if (key === "voice" || key === "voice_artist") {
+    return "Your voice artist application was received. Status updates appear below when review starts.";
+  }
+  if (key === "writer" || key === "script_writer") {
+    return "Your script writer application was received. Status updates appear below when review starts.";
+  }
+  if (key === "seller" || key === "creator") {
+    return "Your creator application was received. Status updates appear below when review starts.";
+  }
+  return null;
+}
+
 export function ManageRolesClient({
   userRole,
   capabilities,
+  variant = "partner-only",
+  submittedNotice = null,
 }: {
   userRole: UserRole;
   capabilities: CapRow[];
+  variant?: "partner-only";
+  submittedNotice?: string | null;
 }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  void variant;
 
   const byCap = new Map(capabilities.map((c) => [c.capability, c]));
-
-  async function apply(cap: PlatformCapability) {
-    setBusy(cap);
-    setError(null);
-    try {
-      const res = await fetch("/api/account/capabilities/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ capability: cap, payload: { source: "manage_roles" } }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setError(json?.error?.message ?? "Could not submit application.");
-        return;
-      }
-      router.refresh();
-    } finally {
-      setBusy(null);
-    }
-  }
+  const notice = submittedNotice ? submittedNoticeMessage(submittedNotice) : null;
 
   return (
     <div className="space-y-6">
-      {error && (
-        <p role="alert" className="text-sm text-[var(--text-danger)]">
-          {error}
+      <p className="text-sm text-[var(--text-secondary)]">{ACCOUNT_APPLICATION_STATUS_LEAD}</p>
+
+      {notice ? (
+        <p role="status" className="rounded-lg border border-[var(--border-creative)] bg-[var(--accent-creative-bg)] px-4 py-3 text-sm text-[var(--text-primary)]">
+          {notice}
         </p>
-      )}
+      ) : null}
+
+      <StaffWorkAccessCard userRole={userRole} />
 
       <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Partner program application status</caption>
           <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-muted)]">
             <tr>
-              <th className="px-4 py-3 font-medium">Role</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Action</th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Program
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Status
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Next step
+              </th>
             </tr>
           </thead>
           <tbody>
-            {(userRole === "SUPER_ADMIN" || userRole === "ACADEMY_ADMIN") && (
-              <tr className="border-b border-[var(--border-subtle)]">
-                <td className="px-4 py-3 font-medium">
-                  {userRole === "SUPER_ADMIN" ? "Super Admin" : "Academy Admin"}
-                </td>
-                <td className="px-4 py-3 text-[var(--accent-creative-ink)]">Active (staff)</td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={userRole === "SUPER_ADMIN" ? "/super-admin" : "/academy-admin"}
-                    className="text-[var(--accent-tech-ink)] hover:underline"
-                  >
-                    Open work dashboard
-                  </Link>
-                </td>
-              </tr>
-            )}
-            {[PlatformCapability.BUYER, PlatformCapability.STUDENT, PlatformCapability.CLIENT].map((cap) => {
-              const row = byCap.get(cap);
-              const status = row?.status ?? "NOT_APPLIED";
-              return (
-                <tr key={cap} className="border-b border-[var(--border-subtle)]">
-                  <td className="px-4 py-3">{CAPABILITY_LABELS[cap]}</td>
-                  <td className="px-4 py-3">{row ? statusLabel(row.status) : "—"}</td>
-                  <td className="px-4 py-3 text-[var(--text-muted)]">
-                    {cap === PlatformCapability.BUYER && "Default at signup"}
-                    {cap === PlatformCapability.STUDENT && (
-                      <Link href="/account/profile" className="text-[var(--accent-tech-ink)] hover:underline">
-                        Edit sign-in preference
-                      </Link>
-                    )}
-                    {cap === PlatformCapability.CLIENT && "Active when you submit a project inquiry"}
-                  </td>
-                </tr>
-              );
-            })}
-            {APPLY_CAPS.map((cap) => {
+            {SIGNUP_APPLY_CAPABILITIES.map((cap) => {
               const row = byCap.get(cap);
               const status = row?.status;
+              const applyHref = PARTNER_APPLY_PATHS[cap];
               return (
                 <tr key={cap} className="border-b border-[var(--border-subtle)]">
                   <td className="px-4 py-3">{CAPABILITY_LABELS[cap]}</td>
-                  <td className="px-4 py-3">
-                    {status ? statusLabel(status) : "Not applied"}
-                  </td>
+                  <td className="px-4 py-3">{status ? statusLabel(status) : "Not applied"}</td>
                   <td className="px-4 py-3">
                     {status === "ACTIVE" ? (
-                      <span className="text-[var(--text-muted)]">Dashboard coming soon</span>
+                      <span className="text-[var(--text-muted)]">Approved — partner desk coming soon</span>
                     ) : status === "PENDING" ? (
-                      <span className="text-[var(--text-muted)]">Awaiting review</span>
+                      <span className="text-[var(--text-muted)]">Awaiting team review</span>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={busy === cap}
-                        onClick={() => void apply(cap)}
-                        className="text-[var(--accent-tech-ink)] hover:underline disabled:opacity-50"
+                      <Link
+                        href={applyHref}
+                        className="font-medium text-[var(--accent-tech-ink)] hover:underline"
                       >
-                        {busy === cap ? "Submitting…" : "Apply now"}
-                      </button>
+                        Apply on Creative Store
+                      </Link>
                     )}
                   </td>
                 </tr>
@@ -147,14 +150,23 @@ export function ManageRolesClient({
         </table>
       </div>
 
-      {userRole === "SUPER_ADMIN" && (
+      <p className="text-sm text-[var(--text-muted)]">
+        Shopping and courses use your account automatically — no application needed. Student preferences live under{" "}
+        <Link href="/account/profile" className="text-[var(--accent-tech-ink)] hover:underline">
+          My profile
+        </Link>
+        .
+      </p>
+
+      {userRole === "SUPER_ADMIN" ? (
         <p className="text-sm text-[var(--text-muted)]">
-          <Link href="/super-admin" className="font-medium text-[var(--accent-tech-ink)] hover:underline">
-            Manage all users
+          To approve or revoke another person&apos;s programs, use{" "}
+          <Link href={SUPER_ADMIN_USER_ACCESS_PATH} className="font-medium text-[var(--accent-tech-ink)] hover:underline">
+            {SUPER_ADMIN_USER_ACCESS_LABEL}
           </Link>{" "}
-          — search accounts, staff access, and capability approvals.
+          in the Super Admin portal — not this page.
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

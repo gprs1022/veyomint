@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { apiOk, handleApiError, NotFoundError, PRIVATE_NO_STORE_HEADERS } from "@/lib/http";
 import { prisma } from "@/lib/db";
+import { getUserAuditHistoryForSuperAdmin } from "@/modules/account/super-admin-users.service";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export async function GET(
         customerRole: true,
         isActive: true,
         emailVerifiedAt: true,
+        createdAt: true,
         updatedAt: true,
         staffAcademyId: true,
         staffAcademy: { select: { id: true, name: true, slug: true } },
@@ -54,7 +56,11 @@ export async function GET(
     if (!user) {
       throw new NotFoundError("User not found.");
     }
-    return apiOk({ user }, { headers: PRIVATE_NO_STORE_HEADERS });
+    const auditHistory = await getUserAuditHistoryForSuperAdmin(userId);
+    return apiOk(
+      { user: { ...user, auditHistory } },
+      { headers: PRIVATE_NO_STORE_HEADERS },
+    );
   } catch (err) {
     return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);
   }

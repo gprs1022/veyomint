@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CMS_COLLECTIONS, type CmsCollectionConfig } from "@/components/admin/cms-schemas";
@@ -207,6 +208,15 @@ export function AdminCmsClient({
 
   return (
     <div className="space-y-6">
+      <p className="text-xs text-[var(--text-muted)]">
+        Platform accounts (roles, suspend, force logout):{" "}
+        <Link
+          href="/super-admin/users"
+          className="font-semibold text-[var(--accent-creative-ink)] hover:underline"
+        >
+          User management (Super Admin)
+        </Link>
+      </p>
       {feedback && (
         <div
           role="status"
