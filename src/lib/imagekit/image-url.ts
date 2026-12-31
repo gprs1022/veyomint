@@ -71,13 +71,23 @@ function applyImageKitTransform(baseUrl: string, tr: string): string {
 }
 
 /**
+ * Deduplicated local paths that were skipped during migration because identical
+ * bytes were already uploaded under another canonical ImageKit path.
+ */
+const DUPLICATE_ASSET_ALIASES: Readonly<Record<string, string>> = {
+  "/products/road-rush/screenshot-1.png": "veyomint/store/products/road-rush-feature-graphic.png",
+  "/products/road-rush/screenshot-2.png": "veyomint/store/products/road-rush-icon.png",
+  "/marketing/home/division-creative-studio.jpg": "veyomint/academy/thumbnails/tools-desk.jpg",
+};
+
+/**
  * Central URL generator for Veyomint images.
  *
  * Rules:
  * 1. If `src` is already a valid ImageKit URL, apply deterministic transforms.
  * 2. If `src` is a Category A local-only path (SVG/logo/favicon/placeholder), return as-is.
  * 3. If ImageKit delivery is enabled and `localOnly` is false, rewrite Category B local paths
- *    to the configured ImageKit endpoint using the canonical folder mapping.
+ *    to the configured ImageKit endpoint using the canonical folder mapping (or duplicate alias).
  * 4. Otherwise (disabled, unconfigured, `/api/media/*`, or external URL), return `src` safely.
  */
 export function buildOptimizedImageUrl(
@@ -108,7 +118,8 @@ export function buildOptimizedImageUrl(
     return source.originalSrc;
   }
 
-  const ikPath = mapPublicPathToImageKitFolder(source.normalizedPath);
+  const aliasPath = DUPLICATE_ASSET_ALIASES[source.normalizedPath.toLowerCase()];
+  const ikPath = aliasPath ?? mapPublicPathToImageKitFolder(source.normalizedPath);
   const fullUrl = `${config.urlEndpoint}/${ikPath.replace(/^\/+/, "")}`;
   return applyImageKitTransform(fullUrl, tr);
 }

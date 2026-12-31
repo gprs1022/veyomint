@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -105,9 +105,10 @@ export function HeroSection({ stats, showreelHref }: { stats: HeroStats; showree
             className="hero-shape hero-shape--late absolute -right-4 -bottom-6 h-[45%] w-[55%] rounded-[3rem] border border-[var(--border-creative)]"
           />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tl-[7rem] rounded-br-[7rem] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:aspect-[5/6]">
-            <Image
+            <OptimizedImage
               src={HOME_DIVISION_VISUALS.heroHumanAi}
               alt=""
+              imageType="hero-desktop"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 520px"

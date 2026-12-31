@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -147,9 +147,10 @@ export default async function AcademyDashboardPage() {
                 >
                   {coverSrc && (
                     <div className="relative aspect-[2/1] overflow-hidden border-b border-[var(--border-subtle)]">
-                      <Image
+                      <OptimizedImage
                         src={coverSrc}
                         alt=""
+                        imageType="course-thumbnail"
                         fill
                         sizes="(max-width: 768px) 100vw, 640px"
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"

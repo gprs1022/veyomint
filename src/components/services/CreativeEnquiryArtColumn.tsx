@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { useEffect, useState } from "react";
 import { CREATIVE_STUDIO_VISUALS } from "@/modules/creative/creative-studio.visuals";
 import type { EnquiryArtSpec } from "@/modules/creative/creative-enquiry.visuals";
@@ -27,7 +27,7 @@ export function CreativeEnquiryArtColumn({ art }: { art: EnquiryArtSpec }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={art.src} alt={art.alt} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <Image src={displaySrc} alt={art.alt} fill sizes="320px" className="object-cover" />
+        <OptimizedImage src={displaySrc} alt={art.alt} imageType="portfolio" fill sizes="320px" className="object-cover" />
       )}
       {isGif && !reducedMotion ? (
         <button
@@ -47,7 +47,7 @@ export function CreativeEnquiryArtStrip({ art }: { art: EnquiryArtSpec }) {
     art.src === CREATIVE_STUDIO_VISUALS.processGif ? CREATIVE_STUDIO_VISUALS.processPoster : art.src;
   return (
     <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-xl border border-[var(--border-subtle)] lg:hidden">
-      <Image src={src} alt={art.alt} fill sizes="100vw" className="object-cover" />
+      <OptimizedImage src={src} alt={art.alt} imageType="portfolio" fill sizes="100vw" className="object-cover" />
     </div>
   );
 }

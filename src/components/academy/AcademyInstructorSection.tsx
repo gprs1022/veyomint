@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { TechnologyPageSection } from "@/components/services/TechnologyPageSection";
@@ -10,9 +10,10 @@ export function AcademyInstructorSection() {
     <TechnologyPageSection id="instructor" label="Your instructor" title="Meet Sandeep Singh">
       <article className="mt-8 grid gap-8 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:grid-cols-[auto_1fr] sm:p-8">
         <div className="relative mx-auto h-32 w-32 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:mx-0">
-          <Image
+          <OptimizedImage
             src={instructor.avatarSrc}
             alt=""
+            imageType="team-profile"
             fill
             sizes="128px"
             className="object-cover object-top"

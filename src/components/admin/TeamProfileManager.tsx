@@ -9,9 +9,9 @@ import {
   ExternalLink,
   Plus,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 import { toSafeAssetUrl } from "@/lib/url";
 import { getNameInitials, type TeamAchievementItem, type TeamExperienceItem } from "@/modules/cms/cms.types";
 
@@ -184,7 +184,6 @@ export function TeamProfileManager({
   const [items, setItems] = useState<TeamMemberRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"ALL" | PublishStatus>("ALL");
@@ -337,29 +336,6 @@ export function TeamProfileManager({
     }
   }
 
-  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploadingPhoto(true);
-    try {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await fetch("/api/admin/media", { method: "POST", body });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        onError(json?.error?.message ?? "Failed to upload photo (max 512 KB PNG/JPEG/WebP).");
-        return;
-      }
-      setDraft((prev) => ({ ...prev, avatarUrl: String(json.data.url) }));
-      onSuccess(`Uploaded profile photo "${json.data.filename}". Remember to click Save.`);
-    } catch {
-      onError("Network error uploading photo.");
-    } finally {
-      setUploadingPhoto(false);
-    }
-  }
-
   function addSkillsFromInput() {
     const next = skillInput
       .split(",")
@@ -371,7 +347,6 @@ export function TeamProfileManager({
     setSkillInput("");
   }
 
-  const safeAvatarPreview = toSafeAssetUrl(draft.avatarUrl);
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
@@ -564,59 +539,16 @@ export function TeamProfileManager({
         </div>
 
         <form onSubmit={handleSave} className="mt-5 space-y-5">
-          {/* Avatar Photo Upload & Preview */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-4 sm:flex-row sm:items-center">
-            {safeAvatarPreview ? (
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)]">
-                <Image
-                  src={safeAvatarPreview}
-                  alt={draft.name || "Profile preview"}
-                  fill
-                  sizes="64px"
-                  unoptimized={
-                    safeAvatarPreview.startsWith("http") || safeAvatarPreview.startsWith("/api/media/")
-                  }
-                  className="object-cover"
-                />
-              </div>
-            ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-tech)] bg-[var(--accent-tech-bg)] text-base font-bold text-[var(--accent-tech-ink)]">
-                {getNameInitials(draft.name)}
-              </div>
-            )}
-
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
-                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  {uploadingPhoto ? "Uploading..." : "Upload Photo (PNG/JPG/WebP ≤ 512 KB)"}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    disabled={uploadingPhoto}
-                    onChange={(e) => void handleAvatarUpload(e)}
-                    className="sr-only"
-                  />
-                </label>
-                {draft.avatarUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setDraft((prev) => ({ ...prev, avatarUrl: "" }))}
-                    className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-red-400"
-                  >
-                    Remove Photo
-                  </button>
-                )}
-              </div>
-              <input
-                type="text"
-                value={draft.avatarUrl}
-                placeholder="Or paste /team/photo.jpg or https://... URL"
-                onChange={(e) => setDraft((prev) => ({ ...prev, avatarUrl: e.target.value }))}
-                className={INPUT_CLASS}
-              />
-            </div>
-          </div>
+          <AdminImageUrlField
+            id="team-profile-avatar"
+            label="Profile photo"
+            folder="team"
+            value={draft.avatarUrl}
+            onChange={(avatarUrl) => setDraft((prev) => ({ ...prev, avatarUrl }))}
+            placeholder="Or paste /team/photo.jpg or https://… URL"
+            onUploadMessage={onSuccess}
+            onUploadError={onError}
+          />
 
           {/* Core Identity Fields */}
           <div className="grid gap-3 sm:grid-cols-2">

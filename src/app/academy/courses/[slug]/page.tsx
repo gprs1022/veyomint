@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle, Send, Video } from "lucide-react";
@@ -163,7 +163,7 @@ export default async function CourseDetailPage({
           </header>
 
           <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-            <Image src={coverSrc} alt="" fill priority sizes="(max-width: 1024px) 100vw, 760px" className="object-cover" />
+            <OptimizedImage src={coverSrc} alt="" imageType="course-thumbnail" fill priority sizes="(max-width: 1024px) 100vw, 760px" className="object-cover" />
           </div>
 
           {marketing ? (

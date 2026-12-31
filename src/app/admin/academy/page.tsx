@@ -20,6 +20,9 @@ export default async function AdminAcademyPage() {
             durationLabel: true,
             scheduleSummary: true,
             instructorName: true,
+            thumbnailUrl: true,
+            maxSeats: true,
+            sortOrder: true,
             isEnrollmentOpen: true,
             status: true,
             communityLink: {
@@ -44,6 +47,8 @@ export default async function AdminAcademyPage() {
             meetingUrl: true,
             passcode: true,
             recordingUrl: true,
+            resourcesUrl: true,
+            isPublished: true,
             status: true,
             course: { select: { title: true } },
             batch: { select: { name: true, code: true } },

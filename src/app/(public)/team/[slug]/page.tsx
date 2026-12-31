@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award, Briefcase, ExternalLink, MapPin, Wrench } from "lucide-react";
@@ -76,13 +76,13 @@ export default async function TeamMemberProfilePage({
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           {safeAvatar ? (
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-canvas)] sm:h-28 sm:w-28">
-              <Image
+              <OptimizedImage
                 src={safeAvatar}
                 alt={member.name}
+                imageType="team-profile"
                 fill
                 priority
                 sizes="112px"
-                unoptimized={safeAvatar.startsWith("http") || safeAvatar.startsWith("/api/media/")}
                 className="object-cover"
               />
             </div>

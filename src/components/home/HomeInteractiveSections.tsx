@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ArrowRight, Code2, Clapperboard } from "lucide-react";
 
@@ -218,9 +218,10 @@ export function HomePortfolioExplorer({ projects }: { projects: HomeProjectItem[
           {featured && (
             <div className="grid overflow-hidden rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-surface)] lg:grid-cols-12">
               <div className="relative aspect-video bg-[var(--bg-elevated)] lg:col-span-7 lg:aspect-auto lg:min-h-[300px]">
-                <Image
+                <OptimizedImage
                   src={featured.coverImageUrl}
                   alt={featured.title}
+                  imageType="portfolio"
                   fill
                   sizes="(max-width: 1024px) 100vw, 680px"
                   className="object-cover"

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
@@ -38,13 +38,13 @@ export default async function StoreAssetDetailPage({
       <div className="mt-6 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] ${isCharacterSheet ? "bg-slate-900/90" : "bg-[var(--bg-surface)]"}`}>
-            <Image
+            <OptimizedImage
               src={asset.thumbnailUrl}
               alt={asset.title}
+              imageType="product-thumbnail"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 680px"
-              unoptimized={asset.thumbnailUrl.startsWith("http") || asset.thumbnailUrl.startsWith("/api/media/")}
               className={isCharacterSheet ? "object-contain p-3" : "object-cover"}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10 opacity-35">

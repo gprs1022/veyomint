@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CREATIVE_BRANDED_CHANNELS } from "@/modules/creative/creative-branded-channels.data";
@@ -36,7 +36,7 @@ export function CreativeBrandedChannels({
                 className="group flex gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-medium)]"
               >
                 <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-                  <Image src={ch.thumb} alt="" fill sizes="128px" className="object-cover" />
+                  <OptimizedImage src={ch.thumb} alt="" imageType="portfolio" fill sizes="128px" className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[var(--text-primary)]">{ch.name}</p>

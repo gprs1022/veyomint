@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ArrowRight, Box, Clapperboard, ExternalLink, Film, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -142,9 +142,10 @@ function LeadAnimatorRiggingTile() {
       className="group relative flex min-h-[12rem] flex-col overflow-hidden bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] p-6 backdrop-blur-sm transition-colors hover:bg-[color-mix(in_srgb,var(--bg-canvas)_40%,transparent)] sm:flex-row sm:items-stretch sm:p-8"
     >
       <div className="pointer-events-none absolute inset-0 opacity-[0.18] sm:opacity-20">
-        <Image
+        <OptimizedImage
           src={CREATIVE_STUDIO_VISUALS.characterSheet}
           alt=""
+          imageType="portfolio"
           fill
           sizes="(max-width: 640px) 100vw, 50vw"
           className="object-cover object-right"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { UserRole } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/guards";
 import { ForbiddenError } from "@/lib/http";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
@@ -38,7 +39,9 @@ export default async function AdminLayout({
           <AdminNavLink href="/admin" label="Overview" icon="layout" end />
           <AdminNavLink href="/admin/academy" label="Academy Manager" icon="graduation" />
           <AdminNavLink href="/admin/cms" label="Website CMS" icon="file" />
-          <AdminNavLink href="/admin/store" label="Creative Store" icon="shop" />
+          {adminSession.user.role === UserRole.SUPER_ADMIN ? (
+            <AdminNavLink href="/admin/store" label="Creative Store" icon="shop" />
+          ) : null}
           <AdminNavLink href="/super-admin" label="Super Admin portal" icon="shield" />
         </>
       }

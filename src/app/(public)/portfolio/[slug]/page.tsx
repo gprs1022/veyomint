@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clapperboard, ExternalLink, Film } from "lucide-react";
@@ -110,9 +110,10 @@ export default async function ProjectDetailPage({
         </div>
       ) : (
         <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <Image
+          <OptimizedImage
             src={project.coverImageUrl}
             alt={project.title}
+            imageType="portfolio"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 960px"
@@ -155,9 +156,10 @@ export default async function ProjectDetailPage({
                 className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
               >
                 <div className="relative aspect-video w-full bg-[var(--bg-canvas)]">
-                  <Image
+                  <OptimizedImage
                     src={item.url}
                     alt={item.caption ?? project.title}
+                    imageType="portfolio"
                     fill
                     sizes="(max-width: 768px) 100vw, 480px"
                     className="object-cover"
@@ -188,9 +190,10 @@ export default async function ProjectDetailPage({
                 className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--bg-canvas)]">
-                  <Image
+                  <OptimizedImage
                     src={sheet.imageUrl}
                     alt={sheet.name}
+                    imageType="portfolio"
                     fill
                     sizes="(max-width: 768px) 100vw, 320px"
                     className="object-contain p-2"

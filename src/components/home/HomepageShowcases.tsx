@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Clapperboard, ExternalLink, Film, Smartphone } from "lucide-react";
@@ -61,9 +61,10 @@ export function ProductDeviceShowcase({ products }: { products: HomepageProductI
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-medium)] hover:bg-[var(--bg-surface-hover)]"
               }`}
             >
-              <Image
+              <OptimizedImage
                 src={product.iconUrl}
                 alt={product.name}
+                imageType="product-thumbnail"
                 width={52}
                 height={52}
                 className="h-13 w-13 shrink-0 rounded-xl border border-[var(--border-subtle)] object-cover"
@@ -116,9 +117,10 @@ export function ProductDeviceShowcase({ products }: { products: HomepageProductI
               <div className="mx-auto w-[200px] overflow-hidden rounded-[2rem] border-4 border-[var(--border-medium)] bg-[var(--bg-code)] p-2">
                 <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-white/20" />
                 <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.4rem] bg-black">
-                  <Image
+                  <OptimizedImage
                     src={deviceScreen}
                     alt={`${current.name} live app preview`}
+                    imageType="product-thumbnail"
                     fill
                     sizes="200px"
                     className="object-cover"
@@ -189,9 +191,10 @@ export function CreativeShowreelSpotlight({
           className="grid overflow-hidden rounded-3xl border border-[var(--border-creative)] bg-[var(--bg-surface)] lg:grid-cols-12"
         >
           <div className="relative aspect-video bg-black lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
-            <Image
+            <OptimizedImage
               src={active.coverImageUrl}
               alt={active.title}
+              imageType="portfolio"
               fill
               sizes="(max-width: 1024px) 100vw, 720px"
               className="object-cover"
@@ -277,9 +280,10 @@ export function CreativeShowreelSpotlight({
               }`}
             >
               <div className="relative aspect-video w-full bg-black">
-                <Image
+                <OptimizedImage
                   src={item.coverImageUrl}
                   alt={item.title}
+                  imageType="portfolio"
                   fill
                   sizes="220px"
                   className="object-cover transition duration-300 group-hover:scale-105"

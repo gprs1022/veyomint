@@ -39,6 +39,7 @@ export default async function AdminCmsPage() {
             inquiryType: true,
             message: true,
             status: true,
+            adminNotes: true,
             createdAt: true,
           },
         }),

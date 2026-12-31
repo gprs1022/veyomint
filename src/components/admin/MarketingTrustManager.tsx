@@ -2,6 +2,7 @@
 
 import { PublishStatus } from "@prisma/client";
 import React, { useState } from "react";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 import {
   marketingTrustSchema,
   type MarketingClientLogo,
@@ -63,11 +64,15 @@ export function MarketingTrustManager({
       <LogoEditor
         rows={data.clientLogos}
         onChange={(clientLogos) => setData((prev) => ({ ...prev, clientLogos }))}
+        onUploadMessage={onSuccess}
+        onUploadError={onError}
       />
       <MetricEditor rows={data.metrics} onChange={(metrics) => setData((prev) => ({ ...prev, metrics }))} />
       <TestimonialEditor
         rows={data.testimonials}
         onChange={(testimonials) => setData((prev) => ({ ...prev, testimonials }))}
+        onUploadMessage={onSuccess}
+        onUploadError={onError}
       />
       <button
         type="submit"
@@ -83,9 +88,13 @@ export function MarketingTrustManager({
 function LogoEditor({
   rows,
   onChange,
+  onUploadMessage,
+  onUploadError,
 }: {
   rows: MarketingClientLogo[];
   onChange: (rows: MarketingClientLogo[]) => void;
+  onUploadMessage?: (message: string) => void;
+  onUploadError?: (message: string) => void;
 }) {
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
@@ -134,21 +143,23 @@ function LogoEditor({
                   className={INPUT_CLASS}
                 />
               </Field>
-              <Field label="Logo URL or path" id={`logo-url-${row.id}`}>
-                <input
+              <div className="sm:col-span-2">
+                <AdminImageUrlField
                   id={`logo-url-${row.id}`}
-                  name={`logo-url-${row.id}`}
-                  required
+                  label="Logo image *"
+                  folder="shared"
                   value={row.logoUrl}
-                  onChange={(e) => {
+                  onChange={(logoUrl) => {
                     const next = [...rows];
-                    next[idx] = { ...row, logoUrl: e.target.value };
+                    next[idx] = { ...row, logoUrl };
                     onChange(next);
                   }}
-                  className={INPUT_CLASS}
-                  placeholder="/uploads/client-logo.png"
+                  placeholder="/uploads/client-logo.png or https://…"
+                  compactPreview
+                  onUploadMessage={onUploadMessage}
+                  onUploadError={onUploadError}
                 />
-              </Field>
+              </div>
               <Field label="Website (optional)" id={`logo-site-${row.id}`}>
                 <input
                   id={`logo-site-${row.id}`}
@@ -295,9 +306,13 @@ function MetricEditor({
 function TestimonialEditor({
   rows,
   onChange,
+  onUploadMessage,
+  onUploadError,
 }: {
   rows: MarketingTestimonial[];
   onChange: (rows: MarketingTestimonial[]) => void;
+  onUploadMessage?: (message: string) => void;
+  onUploadError?: (message: string) => void;
 }) {
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
@@ -386,6 +401,22 @@ function TestimonialEditor({
                   className={INPUT_CLASS}
                 />
               </Field>
+              <div className="sm:col-span-2">
+                <AdminImageUrlField
+                  id={`test-avatar-${row.id}`}
+                  label="Avatar (optional)"
+                  folder="testimonials"
+                  value={row.avatarUrl ?? ""}
+                  onChange={(avatarUrl) => {
+                    const next = [...rows];
+                    next[idx] = { ...row, avatarUrl: avatarUrl.trim() ? avatarUrl.trim() : null };
+                    onChange(next);
+                  }}
+                  compactPreview
+                  onUploadMessage={onUploadMessage}
+                  onUploadError={onUploadError}
+                />
+              </div>
               <Field label="Portfolio slug (optional)" id={`test-slug-${row.id}`}>
                 <input
                   id={`test-slug-${row.id}`}

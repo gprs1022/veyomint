@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StoreAssetCategory, StoreDiscountType } from "@prisma/client";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 
 type Tab = "assets" | "coupons" | "licenses" | "voice" | "writers";
@@ -284,7 +285,16 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
               <input type="number" min={1} placeholder="Compare At (INR)" value={assetForm.compareAtRupees} onChange={(e) => setAssetForm((p) => ({ ...p, compareAtRupees: e.target.value }))} className={INPUT} />
             </div>
             <input required placeholder="Format (PSD / FLA)" value={assetForm.formatLabel} onChange={(e) => setAssetForm((p) => ({ ...p, formatLabel: e.target.value }))} className={INPUT} />
-            <input required placeholder="Thumbnail URL" value={assetForm.thumbnailUrl} onChange={(e) => setAssetForm((p) => ({ ...p, thumbnailUrl: e.target.value }))} className={INPUT} />
+            <AdminImageUrlField
+              id="store-asset-thumbnail"
+              label="Thumbnail"
+              folder="products"
+              value={assetForm.thumbnailUrl}
+              onChange={(thumbnailUrl) => setAssetForm((p) => ({ ...p, thumbnailUrl }))}
+              compactPreview
+              onUploadMessage={setMsg}
+              onUploadError={setErr}
+            />
             <input placeholder="Protected Download URL (ZIP / Drive)" value={assetForm.downloadUrlOrKey} onChange={(e) => setAssetForm((p) => ({ ...p, downloadUrlOrKey: e.target.value }))} className={INPUT} />
             <input required placeholder="Short description" value={assetForm.shortDesc} onChange={(e) => setAssetForm((p) => ({ ...p, shortDesc: e.target.value }))} className={INPUT} />
             <textarea required rows={3} placeholder="Markdown details..." value={assetForm.descriptionMd} onChange={(e) => setAssetForm((p) => ({ ...p, descriptionMd: e.target.value }))} className={INPUT} />

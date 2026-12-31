@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Star } from "lucide-react";
@@ -10,10 +10,6 @@ import { getNameInitials } from "@/modules/cms/cms.types";
 type TestimonialItem = PublishedMarketingTrust["testimonials"][number];
 
 const SLIDE_MS = 7000;
-
-function isRemote(src: string) {
-  return src.startsWith("http") || src.startsWith("/api/media/");
-}
 
 function testimonialRating(item: TestimonialItem): number {
   return item.rating ?? 5;
@@ -44,12 +40,12 @@ function TestimonialSlide({ item }: { item: TestimonialItem }) {
     <figure className="testimonial-carousel-card flex min-h-[16rem] flex-col gap-8 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] p-6 backdrop-blur-md sm:min-h-0 sm:flex-row sm:items-center sm:gap-10 sm:p-8 lg:p-10">
       <div className="flex shrink-0 flex-col items-center text-center sm:w-44 sm:items-start sm:text-left">
         {item.avatarUrl ? (
-          <Image
+          <OptimizedImage
             src={item.avatarUrl}
             alt=""
+            imageType="testimonial"
             width={80}
             height={80}
-            unoptimized={isRemote(item.avatarUrl)}
             className="h-20 w-20 rounded-full border-2 border-[color-mix(in_srgb,var(--accent-creative)_45%,var(--border-subtle))] object-cover"
           />
         ) : (

@@ -1,11 +1,7 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import type { PublishedMarketingTrust } from "@/modules/cms/cms.repo";
 import { getNameInitials } from "@/modules/cms/cms.types";
 import { TestimonialsCarouselSlot } from "@/components/marketing/TestimonialsCarouselSlot";
-
-function isRemote(src: string) {
-  return src.startsWith("http") || src.startsWith("/api/media/");
-}
 
 export function TestimonialsSection({
   testimonials,
@@ -41,12 +37,12 @@ export function TestimonialsSection({
                 <figure className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6">
                   <div className="flex items-center gap-3">
                     {item.avatarUrl ? (
-                      <Image
+                      <OptimizedImage
                         src={item.avatarUrl}
                         alt=""
+                        imageType="testimonial"
                         width={48}
                         height={48}
-                        unoptimized={isRemote(item.avatarUrl)}
                         className="h-12 w-12 rounded-full object-cover"
                       />
                     ) : (

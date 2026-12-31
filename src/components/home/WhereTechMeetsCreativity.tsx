@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -203,9 +203,10 @@ export function WhereTechMeetsCreativity() {
                   {active.id === "creative" && (
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="relative aspect-video overflow-hidden rounded-xl border border-[var(--border-creative)] bg-black">
-                        <Image
+                        <OptimizedImage
                           src="/creative/toon-acharya-hero.jpg"
                           alt="ToonAcharya 2D cartoon tutorial and live animation studio key visual"
+                          imageType="portfolio"
                           fill
                           sizes="(max-width: 768px) 100vw, 320px"
                           className="object-cover"
@@ -216,9 +217,10 @@ export function WhereTechMeetsCreativity() {
                         </span>
                       </div>
                       <div className="relative aspect-video overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black">
-                        <Image
+                        <OptimizedImage
                           src="/creative/projects/garib-pav-bhaji.png"
                           alt="Atmospheric Street Animation Frame"
+                          imageType="portfolio"
                           fill
                           sizes="(max-width: 768px) 100vw, 320px"
                           className="object-cover"
