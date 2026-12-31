@@ -3,6 +3,7 @@
 import Image from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
+import { ACCOUNT_APPLICATION_STATUS_PATH } from "@/modules/account/account-hub.copy";
 import { CheckCircle2 } from "lucide-react";
 import { InquiryChannelLink } from "@/components/contact/InquiryChannelLink";
 
@@ -100,8 +101,14 @@ export function CreatorApplicationForm({
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
-            href={isVoice ? "/store/voice-artists" : "/store/script-writers"}
+            href={`${ACCOUNT_APPLICATION_STATUS_PATH}?submitted=${isVoice ? "voice_artist" : "script_writer"}`}
             className="rounded-lg bg-[var(--accent-creative)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)]"
+          >
+            View application status
+          </Link>
+          <Link
+            href={isVoice ? "/store/voice-artists" : "/store/script-writers"}
+            className="rounded-lg border border-[var(--border-medium)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)]"
           >
             Back to {isVoice ? "Voice Artists" : "Script Writers"}
           </Link>

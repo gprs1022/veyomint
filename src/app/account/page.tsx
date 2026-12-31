@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { GraduationCap, MessageSquare, ShoppingBag, UserCog } from "lucide-react";
+import { GraduationCap, ClipboardList, ShoppingBag, UserCog } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
+import {
+  ACCOUNT_APPLICATION_STATUS_NAV_LABEL,
+  ACCOUNT_APPLICATION_STATUS_PATH,
+} from "@/modules/account/account-hub.copy";
+import { shouldShowMarketplaceRolesNav } from "@/modules/account/account-marketplace-visibility";
 import { CAPABILITY_LABELS } from "@/modules/account/capabilities.schema";
 import { listUserCapabilities } from "@/modules/account/capabilities.repo";
 import { AdminPageHeader } from "@/components/admin/AdminDashboardUi";
+import { PlatformCapability } from "@prisma/client";
 
-const QUICK_LINKS = [
+const BASE_QUICK_LINKS = [
   {
     href: "/store/shop",
     icon: ShoppingBag,
@@ -24,12 +30,6 @@ const QUICK_LINKS = [
     title: "My profile",
     detail: "Contact details and security",
   },
-  {
-    href: "/account/roles",
-    icon: MessageSquare,
-    title: "Manage roles",
-    detail: "Seller, writer, or voice roles",
-  },
 ] as const;
 
 export default async function AccountOverviewPage() {
@@ -41,6 +41,26 @@ export default async function AccountOverviewPage() {
 
   const isStaff = session.user.role === "SUPER_ADMIN" || session.user.role === "ACADEMY_ADMIN";
   const firstName = session.user.name.split(/\s+/)[0];
+  const showApplicationStatus = shouldShowMarketplaceRolesNav(session.user, capabilities);
+  const pendingPartner = capabilities.find(
+    (c) =>
+      c.status === "PENDING" &&
+      (c.capability === PlatformCapability.SELLER ||
+        c.capability === PlatformCapability.SCRIPT_WRITER ||
+        c.capability === PlatformCapability.VOICE_ARTIST),
+  );
+
+  const quickLinks = showApplicationStatus
+    ? [
+        ...BASE_QUICK_LINKS,
+        {
+          href: ACCOUNT_APPLICATION_STATUS_PATH,
+          icon: ClipboardList,
+          title: ACCOUNT_APPLICATION_STATUS_NAV_LABEL,
+          detail: "Seller, writer, or voice artist review",
+        },
+      ]
+    : [...BASE_QUICK_LINKS];
 
   return (
   <>
@@ -54,8 +74,18 @@ export default async function AccountOverviewPage() {
         }
       />
 
+      {pendingPartner && showApplicationStatus ? (
+        <p className="mb-4 text-sm text-[var(--text-secondary)]">
+          {CAPABILITY_LABELS[pendingPartner.capability]} application is pending —{" "}
+          <Link href={ACCOUNT_APPLICATION_STATUS_PATH} className="font-medium text-[var(--accent-tech-ink)] hover:underline">
+            View status
+          </Link>
+          .
+        </p>
+      ) : null}
+
       <div className="grid gap-3 sm:grid-cols-2">
-        {QUICK_LINKS.map((item) => (
+        {quickLinks.map((item) => (
           <Link
             key={item.href}
             href={item.href}

@@ -59,10 +59,11 @@ export class RazorpayPaymentProvider implements PaymentProvider {
     keySecret?: string;
     webhookSecret?: string;
   }) {
-    this.keyId = config?.keyId ?? process.env.RAZORPAY_KEY_ID ?? "";
-    this.keySecret = config?.keySecret ?? process.env.RAZORPAY_KEY_SECRET ?? "";
-    this.webhookSecret =
-      config?.webhookSecret ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? "";
+    this.keyId = (config?.keyId ?? process.env.RAZORPAY_KEY_ID ?? "").trim();
+    this.keySecret = (config?.keySecret ?? process.env.RAZORPAY_KEY_SECRET ?? "").trim();
+    this.webhookSecret = (
+      config?.webhookSecret ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? ""
+    ).trim();
   }
 
   private assertConfigured() {

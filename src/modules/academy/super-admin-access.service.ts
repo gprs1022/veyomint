@@ -10,40 +10,6 @@ import { recordAdminAudit } from "@/modules/admin/admin.service";
 import type { z } from "zod";
 import type { patchUserAccessSchema } from "@/modules/academy/academy.schema";
 
-export async function searchUsersForSuperAdmin(emailQuery: string) {
-  const q = emailQuery.trim().toLowerCase();
-  if (q.length < 3) {
-    throw new ValidationError("Enter at least 3 characters of the email to search.");
-  }
-
-  return prisma.user.findMany({
-    where: { email: { contains: q } },
-    orderBy: { email: "asc" },
-    take: 50,
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      customerRole: true,
-      staffAcademyId: true,
-      isActive: true,
-      emailVerifiedAt: true,
-      updatedAt: true,
-      staffAcademy: { select: { id: true, name: true, slug: true } },
-      capabilities: {
-        select: { capability: true, status: true, rejectionReason: true },
-        take: 10,
-      },
-      roleApplications: {
-        where: { status: "SUBMITTED" },
-        select: { id: true, capability: true, status: true, createdAt: true },
-        take: 5,
-      },
-    },
-  });
-}
-
 export async function patchUserAccessBySuperAdmin(
   actorId: string,
   targetUserId: string,

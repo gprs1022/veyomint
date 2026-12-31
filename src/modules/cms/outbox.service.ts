@@ -100,6 +100,17 @@ async function dispatchOutboxJob(jobType: string, payload: Prisma.JsonValue): Pr
         return;
       }
     }
+    if (process.env.NODE_ENV === "development" && jobType === "SEND_PASSWORD_RESET") {
+      const resetToken = String(data.resetToken ?? "");
+      if (resetToken) {
+        const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+        logger.info(
+          { jobType, email: data.email, resetUrl },
+          "RESEND_API_KEY not set; password reset link logged in development mode",
+        );
+        return;
+      }
+    }
     logger.info({ jobType }, "RESEND_API_KEY not set; outbox job acknowledged in log-only mode");
     return;
   }
@@ -266,26 +277,57 @@ async function executeClaimedOutboxJob(
   }
 }
 
-/**
- * Best-effort immediate dispatch for newly created auth/notification outbox jobs.
- * Never throws so database transactions remain decoupled from transient email outages.
- */
-export async function tryDispatchOutboxJobNow(jobId: string): Promise<void> {
-  try {
-    const claimed = await prisma.$transaction(async (tx) => {
-      const rows = await tx.$queryRaw<ClaimedOutboxRow[]>`
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function claimPendingOutboxJob(jobId: string): Promise<ClaimedOutboxRow | null> {
+  const rows = await prisma.$transaction(async (tx) => {
+    return tx.$queryRaw<ClaimedOutboxRow[]>`
         UPDATE outbox_jobs
         SET status = 'PROCESSING'::outbox_status,
             attempts = attempts + 1
         WHERE id = ${jobId}::uuid
           AND status = 'PENDING'::outbox_status
+          AND next_run_at <= NOW()
         RETURNING id, job_type, payload, attempts, max_attempts
       `;
-      return rows[0] ?? null;
-    });
+  });
+  return rows[0] ?? null;
+}
 
-    if (claimed) {
-      await executeClaimedOutboxJob(claimed);
+/**
+ * Best-effort immediate dispatch for newly created auth/notification outbox jobs.
+ * Never throws so database transactions remain decoupled from transient email outages.
+ */
+export async function tryDispatchOutboxJobNow(jobId: string): Promise<void> {
+  const inlineRounds = 3;
+  try {
+    for (let round = 0; round < inlineRounds; round += 1) {
+      if (round > 0) {
+        await prisma.outboxJob.updateMany({
+          where: { id: jobId, status: OutboxStatus.PENDING },
+          data: { nextRunAt: new Date() },
+        });
+        await delay(1000);
+      }
+
+      const claimed = await claimPendingOutboxJob(jobId);
+      if (!claimed) {
+        const row = await prisma.outboxJob.findUnique({
+          where: { id: jobId },
+          select: { status: true },
+        });
+        if (row?.status === OutboxStatus.DONE || row?.status === OutboxStatus.DEAD) {
+          return;
+        }
+        continue;
+      }
+
+      const outcome = await executeClaimedOutboxJob(claimed);
+      if (outcome === "succeeded" || outcome === "dead") {
+        return;
+      }
     }
   } catch (err) {
     logger.error({ err, jobId }, "Unable to trigger immediate outbox dispatch");

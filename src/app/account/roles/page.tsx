@@ -1,20 +1,17 @@
 import { requireUser } from "@/lib/auth/guards";
-import { ManageRolesClient } from "@/components/account/ManageRolesClient";
+import { shouldShowMarketplaceRolesNav } from "@/modules/account/account-marketplace-visibility";
+import { ACCOUNT_APPLICATION_STATUS_PATH } from "@/modules/account/account-hub.copy";
 import { listUserCapabilities } from "@/modules/account/capabilities.repo";
+import { redirect } from "next/navigation";
 
-export default async function AccountRolesPage() {
+/** Legacy route — buyer-only users go to overview; others canonicalize to application status. */
+export default async function AccountMarketplaceRolesRedirectPage() {
   const session = await requireUser();
   const capabilities = await listUserCapabilities(session.user.id);
 
-  return (
-    <>
-      <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Manage roles</h1>
-      <p className="mt-1 text-sm text-[var(--text-muted)]">
-        Buyer is active by default. Marketplace roles require admin approval.
-      </p>
-      <div className="mt-8">
-        <ManageRolesClient userRole={session.user.role} capabilities={capabilities} />
-      </div>
-    </>
-  );
+  if (!shouldShowMarketplaceRolesNav(session.user, capabilities)) {
+    redirect("/account");
+  }
+
+  redirect(ACCOUNT_APPLICATION_STATUS_PATH);
 }

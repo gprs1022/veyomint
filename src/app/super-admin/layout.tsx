@@ -36,6 +36,7 @@ export default async function SuperAdminLayout({
       nav={
         <>
           <AdminNavLink href="/super-admin" label="Platform & Academies" icon="building" end />
+          <AdminNavLink href="/super-admin/users" label="User management" icon="users" />
           <AdminNavLink href="/academy-admin" label="Academy Workspace" icon="graduation" iconClassName="text-[var(--accent-creative-ink)]" />
           <AdminNavLink href="/admin/cms" label="Website & Team CMS" icon="file" />
           <AdminNavLink href="/super-admin/seo" label="SEO & Local Search" icon="globe" />

@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import { getNameInitials } from "@/modules/cms/cms.types";
+import {
+  ACCOUNT_APPLICATION_STATUS_NAV_LABEL,
+  ACCOUNT_APPLICATION_STATUS_PATH,
+} from "@/modules/account/account-hub.copy";
+import { shouldShowMarketplaceRolesNav } from "@/modules/account/account-marketplace-visibility";
 import { CAPABILITY_LABELS } from "@/modules/account/capabilities.schema";
 import { PlatformCapability, type CapabilityStatus } from "@prisma/client";
 
@@ -111,7 +116,17 @@ export function AccountMenu({
   links.push({ href: "/account/orders", label: "Orders & purchase history" });
   links.push({ href: "/account/downloads", label: "Downloads" });
   links.push({ href: "/account/inquiries", label: "Projects & inquiries" });
-  links.push({ href: "/account/roles", label: "Manage roles" });
+  if (
+    shouldShowMarketplaceRolesNav(
+      { role: user.role },
+      user.capabilities ?? [],
+    )
+  ) {
+    links.push({
+      href: ACCOUNT_APPLICATION_STATUS_PATH,
+      label: ACCOUNT_APPLICATION_STATUS_NAV_LABEL,
+    });
+  }
   links.push({ href: "/account/settings", label: "Account settings" });
   links.push({ href: "/support", label: "Help & support" });
 

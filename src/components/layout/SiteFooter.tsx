@@ -13,6 +13,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Technology Studio", href: "/services/technology" },
       { label: "Creator Studio", href: "/services/creative" },
       { label: "Creative Store", href: "/store" },
+      { label: "Work with Veyomint", href: "/store/creators/apply" },
       { label: "Portfolio", href: "/portfolio" },
       { label: "Service Regions", href: "/locations" },
     ],
