@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 
 interface CourseItem {
   id: string;
@@ -14,6 +15,9 @@ interface CourseItem {
   durationLabel: string;
   scheduleSummary: string;
   instructorName: string;
+  thumbnailUrl: string;
+  maxSeats: number | null;
+  sortOrder: number;
   isEnrollmentOpen: boolean;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   communityLink: {
@@ -33,6 +37,8 @@ interface ClassItem {
   meetingUrl: string | null;
   passcode: string | null;
   recordingUrl: string | null;
+  resourcesUrl: string | null;
+  isPublished: boolean;
   status: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED";
   course: { title: string };
   batch: { name: string; code: string } | null;
@@ -57,6 +63,49 @@ interface EnrollmentItem {
 const INPUT_CLASS =
   "mt-1 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]";
 
+const DEFAULT_INSTRUCTOR = "Pradeep Singh";
+
+function toDatetimeLocalValue(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function courseToPayload(course: CourseItem) {
+  return {
+    slug: course.slug,
+    title: course.title,
+    subtitle: course.subtitle,
+    descriptionMd: course.descriptionMd,
+    thumbnailUrl: course.thumbnailUrl,
+    priceMinor: course.priceMinor,
+    currency: course.currency,
+    durationLabel: course.durationLabel,
+    scheduleSummary: course.scheduleSummary,
+    instructorName: course.instructorName,
+    maxSeats: course.maxSeats,
+    sortOrder: course.sortOrder,
+    isEnrollmentOpen: course.isEnrollmentOpen,
+    status: course.status,
+  };
+}
+
+function classToPayload(cls: ClassItem) {
+  return {
+    courseId: cls.courseId,
+    title: cls.title,
+    startsAt: cls.startsAt,
+    durationMinutes: cls.durationMinutes,
+    platform: cls.platform,
+    meetingUrl: cls.meetingUrl,
+    passcode: cls.passcode,
+    recordingUrl: cls.recordingUrl,
+    resourcesUrl: cls.resourcesUrl,
+    isPublished: cls.isPublished,
+    status: cls.status,
+  };
+}
+
 export function AdminAcademyClient({
   courses,
   classes,
@@ -74,8 +123,18 @@ export function AdminAcademyClient({
   const [courseSlug, setCourseSlug] = useState("");
   const [courseTitle, setCourseTitle] = useState("");
   const [courseSubtitle, setCourseSubtitle] = useState("");
+  const [courseDescriptionMd, setCourseDescriptionMd] = useState("");
   const [coursePriceInr, setCoursePriceInr] = useState("2999");
   const [courseSchedule, setCourseSchedule] = useState("Mon, Wed, Fri • 8:00 PM IST");
+  const [courseDurationLabel, setCourseDurationLabel] = useState("8 Weeks • Live + Recorded");
+  const [courseInstructor, setCourseInstructor] = useState(DEFAULT_INSTRUCTOR);
+  const [courseCategory, setCourseCategory] = useState("animation");
+  const [courseLevel, setCourseLevel] = useState("Beginner to Intermediate");
+  const [courseThumbnailUrl, setCourseThumbnailUrl] = useState("/banner.png");
+  const [coursePublishOnCreate, setCoursePublishOnCreate] = useState(false);
+  const [courseOpenEnrollOnCreate, setCourseOpenEnrollOnCreate] = useState(false);
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
+  const [courseEditDraft, setCourseEditDraft] = useState<CourseItem | null>(null);
 
   // Community link state
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id ?? "");
@@ -88,25 +147,61 @@ export function AdminAcademyClient({
   // Class session state
   const [classTitle, setClassTitle] = useState("");
   const [classStart, setClassStart] = useState("");
+  const [classDuration, setClassDuration] = useState("60");
+  const [classPlatform, setClassPlatform] = useState<ClassItem["platform"]>("GOOGLE_MEET");
   const [meetingUrl, setMeetingUrl] = useState("");
   const [passcode, setPasscode] = useState("");
+  const [classRecordingUrl, setClassRecordingUrl] = useState("");
+  const [classResourcesUrl, setClassResourcesUrl] = useState("");
+  const [classPublished, setClassPublished] = useState(true);
+  const [editingClassId, setEditingClassId] = useState<string | null>(null);
+  const [classEditDraft, setClassEditDraft] = useState<ClassItem | null>(null);
 
   // Manual enrollment state
   const [studentEmail, setStudentEmail] = useState("");
   const [enrollAction, setEnrollAction] = useState<"GRANT" | "REVOKE">("GRANT");
   const [enrollReason, setEnrollReason] = useState("");
 
-  async function runAction(fn: () => Promise<Response>, successMsg: string) {
+  function resetCreateCourseForm() {
+    setCourseSlug("");
+    setCourseTitle("");
+    setCourseSubtitle("");
+    setCourseDescriptionMd("");
+    setCoursePriceInr("2999");
+    setCourseSchedule("Mon, Wed, Fri • 8:00 PM IST");
+    setCourseDurationLabel("8 Weeks • Live + Recorded");
+    setCourseInstructor(DEFAULT_INSTRUCTOR);
+    setCourseCategory("animation");
+    setCourseLevel("Beginner to Intermediate");
+    setCourseThumbnailUrl("/banner.png");
+    setCoursePublishOnCreate(false);
+    setCourseOpenEnrollOnCreate(false);
+  }
+
+  async function runAction(
+    fn: () => Promise<Response>,
+    successMsg: string,
+    onSuccess?: () => void,
+  ) {
     setFeedback(null);
     setError(null);
     try {
       const res = await fn();
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setError(json?.error?.message ?? "Operation failed.");
+        const details = Array.isArray(json?.error?.details)
+          ? json.error.details
+              .map((d: { path?: string; message?: string }) =>
+                d.path ? `${d.path}: ${d.message}` : d.message,
+              )
+              .filter(Boolean)
+              .join(" · ")
+          : "";
+        setError(details || json?.error?.message || "Operation failed.");
         return;
       }
       setFeedback(successMsg);
+      onSuccess?.();
       router.refresh();
     } catch {
       setError("Network error while updating Academy.");
@@ -159,41 +254,44 @@ export function AdminAcademyClient({
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!course.isEnrollmentOpen && course.status === "PUBLISHED" && missingLinks) {
-                        setError(
-                          `Add at least one live WhatsApp or Telegram invite link for "${course.title}" before opening enrollment.`,
-                        );
-                        return;
-                      }
-                      runAction(
-                        () =>
-                          fetch(`/api/admin/academy/courses/${course.id}`, {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              slug: course.slug,
-                              title: course.title,
-                              subtitle: course.subtitle,
-                              descriptionMd: course.descriptionMd,
-                              priceMinor: course.priceMinor,
-                              currency: course.currency,
-                              durationLabel: course.durationLabel,
-                              scheduleSummary: course.scheduleSummary,
-                              instructorName: course.instructorName,
-                              isEnrollmentOpen: !course.isEnrollmentOpen,
-                              status: course.status,
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCourseId(course.id);
+                        setCourseEditDraft({ ...course });
+                      }}
+                      className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!course.isEnrollmentOpen && course.status === "PUBLISHED" && missingLinks) {
+                          setError(
+                            `Add at least one live WhatsApp or Telegram invite link for "${course.title}" before opening enrollment.`,
+                          );
+                          return;
+                        }
+                        runAction(
+                          () =>
+                            fetch(`/api/admin/academy/courses/${course.id}`, {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                ...courseToPayload(course),
+                                isEnrollmentOpen: !course.isEnrollmentOpen,
+                              }),
                             }),
-                          }),
-                        `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
-                      );
-                    }}
-                    className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
-                  >
-                    {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
-                  </button>
+                          `Enrollment ${!course.isEnrollmentOpen ? "opened" : "closed"} for ${course.title}.`,
+                        );
+                      }}
+                      className="rounded-lg border border-[var(--border-medium)] px-3 py-1.5 font-medium hover:bg-white/5"
+                    >
+                      {course.isEnrollmentOpen ? "Close Enrollment" : "Open Enrollment"}
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -201,12 +299,222 @@ export function AdminAcademyClient({
         </section>
       )}
 
+      {editingCourseId && courseEditDraft ? (
+        <section className="rounded-2xl border border-[var(--border-tech)] bg-[var(--accent-tech-bg)]/30 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">Edit course</h2>
+            <button
+              type="button"
+              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              onClick={() => {
+                setEditingCourseId(null);
+                setCourseEditDraft(null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+          <form
+            className="mt-4 grid gap-3 sm:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              runAction(
+                () =>
+                  fetch(`/api/admin/academy/courses/${editingCourseId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(courseToPayload(courseEditDraft)),
+                  }),
+                `Saved changes to "${courseEditDraft.title}".`,
+              );
+            }}
+          >
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Slug</label>
+              <input
+                required
+                value={courseEditDraft.slug}
+                onChange={(e) =>
+                  setCourseEditDraft((p) => (p ? { ...p, slug: e.target.value } : p))
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Status</label>
+              <select
+                value={courseEditDraft.status}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, status: e.target.value as CourseItem["status"] } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              >
+                <option value="DRAFT">DRAFT</option>
+                <option value="PUBLISHED">PUBLISHED</option>
+                <option value="ARCHIVED">ARCHIVED</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs text-[var(--text-secondary)]">Title</label>
+              <input
+                required
+                value={courseEditDraft.title}
+                onChange={(e) =>
+                  setCourseEditDraft((p) => (p ? { ...p, title: e.target.value } : p))
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs text-[var(--text-secondary)]">Subtitle</label>
+              <input
+                required
+                value={courseEditDraft.subtitle}
+                onChange={(e) =>
+                  setCourseEditDraft((p) => (p ? { ...p, subtitle: e.target.value } : p))
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs text-[var(--text-secondary)]">Description (Markdown)</label>
+              <textarea
+                required
+                rows={4}
+                value={courseEditDraft.descriptionMd}
+                onChange={(e) =>
+                  setCourseEditDraft((p) => (p ? { ...p, descriptionMd: e.target.value } : p))
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <AdminImageUrlField
+                id="academy-edit-course-thumbnail"
+                label="Course thumbnail"
+                folder="courses"
+                value={courseEditDraft.thumbnailUrl}
+                onChange={(thumbnailUrl) =>
+                  setCourseEditDraft((p) => (p ? { ...p, thumbnailUrl } : p))
+                }
+                compactPreview
+                onUploadMessage={setFeedback}
+                onUploadError={setError}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Duration label</label>
+              <input
+                required
+                value={courseEditDraft.durationLabel}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, durationLabel: e.target.value } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Schedule summary</label>
+              <input
+                required
+                value={courseEditDraft.scheduleSummary}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, scheduleSummary: e.target.value } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Price (INR)</label>
+              <input
+                type="number"
+                min={0}
+                required
+                value={(courseEditDraft.priceMinor / 100).toString()}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, priceMinor: Math.round(Number(e.target.value) * 100) } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Max seats (optional)</label>
+              <input
+                type="number"
+                min={1}
+                value={courseEditDraft.maxSeats ?? ""}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p
+                      ? {
+                          ...p,
+                          maxSeats: e.target.value.trim() ? Number(e.target.value) : null,
+                        }
+                      : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Instructor</label>
+              <input
+                required
+                value={courseEditDraft.instructorName}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, instructorName: e.target.value } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[var(--text-secondary)]">Sort order</label>
+              <input
+                type="number"
+                min={0}
+                value={courseEditDraft.sortOrder}
+                onChange={(e) =>
+                  setCourseEditDraft((p) =>
+                    p ? { ...p, sortOrder: Number(e.target.value) } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+            </div>
+            <button
+              type="submit"
+              className="sm:col-span-2 rounded-lg bg-[var(--accent-creative)] px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
+            >
+              Save course
+            </button>
+          </form>
+        </section>
+      ) : null}
+
       {/* 1. Create Course */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
         <h2 className="text-lg font-bold">Create New Animation Course</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const descriptionMd =
+              courseDescriptionMd.trim().length >= 10
+                ? courseDescriptionMd.trim()
+                : courseSubtitle.trim();
+            if (descriptionMd.length < 10) {
+              setError("Description must be at least 10 characters (use description field or longer subtitle).");
+              return;
+            }
             runAction(
               () =>
                 fetch("/api/admin/academy/courses", {
@@ -216,17 +524,23 @@ export function AdminAcademyClient({
                     slug: courseSlug,
                     title: courseTitle,
                     subtitle: courseSubtitle,
-                    descriptionMd: courseSubtitle,
+                    descriptionMd,
+                    category: courseCategory.trim(),
+                    level: courseLevel.trim(),
+                    thumbnailUrl: courseThumbnailUrl.trim() || "/banner.png",
                     priceMinor: Math.round(Number(coursePriceInr) * 100),
                     currency: "INR",
-                    durationLabel: "8 Weeks • Live + Recorded",
+                    durationLabel: courseDurationLabel,
                     scheduleSummary: courseSchedule,
-                    instructorName: "Sandeep Singh (ToonAcharya)",
-                    isEnrollmentOpen: true,
-                    status: "PUBLISHED",
+                    instructorName: courseInstructor.trim() || DEFAULT_INSTRUCTOR,
+                    isEnrollmentOpen: courseOpenEnrollOnCreate,
+                    status: coursePublishOnCreate ? "PUBLISHED" : "DRAFT",
                   }),
                 }),
-              "Course published to Veyomint Academy.",
+              coursePublishOnCreate
+                ? "Course created and published."
+                : "Course saved as draft.",
+              resetCreateCourseForm,
             );
           }}
           className="mt-4 grid gap-3 sm:grid-cols-2"
@@ -273,6 +587,81 @@ export function AdminAcademyClient({
               className={INPUT_CLASS}
             />
           </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="academy-new-course-description" className="text-xs text-[var(--text-secondary)]">
+              Description (Markdown, min 10 chars)
+            </label>
+            <textarea
+              id="academy-new-course-description"
+              rows={3}
+              value={courseDescriptionMd}
+              onChange={(e) => setCourseDescriptionMd(e.target.value)}
+              placeholder="Full course overview for the public page"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <AdminImageUrlField
+              id="academy-new-course-thumbnail"
+              label="Course thumbnail"
+              folder="courses"
+              value={courseThumbnailUrl}
+              onChange={setCourseThumbnailUrl}
+              compactPreview
+              onUploadMessage={setFeedback}
+              onUploadError={setError}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-category" className="text-xs text-[var(--text-secondary)]">
+              Category
+            </label>
+            <input
+              id="academy-new-course-category"
+              required
+              value={courseCategory}
+              onChange={(e) => setCourseCategory(e.target.value)}
+              placeholder="animation"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-level" className="text-xs text-[var(--text-secondary)]">
+              Level
+            </label>
+            <input
+              id="academy-new-course-level"
+              required
+              value={courseLevel}
+              onChange={(e) => setCourseLevel(e.target.value)}
+              placeholder="Beginner to Intermediate"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-instructor" className="text-xs text-[var(--text-secondary)]">
+              Instructor
+            </label>
+            <input
+              id="academy-new-course-instructor"
+              required
+              value={courseInstructor}
+              onChange={(e) => setCourseInstructor(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-duration" className="text-xs text-[var(--text-secondary)]">
+              Duration label
+            </label>
+            <input
+              id="academy-new-course-duration"
+              required
+              value={courseDurationLabel}
+              onChange={(e) => setCourseDurationLabel(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
           <div>
             <label htmlFor="academy-new-course-price-inr" className="text-xs text-[var(--text-secondary)]">
               Price (INR)
@@ -301,11 +690,27 @@ export function AdminAcademyClient({
               className={INPUT_CLASS}
             />
           </div>
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={coursePublishOnCreate}
+              onChange={(e) => setCoursePublishOnCreate(e.target.checked)}
+            />
+            Publish immediately (else DRAFT)
+          </label>
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={courseOpenEnrollOnCreate}
+              onChange={(e) => setCourseOpenEnrollOnCreate(e.target.checked)}
+            />
+            Open enrollment on create
+          </label>
           <button
             type="submit"
             className="sm:col-span-2 rounded-lg bg-[var(--accent-creative)] px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
           >
-            Publish Course
+            Create course
           </button>
         </form>
       </section>
@@ -427,11 +832,13 @@ export function AdminAcademyClient({
                       courseId: selectedCourseId,
                       title: classTitle,
                       startsAt: classStart,
-                      durationMinutes: 60,
-                      platform: "GOOGLE_MEET",
+                      durationMinutes: Number(classDuration) || 60,
+                      platform: classPlatform,
                       meetingUrl: meetingUrl || null,
                       passcode: passcode || null,
-                      isPublished: true,
+                      recordingUrl: classRecordingUrl.trim() || null,
+                      resourcesUrl: classResourcesUrl.trim() || null,
+                      isPublished: classPublished,
                       status: "SCHEDULED",
                     }),
                   }),
@@ -494,6 +901,70 @@ export function AdminAcademyClient({
                 className={INPUT_CLASS}
               />
             </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="academy-class-platform" className="text-xs text-[var(--text-secondary)]">
+                  Platform
+                </label>
+                <select
+                  id="academy-class-platform"
+                  value={classPlatform}
+                  onChange={(e) => setClassPlatform(e.target.value as ClassItem["platform"])}
+                  className={INPUT_CLASS}
+                >
+                  <option value="GOOGLE_MEET">Google Meet</option>
+                  <option value="ZOOM">Zoom</option>
+                  <option value="YOUTUBE_UNLISTED">YouTube (unlisted)</option>
+                  <option value="CUSTOM">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="academy-class-duration" className="text-xs text-[var(--text-secondary)]">
+                  Duration (minutes)
+                </label>
+                <input
+                  id="academy-class-duration"
+                  type="number"
+                  min={5}
+                  max={600}
+                  value={classDuration}
+                  onChange={(e) => setClassDuration(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="academy-class-recording" className="text-xs text-[var(--text-secondary)]">
+                Recording URL (optional)
+              </label>
+              <input
+                id="academy-class-recording"
+                type="url"
+                value={classRecordingUrl}
+                onChange={(e) => setClassRecordingUrl(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor="academy-class-resources" className="text-xs text-[var(--text-secondary)]">
+                Resources URL (optional)
+              </label>
+              <input
+                id="academy-class-resources"
+                type="url"
+                value={classResourcesUrl}
+                onChange={(e) => setClassResourcesUrl(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={classPublished}
+                onChange={(e) => setClassPublished(e.target.checked)}
+              />
+              Visible to enrolled students
+            </label>
             <button
               type="submit"
               className="w-full rounded-lg bg-[var(--accent-creative)] px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)]"
@@ -519,6 +990,16 @@ export function AdminAcademyClient({
                     <span className="text-[var(--text-muted)]">{cls.status}</span>
                     <button
                       type="button"
+                      onClick={() => {
+                        setEditingClassId(cls.id);
+                        setClassEditDraft({ ...cls });
+                      }}
+                      className="rounded border border-[var(--border-medium)] px-2 py-0.5 text-[11px]"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
                       onClick={() =>
                         runAction(
                           () =>
@@ -537,6 +1018,111 @@ export function AdminAcademyClient({
               ))}
             </div>
           )}
+
+          {editingClassId && classEditDraft ? (
+            <form
+              className="mt-5 space-y-3 rounded-xl border border-[var(--border-tech)] bg-[var(--accent-tech-bg)]/20 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                runAction(
+                  () =>
+                    fetch(`/api/admin/academy/classes/${editingClassId}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(classToPayload(classEditDraft)),
+                    }),
+                  `Updated session "${classEditDraft.title}".`,
+                );
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold">Edit class session</p>
+                <button
+                  type="button"
+                  className="text-[11px] text-[var(--text-muted)]"
+                  onClick={() => {
+                    setEditingClassId(null);
+                    setClassEditDraft(null);
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+              <input
+                required
+                value={classEditDraft.title}
+                onChange={(e) =>
+                  setClassEditDraft((p) => (p ? { ...p, title: e.target.value } : p))
+                }
+                className={INPUT_CLASS}
+                placeholder="Session title"
+              />
+              <input
+                type="datetime-local"
+                required
+                value={toDatetimeLocalValue(classEditDraft.startsAt)}
+                onChange={(e) =>
+                  setClassEditDraft((p) =>
+                    p ? { ...p, startsAt: new Date(e.target.value).toISOString() } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              />
+              <input
+                type="url"
+                value={classEditDraft.meetingUrl ?? ""}
+                onChange={(e) =>
+                  setClassEditDraft((p) =>
+                    p ? { ...p, meetingUrl: e.target.value || null } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+                placeholder="Meeting URL"
+              />
+              <input
+                type="url"
+                value={classEditDraft.recordingUrl ?? ""}
+                onChange={(e) =>
+                  setClassEditDraft((p) =>
+                    p ? { ...p, recordingUrl: e.target.value || null } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+                placeholder="Recording URL"
+              />
+              <input
+                type="url"
+                value={classEditDraft.resourcesUrl ?? ""}
+                onChange={(e) =>
+                  setClassEditDraft((p) =>
+                    p ? { ...p, resourcesUrl: e.target.value || null } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+                placeholder="Resources URL"
+              />
+              <select
+                value={classEditDraft.status}
+                onChange={(e) =>
+                  setClassEditDraft((p) =>
+                    p ? { ...p, status: e.target.value as ClassItem["status"] } : p,
+                  )
+                }
+                className={INPUT_CLASS}
+              >
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="LIVE">LIVE</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+              <button
+                type="submit"
+                className="w-full rounded-lg bg-[var(--accent-creative)] py-2 text-xs font-semibold text-[var(--text-inverse)]"
+              >
+                Save session
+              </button>
+            </form>
+          ) : null}
         </section>
       </div>
 

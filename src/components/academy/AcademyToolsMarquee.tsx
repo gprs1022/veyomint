@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { useCallback, useState } from "react";
 import {
   ACADEMY_TOOLS_PLANNED,
@@ -113,9 +114,10 @@ export function AcademyToolsMarquee({ attached = false }: Props) {
           className="border-t-0 py-0"
         >
           <figure className="relative mt-8 aspect-[21/9] max-h-48 w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:max-h-56">
-            <Image
+            <OptimizedImage
               src={ACADEMY_VISUALS.toolsDesk}
               alt=""
+              imageType="background"
               fill
               sizes="(max-width: 1280px) 100vw, 1152px"
               className="object-cover object-center"

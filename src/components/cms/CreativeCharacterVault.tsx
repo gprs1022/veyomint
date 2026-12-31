@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { X, ZoomIn } from "lucide-react";
 
 export interface CharacterSheetItem {
@@ -71,9 +71,10 @@ export function CreativeCharacterVault({
             className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-medium)]"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-canvas)]">
-              <Image
+              <OptimizedImage
                 src={sheet.imageUrl}
                 alt={sheet.name}
+                imageType="portfolio"
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-contain p-2 transition duration-300 group-hover:scale-[1.03]"
@@ -129,9 +130,10 @@ export function CreativeCharacterVault({
             </div>
 
             <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-              <Image
+              <OptimizedImage
                 src={selected.imageUrl}
                 alt={selected.name}
+                imageType="portfolio"
                 fill
                 sizes="(max-width: 768px) 100vw, 768px"
                 className="object-contain p-3"

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { TechnologyRoboticBackdrop } from "@/components/services/TechnologyRoboticBackdrop";
 import { TechnologyPageSection } from "@/components/services/TechnologyPageSection";
@@ -51,7 +51,7 @@ export function AcademyFeaturedCourses({ courses }: { courses: CatalogCourse[] }
                   <li key={course.slug} className="min-h-0">
                     <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] backdrop-blur-sm">
                       <div className="relative aspect-[16/10] w-full shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-                        <Image src={cover} alt="" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+                        <OptimizedImage src={cover} alt="" imageType="course-thumbnail" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
                       </div>
                       <div className="flex flex-1 flex-col p-6 sm:p-8">
                         <p className="font-[var(--font-jetbrains-mono)] text-[10px] tracking-wider text-[var(--accent-creative-ink)] uppercase">

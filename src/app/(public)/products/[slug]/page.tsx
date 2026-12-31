@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, ExternalLink, LifeBuoy, ShieldCheck } from "lucide-react";
@@ -65,9 +65,10 @@ export default async function ProductDetailPage({
       />
       <div className="flex flex-col justify-between gap-6 border-b border-[var(--border-subtle)] pb-8 md:flex-row md:items-center">
         <div className="flex items-start gap-5">
-          <Image
+          <OptimizedImage
             src={product.iconUrl}
             alt={product.name}
+            imageType="product-thumbnail"
             width={80}
             height={80}
             className="h-20 w-20 shrink-0 rounded-2xl object-cover"
@@ -144,9 +145,10 @@ export default async function ProductDetailPage({
                     key={shot}
                     className="relative aspect-[9/16] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                   >
-                    <Image
+                    <OptimizedImage
                       src={shot}
                       alt={`${product.name} screenshot ${idx + 1}`}
+                      imageType="product-thumbnail"
                       fill
                       sizes="(max-width: 768px) 50vw, 240px"
                       className="object-contain bg-[var(--bg-canvas)] p-1"

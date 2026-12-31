@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import type { ReactNode } from "react";
 
 type Intensity = "subtle" | "medium" | "strong";
@@ -38,9 +38,10 @@ export function TechnologyRoboticBackdrop({
 
   return (
     <div className={`tech-robotic-backdrop relative isolate overflow-hidden ${className}`}>
-      <Image
+      <OptimizedImage
         src={imageSrc}
         alt=""
+        imageType="background"
         fill
         sizes="100vw"
         className="tech-robotic-backdrop__photo object-cover"

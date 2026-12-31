@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle, Send, Video } from "lucide-react";
@@ -13,7 +13,10 @@ import {
   getAcademyCourseMarketing,
   resolveAcademyCourseThumbnail,
 } from "@/modules/academy/academy-course.marketing";
-import { resolveCourseInstructorName } from "@/modules/academy/academy.instructor";
+import {
+  isAnimationLeadInstructor,
+  resolveCourseInstructorName,
+} from "@/modules/academy/academy.instructor";
 import { resolveCourseListPriceMinor } from "@/modules/academy/academy-pricing";
 import { AcademyCourseInstructorCard } from "@/components/academy/AcademyCourseInstructorCard";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -163,7 +166,7 @@ export default async function CourseDetailPage({
           </header>
 
           <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-            <Image src={coverSrc} alt="" fill priority sizes="(max-width: 1024px) 100vw, 760px" className="object-cover" />
+            <OptimizedImage src={coverSrc} alt="" imageType="course-thumbnail" fill priority sizes="(max-width: 1024px) 100vw, 760px" className="object-cover" />
           </div>
 
           {marketing ? (
@@ -222,7 +225,7 @@ export default async function CourseDetailPage({
             <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
               Instructor &amp; class experience
             </h2>
-            {course.category === "animation" ? (
+            {course.category === "animation" && isAnimationLeadInstructor(course.instructorName) ? (
               <AcademyCourseInstructorCard note={marketing?.instructorNote} />
             ) : (
               <p className="mt-3 text-sm text-[var(--text-secondary)]">

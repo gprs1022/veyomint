@@ -1,4 +1,7 @@
 import { VEYOMINT_CONTACT_EMAIL } from "@/lib/contact-email";
+import type { AdminMediaFolderKey } from "@/lib/admin-media-folders";
+
+/** Team members are edited via `TeamProfileManager` on the CMS Team tab (not this registry). */
 
 export type CmsFieldKind =
   | "text"
@@ -7,7 +10,8 @@ export type CmsFieldKind =
   | "checkbox"
   | "select"
   | "list"
-  | "json";
+  | "json"
+  | "image";
 
 export interface CmsFieldConfig {
   key: string;
@@ -19,10 +23,12 @@ export interface CmsFieldConfig {
   defaultValue: unknown;
   nullableWhenEmpty?: boolean;
   fullWidth?: boolean;
+  /** Required when `kind` is `"image"`. */
+  uploadFolder?: AdminMediaFolderKey;
 }
 
 export interface CmsCollectionConfig {
-  id: "services" | "products" | "projects" | "blog" | "team" | "careers" | "faqs";
+  id: "services" | "products" | "projects" | "blog" | "careers" | "faqs";
   label: string;
   endpoint: string;
   titleKey: string;
@@ -109,12 +115,26 @@ export const CMS_COLLECTIONS: Record<CmsCollectionConfig["id"], CmsCollectionCon
       { key: "supportEmail", label: "Support Email", kind: "text", required: true, defaultValue: VEYOMINT_CONTACT_EMAIL },
       { key: "shortDescription", label: "Short Description", kind: "text", required: true, defaultValue: "", fullWidth: true },
       { key: "description", label: "Full Description", kind: "textarea", required: true, defaultValue: "", fullWidth: true },
-      { key: "iconUrl", label: "Icon Path / URL", kind: "text", required: true, defaultValue: "/logo.png" },
+      {
+        key: "iconUrl",
+        label: "Product Icon",
+        kind: "image",
+        uploadFolder: "products",
+        required: true,
+        defaultValue: "/logo.png",
+      },
       { key: "version", label: "Version", kind: "text", nullableWhenEmpty: true, defaultValue: "1.0.0" },
       { key: "playStoreUrl", label: "Google Play URL", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
       { key: "appStoreUrl", label: "App Store URL", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
       { key: "webAppUrl", label: "Web App URL", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
-      { key: "featureGraphic", label: "Feature Graphic Path", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
+      {
+        key: "featureGraphic",
+        label: "Feature Graphic",
+        kind: "image",
+        uploadFolder: "products",
+        nullableWhenEmpty: true,
+        defaultValue: "",
+      },
       { key: "platforms", label: "Platforms (comma-separated)", kind: "list", defaultValue: ["android"] },
       { key: "screenshots", label: "Screenshot Paths (one per line)", kind: "list", defaultValue: [], fullWidth: true },
       { key: "features", label: "Key Features (one per line)", kind: "list", defaultValue: [], fullWidth: true },
@@ -174,7 +194,14 @@ export const CMS_COLLECTIONS: Record<CmsCollectionConfig["id"], CmsCollectionCon
       { key: "year", label: "Year", kind: "text", required: true, defaultValue: "2026" },
       { key: "headline", label: "Headline", kind: "text", required: true, defaultValue: "", fullWidth: true },
       { key: "summary", label: "Summary", kind: "textarea", required: true, defaultValue: "", fullWidth: true },
-      { key: "coverImageUrl", label: "Cover Image Path / URL", kind: "text", required: true, defaultValue: "/banner.png" },
+      {
+        key: "coverImageUrl",
+        label: "Cover Image",
+        kind: "image",
+        uploadFolder: "portfolio",
+        required: true,
+        defaultValue: "/banner.png",
+      },
       { key: "publicUrl", label: "Live URL", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
       { key: "demoVideoUrl", label: "Demo Video URL", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
       { key: "platforms", label: "Platforms (comma-separated)", kind: "list", defaultValue: ["Web"] },
@@ -208,30 +235,17 @@ export const CMS_COLLECTIONS: Record<CmsCollectionConfig["id"], CmsCollectionCon
       },
       { key: "readingTimeMinutes", label: "Read Time (min)", kind: "number", defaultValue: 4 },
       { key: "tags", label: "Tags (comma-separated)", kind: "list", defaultValue: [] },
-      { key: "coverImageUrl", label: "Cover Image Path", kind: "text", nullableWhenEmpty: true, defaultValue: "" },
+      {
+        key: "coverImageUrl",
+        label: "Cover Image",
+        kind: "image",
+        uploadFolder: "blog",
+        nullableWhenEmpty: true,
+        defaultValue: "",
+      },
       { key: "excerpt", label: "Excerpt (min 10 chars)", kind: "text", required: true, defaultValue: "", fullWidth: true },
       { key: "contentMarkdown", label: "Markdown Content (min 20 chars)", kind: "textarea", required: true, defaultValue: "", fullWidth: true },
-      { key: "status", label: "Status", kind: "select", options: PUBLISH_STATUS_OPTIONS, defaultValue: "PUBLISHED" },
-    ],
-  },
-  team: {
-    id: "team",
-    label: "Team Members",
-    endpoint: "/api/admin/team",
-    titleKey: "name",
-    subtitleKey: "role",
-    statusKey: "status",
-    fields: [
-      { key: "slug", label: "Slug", kind: "text", required: true, defaultValue: "" },
-      { key: "name", label: "Full Name", kind: "text", required: true, defaultValue: "" },
-      { key: "role", label: "Role / Title", kind: "text", required: true, defaultValue: "" },
-      { key: "department", label: "Department", kind: "text", required: true, defaultValue: "Engineering & Creative" },
-      { key: "bio", label: "Bio", kind: "textarea", required: true, defaultValue: "", fullWidth: true },
-      { key: "avatarUrl", label: "Avatar Image Path", kind: "text", nullableWhenEmpty: true, defaultValue: "/images/profile.png" },
-      { key: "capabilities", label: "Capabilities (comma-separated)", kind: "list", defaultValue: [], fullWidth: true },
-      { key: "socialLinks", label: "Social Links JSON ([{\"label\",\"url\"}])", kind: "json", defaultValue: [], fullWidth: true },
-      { key: "sortOrder", label: "Sort Order", kind: "number", defaultValue: 0 },
-      { key: "status", label: "Status", kind: "select", options: PUBLISH_STATUS_OPTIONS, defaultValue: "PUBLISHED" },
+      { key: "status", label: "Status", kind: "select", options: PUBLISH_STATUS_OPTIONS, defaultValue: "DRAFT" },
     ],
   },
   careers: {

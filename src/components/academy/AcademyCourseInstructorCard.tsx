@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { ACADEMY_ANIMATION_INSTRUCTOR } from "@/modules/academy/academy.instructor";
@@ -8,7 +8,7 @@ export function AcademyCourseInstructorCard({ note }: { note?: string }) {
   return (
     <article className="mt-6 grid gap-6 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:grid-cols-[auto_1fr]">
       <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:mx-0">
-        <Image src={instructor.avatarSrc} alt="" fill sizes="96px" className="object-cover object-top" />
+        <OptimizedImage src={instructor.avatarSrc} alt="" imageType="team-profile" fill sizes="96px" className="object-cover object-top" />
       </div>
       <div className="min-w-0 text-center sm:text-left">
         <h3 className="text-lg font-semibold text-[var(--text-primary)]">{instructor.name}</h3>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { Award, MessagesSquare, Video } from "lucide-react";
 import { AUTH_VISUALS } from "@/modules/auth/auth.visuals";
 
@@ -27,9 +27,10 @@ export function AuthShell({
   return (
     <main className="mx-auto grid min-h-[calc(100dvh-73px)] max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-14">
       <aside className="relative hidden overflow-hidden rounded-[2rem] border border-[var(--border-subtle)] lg:block">
-        <Image
+        <OptimizedImage
           src={AUTH_VISUALS.academyAside}
           alt=""
+          imageType="background"
           fill
           priority
           sizes="640px"

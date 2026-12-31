@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { useEffect, useState } from "react";
 import { CREATIVE_STUDIO_VISUALS } from "@/modules/creative/creative-studio.visuals";
 
@@ -29,9 +29,10 @@ export function CreativeProcessVisual() {
           loading="lazy"
         />
       ) : (
-        <Image
+        <OptimizedImage
           src={CREATIVE_STUDIO_VISUALS.processPoster}
           alt=""
+          imageType="portfolio"
           fill
           sizes="(max-width: 768px) 100vw, 480px"
           className="object-cover"

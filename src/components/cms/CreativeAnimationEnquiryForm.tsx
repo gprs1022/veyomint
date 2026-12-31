@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { MailChannelIcon, WhatsAppIcon } from "@/components/contact/ContactChannelIcons";
 import { INPUT_CLASS, FORM_ERROR_CLASS } from "@/components/cms/contact-form-styles";
@@ -313,7 +313,7 @@ export function CreativeAnimationEnquiryForm({
 function PackageBannerImage({ art }: { art: { src: string; alt: string } }) {
   return (
     <div className="absolute inset-0 opacity-40">
-      <Image src={art.src} alt="" fill className="object-cover object-left" sizes="320px" aria-hidden />
+      <OptimizedImage src={art.src} alt="" imageType="carousel" fill className="object-cover object-left" sizes="320px" aria-hidden />
     </div>
   );
 }

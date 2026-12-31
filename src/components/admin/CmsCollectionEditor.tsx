@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 import type { CmsCollectionConfig, CmsFieldConfig } from "@/components/admin/cms-schemas";
 
 const INPUT_CLASS =
@@ -298,6 +299,24 @@ export function CmsCollectionEditor({
                   />
                   {field.label}
                 </label>
+              );
+            }
+
+            if (field.kind === "image" && field.uploadFolder) {
+              return (
+                <div key={field.key} className={wrapperClass}>
+                  <AdminImageUrlField
+                    id={fieldId}
+                    label={field.label}
+                    folder={field.uploadFolder}
+                    value={String(val ?? "")}
+                    placeholder={field.placeholder}
+                    compactPreview
+                    onChange={(next) => setDraft((prev) => ({ ...prev, [field.key]: next }))}
+                    onUploadMessage={onSuccess}
+                    onUploadError={onError}
+                  />
+                </div>
               );
             }
 

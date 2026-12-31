@@ -73,6 +73,10 @@ export async function initiateCourseCheckout(
     throw new NotFoundError("Course not found.");
   }
 
+  if (course.priceMinor < 100) {
+    throw new ValidationError("This course price is below the minimum online checkout amount (₹1).");
+  }
+
   const resolvedBatch = input.batchId
     ? await prisma.batch.findFirst({
         where: {
@@ -136,24 +140,63 @@ export async function initiateCourseCheckout(
     if (existingOrder.userId !== userId || existingOrder.courseId !== course.id) {
       throw new ConflictError("Invalid idempotency key for this checkout session.");
     }
-    if (
-      existingOrder.status === OrderStatus.PENDING &&
-      existingOrder.expiresAt > now &&
-      existingOrder.providerOrderId
-    ) {
-      const publicKeyId = process.env.RAZORPAY_KEY_ID ?? "";
-      return {
-        orderId: existingOrder.id,
-        receiptNumber: existingOrder.receiptNumber,
-        provider: "razorpay" as const,
-        providerOrderId: existingOrder.providerOrderId,
-        publicKeyId,
-        isTestMode: getRazorpayKeyMode(publicKeyId) === "test",
-        amountMinor: existingOrder.totalAmountMinor,
-        currency: existingOrder.currency.trim(),
-        courseTitle: course.title,
-      };
+    if (existingOrder.status === OrderStatus.PENDING && existingOrder.expiresAt > now) {
+      if (existingOrder.providerOrderId) {
+        const publicKeyId = process.env.RAZORPAY_KEY_ID ?? "";
+        return {
+          orderId: existingOrder.id,
+          receiptNumber: existingOrder.receiptNumber,
+          provider: "razorpay" as const,
+          providerOrderId: existingOrder.providerOrderId,
+          publicKeyId,
+          isTestMode: getRazorpayKeyMode(publicKeyId) === "test",
+          amountMinor: existingOrder.totalAmountMinor,
+          currency: existingOrder.currency.trim(),
+          courseTitle: course.title,
+        };
+      }
+
+      try {
+        const gatewayOrder = await provider.createOrder({
+          amountMinor: existingOrder.totalAmountMinor,
+          currency: existingOrder.currency,
+          receipt: existingOrder.receiptNumber,
+          notes: {
+            orderId: existingOrder.id,
+            courseId: course.id,
+            userId,
+          },
+        });
+        await prisma.order.update({
+          where: { id: existingOrder.id },
+          data: { providerOrderId: gatewayOrder.providerOrderId },
+        });
+        return {
+          orderId: existingOrder.id,
+          receiptNumber: existingOrder.receiptNumber,
+          provider: gatewayOrder.provider,
+          providerOrderId: gatewayOrder.providerOrderId,
+          publicKeyId: gatewayOrder.publicKeyId,
+          isTestMode: getRazorpayKeyMode(gatewayOrder.publicKeyId) === "test",
+          amountMinor: existingOrder.totalAmountMinor,
+          currency: existingOrder.currency.trim(),
+          courseTitle: course.title,
+        };
+      } catch (err) {
+        await prisma.order.update({
+          where: { id: existingOrder.id },
+          data: {
+            status: OrderStatus.FAILED,
+            failureReason: "Payment gateway order creation failed",
+          },
+        });
+        throw err;
+      }
     }
+
+    throw new ConflictError(
+      "This checkout session can no longer be resumed. Refresh the page and try again.",
+    );
   }
 
   const expiresAt = new Date(Date.now() + ORDER_EXPIRY_MINUTES * 60 * 1000);
@@ -182,33 +225,44 @@ export async function initiateCourseCheckout(
     },
   });
 
-  const gatewayOrder = await provider.createOrder({
-    amountMinor: draftOrder.totalAmountMinor,
-    currency: draftOrder.currency,
-    receipt: draftOrder.receiptNumber,
-    notes: {
+  try {
+    const gatewayOrder = await provider.createOrder({
+      amountMinor: draftOrder.totalAmountMinor,
+      currency: draftOrder.currency,
+      receipt: draftOrder.receiptNumber,
+      notes: {
+        orderId: draftOrder.id,
+        courseId: course.id,
+        userId,
+      },
+    });
+
+    await prisma.order.update({
+      where: { id: draftOrder.id },
+      data: { providerOrderId: gatewayOrder.providerOrderId },
+    });
+
+    return {
       orderId: draftOrder.id,
-      courseId: course.id,
-      userId,
-    },
-  });
-
-  await prisma.order.update({
-    where: { id: draftOrder.id },
-    data: { providerOrderId: gatewayOrder.providerOrderId },
-  });
-
-  return {
-    orderId: draftOrder.id,
-    receiptNumber: draftOrder.receiptNumber,
-    provider: gatewayOrder.provider,
-    providerOrderId: gatewayOrder.providerOrderId,
-    publicKeyId: gatewayOrder.publicKeyId,
-    isTestMode: getRazorpayKeyMode(gatewayOrder.publicKeyId) === "test",
-    amountMinor: draftOrder.totalAmountMinor,
-    currency: draftOrder.currency.trim(),
-    courseTitle: course.title,
-  };
+      receiptNumber: draftOrder.receiptNumber,
+      provider: gatewayOrder.provider,
+      providerOrderId: gatewayOrder.providerOrderId,
+      publicKeyId: gatewayOrder.publicKeyId,
+      isTestMode: getRazorpayKeyMode(gatewayOrder.publicKeyId) === "test",
+      amountMinor: draftOrder.totalAmountMinor,
+      currency: draftOrder.currency.trim(),
+      courseTitle: course.title,
+    };
+  } catch (err) {
+    await prisma.order.update({
+      where: { id: draftOrder.id },
+      data: {
+        status: OrderStatus.FAILED,
+        failureReason: "Payment gateway order creation failed",
+      },
+    });
+    throw err;
+  }
 }
 
 export interface FulfillPaidOrderParams {

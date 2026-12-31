@@ -106,4 +106,19 @@ describe("ImageKit integration", () => {
     const srv = getImageKitServerConfig();
     expect(srv.privateKey).toBe("private_test_secret_do_not_leak");
   });
+
+  it("resolves skipped duplicate asset paths to their uploaded ImageKit aliases", () => {
+    process.env.NEXT_PUBLIC_IMAGEKIT_ENABLED = "true";
+    process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/qezvvqgyq";
+
+    expect(buildOptimizedImageUrl("/products/road-rush/screenshot-1.png", { imageType: "product-thumbnail", width: 800 })).toBe(
+      "https://ik.imagekit.io/qezvvqgyq/veyomint/store/products/road-rush-feature-graphic.png?tr=f-auto%2Cq-78%2Cw-600%2Cc-at_max",
+    );
+    expect(buildOptimizedImageUrl("/products/road-rush/screenshot-2.png", { imageType: "product-thumbnail", width: 800 })).toBe(
+      "https://ik.imagekit.io/qezvvqgyq/veyomint/store/products/road-rush-icon.png?tr=f-auto%2Cq-78%2Cw-600%2Cc-at_max",
+    );
+    expect(buildOptimizedImageUrl("/marketing/home/division-creative-studio.jpg", { imageType: "carousel", width: 800 })).toBe(
+      "https://ik.imagekit.io/qezvvqgyq/veyomint/academy/thumbnails/tools-desk.jpg?tr=f-auto%2Cq-80%2Cw-960%2Cc-at_max",
+    );
+  });
 });

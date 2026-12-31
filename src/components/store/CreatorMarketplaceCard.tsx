@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { useState } from "react";
 import { BadgeCheck } from "lucide-react";
@@ -38,13 +38,13 @@ export function CreatorMarketplaceCard({ creator }: { creator: MarketplaceCreato
       <div className="flex gap-2.5">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
           {creator.avatarUrl ? (
-            <Image
+            <OptimizedImage
               src={creator.avatarUrl}
               alt=""
+              imageType="testimonial"
               fill
               className="object-cover"
               sizes="40px"
-              unoptimized={creator.avatarUrl.startsWith("/api/media/")}
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-[var(--text-primary)]">

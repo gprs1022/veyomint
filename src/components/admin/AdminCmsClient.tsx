@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CMS_COLLECTIONS, type CmsCollectionConfig } from "@/components/admin/cms-schemas";
 import { CmsCollectionEditor } from "@/components/admin/CmsCollectionEditor";
@@ -9,7 +9,13 @@ import { CreatorProfilesPanel, type CreatorApplicationRow } from "@/components/a
 import { TeamProfileManager } from "@/components/admin/TeamProfileManager";
 import type { BrandSettingsData, ContactSettingsData, MarketingTrustData } from "@/modules/cms/cms.types";
 
-type CmsTab = "inquiries" | "creatorProfiles" | CmsCollectionConfig["id"] | "settings" | "marketing";
+type CmsTab =
+  | "inquiries"
+  | "creatorProfiles"
+  | CmsCollectionConfig["id"]
+  | "team"
+  | "settings"
+  | "marketing";
 
 interface InquiryRow {
   id: string;
@@ -18,7 +24,22 @@ interface InquiryRow {
   inquiryType: string;
   message: string;
   status: "NEW" | "IN_REVIEW" | "REPLIED" | "ARCHIVED";
+  adminNotes: string | null;
   createdAt: string;
+}
+
+type InquiryDraft = {
+  status: InquiryRow["status"];
+  adminNotes: string;
+};
+
+function inquiryDraftsFromRows(rows: InquiryRow[]): Record<string, InquiryDraft> {
+  return Object.fromEntries(
+    rows.map((inq) => [
+      inq.id,
+      { status: inq.status, adminNotes: inq.adminNotes ?? "" },
+    ]),
+  );
 }
 
 interface JobApplicationRow {
@@ -86,6 +107,13 @@ export function AdminCmsClient({
     initialSettings.contact,
   );
   const [savingSettings, setSavingSettings] = useState(false);
+  const [inquiryDrafts, setInquiryDrafts] = useState<Record<string, InquiryDraft>>(() =>
+    inquiryDraftsFromRows(inquiries),
+  );
+
+  useEffect(() => {
+    setInquiryDrafts(inquiryDraftsFromRows(inquiries));
+  }, [inquiries]);
 
   const handleSuccess = useCallback((msg: string) => {
     setError(null);
@@ -97,19 +125,22 @@ export function AdminCmsClient({
     setError(msg);
   }, []);
 
-  async function updateInquiry(id: string, status: InquiryRow["status"]) {
+  async function updateInquiry(
+    id: string,
+    patch: { status: InquiryRow["status"]; adminNotes?: string | null },
+  ) {
     setFeedback(null);
     setError(null);
     const res = await fetch(`/api/admin/inquiries/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(patch),
     });
     if (!res.ok) {
-      setError("Failed to update inquiry status.");
+      setError("Failed to update inquiry.");
       return;
     }
-    setFeedback(`Inquiry updated to ${status}.`);
+    setFeedback("Inquiry saved.");
     router.refresh();
   }
 
@@ -242,7 +273,14 @@ export function AdminCmsClient({
               <p className="mt-3 text-xs text-[var(--text-muted)]">No contact inquiries yet.</p>
             ) : (
               <div className="mt-4 space-y-3 text-xs">
-                {inquiries.map((inq) => (
+                {inquiries.map((inq) => {
+                  const draft = inquiryDrafts[inq.id] ?? {
+                    status: inq.status,
+                    adminNotes: inq.adminNotes ?? "",
+                  };
+                  const statusId = `inquiry-status-${inq.id}`;
+                  const notesId = `inquiry-notes-${inq.id}`;
+                  return (
                   <div
                     key={inq.id}
                     className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-4"
@@ -252,10 +290,17 @@ export function AdminCmsClient({
                         <strong>{inq.name}</strong> ({inq.email}) • {inq.inquiryType}
                       </span>
                       <select
+                        id={statusId}
                         aria-label={`Status for ${inq.name}`}
-                        value={inq.status}
+                        value={draft.status}
                         onChange={(e) =>
-                          updateInquiry(inq.id, e.target.value as InquiryRow["status"])
+                          setInquiryDrafts((prev) => ({
+                            ...prev,
+                            [inq.id]: {
+                              ...draft,
+                              status: e.target.value as InquiryRow["status"],
+                            },
+                          }))
                         }
                         className="rounded border border-[var(--border-medium)] bg-[var(--bg-surface)] px-2 py-1 text-xs"
                       >
@@ -266,8 +311,37 @@ export function AdminCmsClient({
                       </select>
                     </div>
                     <p className="mt-2 text-[var(--text-secondary)]">{inq.message}</p>
+                    <label htmlFor={notesId} className="mt-3 block text-[11px] font-medium text-[var(--text-secondary)]">
+                      Internal notes
+                      <textarea
+                        id={notesId}
+                        rows={2}
+                        value={draft.adminNotes}
+                        onChange={(e) =>
+                          setInquiryDrafts((prev) => ({
+                            ...prev,
+                            [inq.id]: { ...draft, adminNotes: e.target.value },
+                          }))
+                        }
+                        className={`${INPUT_CLASS} mt-1`}
+                        placeholder="Optional — visible only in admin"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="mt-2 rounded-lg border border-[var(--border-medium)] px-3 py-1 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+                      onClick={() => {
+                        void updateInquiry(inq.id, {
+                          status: draft.status,
+                          adminNotes: draft.adminNotes.trim() ? draft.adminNotes.trim() : null,
+                        });
+                      }}
+                    >
+                      Save inquiry
+                    </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -415,7 +489,7 @@ export function AdminCmsClient({
         <TeamProfileManager onSuccess={handleSuccess} onError={handleError} />
       ) : (
         <CmsCollectionEditor
-          config={CMS_COLLECTIONS[activeTab]}
+          config={CMS_COLLECTIONS[activeTab as CmsCollectionConfig["id"]]}
           onSuccess={handleSuccess}
           onError={handleError}
         />

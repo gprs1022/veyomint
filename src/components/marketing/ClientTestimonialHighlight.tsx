@@ -1,13 +1,9 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import { Star } from "lucide-react";
 import type { PublishedMarketingTrust } from "@/modules/cms/cms.repo";
 import { getNameInitials } from "@/modules/cms/cms.types";
 
 type TestimonialItem = PublishedMarketingTrust["testimonials"][number];
-
-function isRemote(src: string) {
-  return src.startsWith("http") || src.startsWith("/api/media/");
-}
 
 function testimonialRating(item: TestimonialItem): number {
   return item.rating ?? 5;
@@ -57,12 +53,12 @@ export function ClientTestimonialHighlight({
       </blockquote>
       <div className="mt-4 flex items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
         {item.avatarUrl ? (
-          <Image
+          <OptimizedImage
             src={item.avatarUrl}
             alt=""
+            imageType="testimonial"
             width={40}
             height={40}
-            unoptimized={isRemote(item.avatarUrl)}
             className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
         ) : (

@@ -1,12 +1,90 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { PublishStatus, StoreDiscountType, StoreOrderStatus } from "@prisma/client";
+import { type Prisma, PublishStatus, StoreDiscountType, StoreOrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/http";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/http";
+import { logger } from "@/lib/logger";
 import { RazorpayPaymentProvider } from "@/modules/billing/payment-provider";
 import type { z } from "zod";
 import type { storeCheckoutSchema, storeVerifyPaymentSchema } from "@/modules/store/store.schema";
 
 const LICENSE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0, O, 1, I
+
+interface LockedStoreOrderRow {
+  id: string;
+  user_id: string | null;
+  total_amount_minor: number;
+  currency: string;
+  status: StoreOrderStatus;
+  provider_order_id: string | null;
+  coupon_id: string | null;
+  buyer_first_name: string;
+  buyer_last_name: string;
+  buyer_email: string;
+  order_number: string;
+}
+
+function buildStoreCheckoutResponse(order: {
+  id: string;
+  orderNumber: string;
+  providerOrderId: string | null;
+  totalAmountMinor: number;
+  currency: string;
+}) {
+  if (!order.providerOrderId) {
+    throw new ValidationError("Payment gateway order is not ready yet. Please try again.");
+  }
+  return {
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    providerOrderId: order.providerOrderId,
+    publicKeyId: process.env.RAZORPAY_KEY_ID ?? "",
+    amountMinor: order.totalAmountMinor,
+    currency: order.currency.trim(),
+  };
+}
+
+async function attachRazorpayOrderToStoreDraft(params: {
+  orderId: string;
+  orderNumber: string;
+  totalAmountMinor: number;
+  currency: string;
+  buyerEmail: string;
+  provider: RazorpayPaymentProvider;
+}) {
+  try {
+    const gatewayOrder = await params.provider.createOrder({
+      amountMinor: params.totalAmountMinor,
+      currency: params.currency,
+      receipt: params.orderNumber,
+      notes: {
+        scope: "store",
+        orderNumber: params.orderNumber,
+        buyerEmail: params.buyerEmail,
+      },
+    });
+    await prisma.storeOrder.update({
+      where: { id: params.orderId },
+      data: { providerOrderId: gatewayOrder.providerOrderId },
+    });
+    return {
+      publicKeyId: gatewayOrder.publicKeyId,
+      providerOrderId: gatewayOrder.providerOrderId,
+    };
+  } catch (err) {
+    await prisma.storeOrder.update({
+      where: { id: params.orderId },
+      data: {
+        status: StoreOrderStatus.FAILED,
+        failureReason: "Payment gateway order creation failed",
+      },
+    });
+    logger.error(
+      { err, orderId: params.orderId, orderNumber: params.orderNumber },
+      "Store Razorpay order create failed after DB reserve",
+    );
+    throw err;
+  }
+}
 
 export function generateLicenseCode(): string {
   const bytes = randomBytes(16);
@@ -73,18 +151,46 @@ export async function createStoreCheckoutOrder(
 ) {
   const existing = await prisma.storeOrder.findUnique({
     where: { idempotencyKey: input.idempotencyKey },
-    include: { items: true },
+    select: {
+      id: true,
+      orderNumber: true,
+      userId: true,
+      buyerEmail: true,
+      totalAmountMinor: true,
+      currency: true,
+      status: true,
+      providerOrderId: true,
+    },
   });
   const provider = new RazorpayPaymentProvider();
-  if (existing && existing.status === StoreOrderStatus.PENDING && existing.providerOrderId) {
-    return {
-      orderId: existing.id,
-      orderNumber: existing.orderNumber,
-      providerOrderId: existing.providerOrderId,
-      publicKeyId: process.env.RAZORPAY_KEY_ID ?? "",
-      amountMinor: existing.totalAmountMinor,
-      currency: existing.currency.trim(),
-    };
+
+  if (existing) {
+    const sessionUserId = userId ?? null;
+    if (existing.userId !== sessionUserId) {
+      throw new ConflictError("Invalid checkout session for this account.");
+    }
+    if (existing.status === StoreOrderStatus.PENDING) {
+      if (existing.providerOrderId) {
+        return buildStoreCheckoutResponse(existing);
+      }
+      const gateway = await attachRazorpayOrderToStoreDraft({
+        orderId: existing.id,
+        orderNumber: existing.orderNumber,
+        totalAmountMinor: existing.totalAmountMinor,
+        currency: existing.currency.trim(),
+        buyerEmail: existing.buyerEmail,
+        provider,
+      });
+      return {
+        orderId: existing.id,
+        orderNumber: existing.orderNumber,
+        providerOrderId: gateway.providerOrderId,
+        publicKeyId: gateway.publicKeyId,
+        amountMinor: existing.totalAmountMinor,
+        currency: existing.currency.trim(),
+      };
+    }
+    throw new ConflictError("This checkout session can no longer be resumed. Refresh and try again.");
   }
 
   const assets = await prisma.storeAsset.findMany({
@@ -123,17 +229,6 @@ export async function createStoreCheckoutOrder(
   const totalAmountMinor = netMinor;
   const orderNumber = `VST-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`;
 
-  const providerOrder = await provider.createOrder({
-    amountMinor: totalAmountMinor,
-    currency: "INR",
-    receipt: orderNumber,
-    notes: {
-      scope: "store",
-      orderNumber,
-      buyerEmail: input.buyerEmail,
-    },
-  });
-
   const order = await prisma.storeOrder.create({
     data: {
       orderNumber,
@@ -151,7 +246,7 @@ export async function createStoreCheckoutOrder(
       discountMinor,
       totalAmountMinor,
       currency: "INR",
-      providerOrderId: providerOrder.providerOrderId,
+      providerOrderId: null,
       status: StoreOrderStatus.PENDING,
       items: {
         create: assets.map((asset) => ({
@@ -165,11 +260,20 @@ export async function createStoreCheckoutOrder(
     },
   });
 
+  const gateway = await attachRazorpayOrderToStoreDraft({
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    totalAmountMinor: order.totalAmountMinor,
+    currency: order.currency.trim(),
+    buyerEmail: order.buyerEmail,
+    provider,
+  });
+
   return {
     orderId: order.id,
     orderNumber: order.orderNumber,
-    providerOrderId: providerOrder.providerOrderId,
-    publicKeyId: providerOrder.publicKeyId,
+    providerOrderId: gateway.providerOrderId,
+    publicKeyId: gateway.publicKeyId,
     amountMinor: order.totalAmountMinor,
     currency: order.currency.trim(),
   };
@@ -179,34 +283,103 @@ export async function fulfillStoreOrderTransaction(params: {
   orderId: string;
   providerOrderId: string;
   providerPaymentId: string;
+  paidAmountMinor: number;
+  paidCurrency: string;
+  providerEventId?: string;
+  eventType?: string;
+  rawPayload?: Prisma.InputJsonValue;
 }) {
   return prisma.$transaction(async (tx) => {
+    const lockedRows = await tx.$queryRaw<LockedStoreOrderRow[]>`
+      SELECT id, user_id, total_amount_minor, currency, status, provider_order_id, coupon_id,
+             buyer_first_name, buyer_last_name, buyer_email, order_number
+      FROM store_orders
+      WHERE id = ${params.orderId}::uuid
+      FOR UPDATE
+    `;
+    const locked = lockedRows[0];
+    if (!locked) {
+      throw new NotFoundError("Store order not found.");
+    }
+
+    if (locked.provider_order_id && locked.provider_order_id !== params.providerOrderId) {
+      throw new ValidationError("Payment order does not match this checkout.");
+    }
+
     const order = await tx.storeOrder.findUnique({
-      where: { id: params.orderId },
+      where: { id: locked.id },
       include: {
         items: { include: { asset: true } },
         licenses: true,
       },
     });
-    if (!order) throw new NotFoundError("Store order not found.");
+    if (!order) {
+      throw new NotFoundError("Store order not found.");
+    }
 
-    if (order.providerOrderId && order.providerOrderId !== params.providerOrderId) {
-      throw new ValidationError("Payment order does not match this checkout.");
+    if (params.providerEventId) {
+      await tx.storePaymentEvent.upsert({
+        where: { providerEventId: params.providerEventId },
+        update: {},
+        create: {
+          storeOrderId: order.id,
+          provider: "razorpay",
+          providerEventId: params.providerEventId,
+          eventType: params.eventType ?? "payment.captured",
+          payload: params.rawPayload ?? {},
+        },
+      });
     }
 
     if (order.status === StoreOrderStatus.PAID && order.licenses.length > 0) {
       return { order, licenses: order.licenses };
     }
 
-    const updated = await tx.storeOrder.update({
-      where: { id: order.id },
+    if (order.status !== StoreOrderStatus.PENDING && order.status !== StoreOrderStatus.FAILED) {
+      throw new ConflictError(`Store order cannot be fulfilled from status ${order.status}.`);
+    }
+
+    const expectedCurrency = locked.currency.trim().toUpperCase();
+    const receivedCurrency = params.paidCurrency.trim().toUpperCase();
+    if (
+      params.paidAmountMinor !== locked.total_amount_minor ||
+      receivedCurrency !== expectedCurrency
+    ) {
+      await tx.storeOrder.update({
+        where: { id: order.id },
+        data: {
+          status: StoreOrderStatus.FAILED,
+          failureReason: `Amount/currency mismatch (expected ${locked.total_amount_minor} ${expectedCurrency}, got ${params.paidAmountMinor} ${receivedCurrency})`,
+        },
+      });
+      throw new ValidationError("Payment amount or currency did not match order.");
+    }
+
+    const now = new Date();
+    const updatedCount = await tx.storeOrder.updateMany({
+      where: {
+        id: order.id,
+        status: { in: [StoreOrderStatus.PENDING, StoreOrderStatus.FAILED] },
+      },
       data: {
         status: StoreOrderStatus.PAID,
         providerOrderId: params.providerOrderId,
         providerPaymentId: params.providerPaymentId,
-        paidAt: new Date(),
+        paidAt: now,
+        failureReason: null,
       },
     });
+
+    if (updatedCount.count !== 1) {
+      const fulfilled = await tx.storeOrder.findUnique({
+        where: { id: order.id },
+        include: { licenses: true },
+      });
+      if (fulfilled) {
+        return { order: fulfilled, licenses: fulfilled.licenses };
+      }
+      throw new NotFoundError("Store order not found.");
+    }
 
     if (order.couponId) {
       await tx.storeCoupon.update({
@@ -230,6 +403,10 @@ export async function fulfillStoreOrderTransaction(params: {
       });
       createdLicenses.push(license);
     }
+
+    const updated = await tx.storeOrder.findUniqueOrThrow({
+      where: { id: order.id },
+    });
 
     await tx.outboxJob.create({
       data: {
@@ -257,7 +434,13 @@ export async function verifyAndFulfillStorePayment(
 ) {
   const pending = await prisma.storeOrder.findUnique({
     where: { id: input.orderId },
-    select: { userId: true, providerOrderId: true, status: true },
+    select: {
+      userId: true,
+      providerOrderId: true,
+      status: true,
+      totalAmountMinor: true,
+      currency: true,
+    },
   });
   if (!pending) {
     throw new NotFoundError("Store order not found.");
@@ -286,6 +469,8 @@ export async function verifyAndFulfillStorePayment(
     orderId: input.orderId,
     providerOrderId: input.providerOrderId,
     providerPaymentId: input.providerPaymentId,
+    paidAmountMinor: pending.totalAmountMinor,
+    paidCurrency: pending.currency,
   });
 }
 
@@ -303,11 +488,26 @@ export async function processStoreOrderRefund(params: {
       return { processed: false };
     }
 
+    await tx.storePaymentEvent.upsert({
+      where: { providerEventId: params.providerEventId },
+      update: {},
+      create: {
+        storeOrderId: order.id,
+        provider: "razorpay",
+        providerEventId: params.providerEventId,
+        eventType: "refund.processed",
+        payload: params.rawPayload,
+      },
+    });
+
     const now = new Date();
-    await tx.storeOrder.update({
-      where: { id: order.id },
+    const refunded = await tx.storeOrder.updateMany({
+      where: { id: order.id, status: { not: StoreOrderStatus.REFUNDED } },
       data: { status: StoreOrderStatus.REFUNDED, refundedAt: now },
     });
+    if (refunded.count === 0) {
+      return { processed: true };
+    }
     await tx.assetLicense.updateMany({
       where: { orderId: order.id, isRevoked: false },
       data: { isRevoked: true },

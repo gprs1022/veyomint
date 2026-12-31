@@ -37,6 +37,7 @@ describe("billing, HMAC verification & fulfillment idempotency", () => {
     expect(getRazorpayKeyMode("")).toBe("unconfigured");
     expect(getRazorpayKeyMode("rzp_test_abc123")).toBe("test");
     expect(getRazorpayKeyMode("rzp_live_xyz789")).toBe("live");
+    expect(getRazorpayKeyMode("rzp_unknown_key")).toBe("unconfigured");
     expect(isRazorpayConfigured("", "")).toBe(false);
     expect(isRazorpayConfigured("rzp_test_abc123", "")).toBe(false);
     expect(isRazorpayConfigured("rzp_test_abc123", "secret_123")).toBe(true);

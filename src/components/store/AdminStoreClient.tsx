@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { StoreAssetCategory, StoreDiscountType } from "@prisma/client";
+import { PublishStatus, StoreAssetCategory, StoreDiscountType } from "@prisma/client";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
+import { AdminImageUrlField } from "@/components/admin/AdminImageUrlField";
 import { STORE_CATEGORY_LABELS } from "@/modules/store/store.schema";
 
 type Tab = "assets" | "coupons" | "licenses" | "voice" | "writers";
@@ -19,6 +20,22 @@ interface AdminStoreData {
 
 const INPUT = "mt-1 block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2 text-xs";
 
+const EMPTY_ASSET_FORM = {
+  slug: "",
+  sku: "",
+  title: "",
+  category: StoreAssetCategory.PSD_BACKGROUND as StoreAssetCategory,
+  shortDesc: "",
+  descriptionMd: "",
+  priceRupees: "499",
+  compareAtRupees: "",
+  formatLabel: "PSD (Adobe Photoshop)",
+  thumbnailUrl: "",
+  downloadUrlOrKey: "",
+  featured: false,
+  status: PublishStatus.DRAFT as PublishStatus,
+};
+
 export function AdminStoreClient({ initialData }: { initialData: AdminStoreData }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("assets");
@@ -27,20 +44,7 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const [assetForm, setAssetForm] = useState({
-    slug: "",
-    sku: "",
-    title: "",
-    category: StoreAssetCategory.PSD_BACKGROUND as StoreAssetCategory,
-    shortDesc: "",
-    descriptionMd: "",
-    priceRupees: "499",
-    compareAtRupees: "999",
-    formatLabel: "PSD (Adobe Photoshop)",
-    thumbnailUrl: "",
-    downloadUrlOrKey: "",
-    featured: true,
-  });
+  const [assetForm, setAssetForm] = useState({ ...EMPTY_ASSET_FORM });
 
   const [couponForm, setCouponForm] = useState({
     code: "",
@@ -78,7 +82,11 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
     router.refresh();
   }
 
-  async function mutate(payload: Record<string, unknown>, successMsg: string) {
+  async function mutate(
+    payload: Record<string, unknown>,
+    successMsg: string,
+    onSuccess?: () => void,
+  ) {
     setBusy(true);
     setMsg(null);
     setErr(null);
@@ -90,10 +98,19 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setErr(json?.error?.message ?? "Action failed.");
+        const details = Array.isArray(json?.error?.details)
+          ? json.error.details
+              .map((d: { path?: string; message?: string }) =>
+                d.path ? `${d.path}: ${d.message}` : d.message,
+              )
+              .filter(Boolean)
+              .join(" · ")
+          : "";
+        setErr(details || json?.error?.message || "Action failed.");
         return;
       }
       setMsg(successMsg);
+      onSuccess?.();
       await refresh();
     } catch {
       setErr("Network error.");
@@ -115,15 +132,18 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
           shortDesc: assetForm.shortDesc,
           descriptionMd: assetForm.descriptionMd,
           priceMinor: Math.max(100, Math.round(Number(assetForm.priceRupees || "0") * 100)),
-          compareAtMinor: assetForm.compareAtRupees ? Math.round(Number(assetForm.compareAtRupees) * 100) : null,
+          compareAtMinor: assetForm.compareAtRupees.trim()
+            ? Math.round(Number(assetForm.compareAtRupees) * 100)
+            : null,
           formatLabel: assetForm.formatLabel,
           thumbnailUrl: assetForm.thumbnailUrl,
           downloadUrlOrKey: assetForm.downloadUrlOrKey || null,
           featured: assetForm.featured,
-          status: "PUBLISHED",
+          status: assetForm.status,
         },
       },
-      "Store asset published.",
+      assetForm.status === PublishStatus.PUBLISHED ? "Store asset published." : "Store asset saved as draft.",
+      () => setAssetForm({ ...EMPTY_ASSET_FORM }),
     );
   }
 
@@ -284,12 +304,38 @@ export function AdminStoreClient({ initialData }: { initialData: AdminStoreData 
               <input type="number" min={1} placeholder="Compare At (INR)" value={assetForm.compareAtRupees} onChange={(e) => setAssetForm((p) => ({ ...p, compareAtRupees: e.target.value }))} className={INPUT} />
             </div>
             <input required placeholder="Format (PSD / FLA)" value={assetForm.formatLabel} onChange={(e) => setAssetForm((p) => ({ ...p, formatLabel: e.target.value }))} className={INPUT} />
-            <input required placeholder="Thumbnail URL" value={assetForm.thumbnailUrl} onChange={(e) => setAssetForm((p) => ({ ...p, thumbnailUrl: e.target.value }))} className={INPUT} />
+            <AdminImageUrlField
+              id="store-asset-thumbnail"
+              label="Thumbnail"
+              folder="products"
+              value={assetForm.thumbnailUrl}
+              onChange={(thumbnailUrl) => setAssetForm((p) => ({ ...p, thumbnailUrl }))}
+              compactPreview
+              onUploadMessage={setMsg}
+              onUploadError={setErr}
+            />
             <input placeholder="Protected Download URL (ZIP / Drive)" value={assetForm.downloadUrlOrKey} onChange={(e) => setAssetForm((p) => ({ ...p, downloadUrlOrKey: e.target.value }))} className={INPUT} />
             <input required placeholder="Short description" value={assetForm.shortDesc} onChange={(e) => setAssetForm((p) => ({ ...p, shortDesc: e.target.value }))} className={INPUT} />
             <textarea required rows={3} placeholder="Markdown details..." value={assetForm.descriptionMd} onChange={(e) => setAssetForm((p) => ({ ...p, descriptionMd: e.target.value }))} className={INPUT} />
+            <select
+              value={assetForm.status}
+              onChange={(e) => setAssetForm((p) => ({ ...p, status: e.target.value as PublishStatus }))}
+              className={INPUT}
+              aria-label="Publish status"
+            >
+              <option value={PublishStatus.DRAFT}>Draft</option>
+              <option value={PublishStatus.PUBLISHED}>Published</option>
+            </select>
+            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={assetForm.featured}
+                onChange={(e) => setAssetForm((p) => ({ ...p, featured: e.target.checked }))}
+              />
+              Featured in store catalog
+            </label>
             <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--accent-creative)] py-2 text-xs font-semibold text-[var(--text-inverse)]">
-              {busy ? "Saving..." : "Publish Asset"}
+              {busy ? "Saving..." : assetForm.status === PublishStatus.PUBLISHED ? "Publish asset" : "Save draft"}
             </button>
           </form>
 

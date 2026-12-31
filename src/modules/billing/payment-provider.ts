@@ -10,7 +10,7 @@ export function getRazorpayKeyMode(keyId = process.env.RAZORPAY_KEY_ID ?? ""): R
   if (!trimmed) return "unconfigured";
   if (trimmed.startsWith("rzp_test_")) return "test";
   if (trimmed.startsWith("rzp_live_")) return "live";
-  return "test";
+  return "unconfigured";
 }
 
 export function isRazorpayConfigured(
@@ -26,6 +26,13 @@ export interface GatewayOrderResult {
   publicKeyId: string;
 }
 
+export interface RazorpayCapturedPayment {
+  providerPaymentId: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+}
+
 export interface PaymentProvider {
   createOrder(params: {
     amountMinor: number;
@@ -33,6 +40,7 @@ export interface PaymentProvider {
     receipt: string;
     notes: Record<string, string>;
   }): Promise<GatewayOrderResult>;
+  fetchCapturedPaymentsForOrder(providerOrderId: string): Promise<RazorpayCapturedPayment[]>;
   verifyCheckoutSignature(params: {
     providerOrderId: string;
     providerPaymentId: string;
@@ -107,6 +115,35 @@ export class RazorpayPaymentProvider implements PaymentProvider {
       providerOrderId: created.id,
       publicKeyId: this.keyId,
     };
+  }
+
+  async fetchCapturedPaymentsForOrder(providerOrderId: string): Promise<RazorpayCapturedPayment[]> {
+    this.assertConfigured();
+    const client = new Razorpay({
+      key_id: this.keyId,
+      key_secret: this.keySecret,
+    });
+    try {
+      const response = (await client.orders.fetchPayments(providerOrderId)) as {
+        items?: Array<{
+          id?: string;
+          amount?: number;
+          currency?: string;
+          status?: string;
+        }>;
+      };
+      return (response.items ?? [])
+        .filter((item) => item.status === "captured" && item.id)
+        .map((item) => ({
+          providerPaymentId: item.id!,
+          amountMinor: item.amount ?? 0,
+          currency: (item.currency ?? "INR").trim().toUpperCase(),
+          status: item.status ?? "captured",
+        }));
+    } catch (err) {
+      logger.warn({ err, providerOrderId }, "Razorpay fetchPayments failed during reconciliation");
+      return [];
+    }
   }
 
   verifyCheckoutSignature(params: {

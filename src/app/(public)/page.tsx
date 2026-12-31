@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import {
   ArrowRight,
   Award,
@@ -311,12 +311,12 @@ export default async function HomePage() {
                   >
                     {thumb && (
                       <span className="relative block aspect-[16/9] overflow-hidden border-b border-[var(--border-subtle)]">
-                        <Image
+                        <OptimizedImage
                           src={thumb}
                           alt=""
+                          imageType="course-thumbnail"
                           fill
                           sizes="(max-width: 768px) 100vw, 420px"
-                          unoptimized={thumb.startsWith("http") || thumb.startsWith("/api/media/")}
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                         />
                       </span>

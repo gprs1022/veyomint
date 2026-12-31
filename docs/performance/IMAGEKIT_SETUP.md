@@ -43,14 +43,21 @@ NEXT_PUBLIC_IMAGEKIT_FOLDER_PREFIX="veyomint"
    ```
 8. Switch `NEXT_PUBLIC_IMAGEKIT_ENABLED="true"` in staging/local first, smoke-test routes, and only then enable in production.
 
-## 3. Current Status (2026-12-29)
+## 3. Current Status (2026-12-31)
 
-- **Account verified via browser (`veyomint@gmail.com`):**
+- **Account & live endpoint verified:**
   - ImageKit ID: `qezvvqgyq`
   - URL Endpoint: `https://ik.imagekit.io/qezvvqgyq`
+  - Folder prefix: `/veyomint/` (all migrated assets live under `/veyomint/...`, not at the Media Library root)
   - Public Key: configured in `.env`
   - Private Key: configured in `.env` (server-only, never committed)
   - Plan: Forever Free Plan (20 GB/mo bandwidth, 3 GB storage)
-  - Current usage (Dec 1–29, 2026 UTC): `0.00 B` bandwidth, `0.00 B` storage
-- `.env.example` has been sanitized back to empty placeholders (zero secrets committed).
-- `NEXT_PUBLIC_IMAGEKIT_ENABLED` is kept `"false"` until external upload authorization is granted and uploaded URLs are verified.
+- **Live CDN verification (`npx tsx scripts/images/verify-imagekit-images.ts`):**
+  - `141` unique Category B images uploaded and verified (`ok=141, failed=0`) with `?tr=f-auto,q-82,w-1200,c-at_max`.
+  - `3` `skipped_duplicate` local paths (`/products/road-rush/screenshot-1.png`, `/products/road-rush/screenshot-2.png`, `/marketing/home/division-creative-studio.jpg`) are mapped via `DUPLICATE_ASSET_ALIASES` in `src/lib/imagekit/image-url.ts` to their already-uploaded ImageKit files so they never 404.
+- **Delivery enabled:**
+  - `NEXT_PUBLIC_IMAGEKIT_ENABLED="true"` is active in local `.env`.
+  - Category B public pages, showcases, products, academy, portfolio, testimonials, and hero/background components now use `<OptimizedImage>` (preserving `fill`, `sizes`, `priority`, and `alt`).
+  - Category A local-only assets (`/logo.png`, `/favicon.png`, SVGs, placeholders, tool icons) and `/api/media/*` remain local and are never rewritten.
+- **Important reminder:** Because `NEXT_PUBLIC_*` environment variables are embedded at startup/build time, always **restart `next dev`** locally or **redeploy on Vercel** after changing `NEXT_PUBLIC_IMAGEKIT_ENABLED` or `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`.
+- `.env.example` keeps empty placeholders (zero secrets committed).

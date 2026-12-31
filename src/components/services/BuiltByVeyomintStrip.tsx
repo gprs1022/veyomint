@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { pickBuiltByProducts, type BuiltByProductRow } from "@/modules/technology/technology-products";
@@ -25,9 +25,10 @@ export function BuiltByVeyomintStrip({ products }: { products: BuiltByProductRow
               href={`/products/${product.slug}`}
               className="group flex min-h-11 h-full items-center gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-medium)]"
             >
-              <Image
+              <OptimizedImage
                 src={product.iconUrl}
                 alt=""
+                imageType="product-thumbnail"
                 width={48}
                 height={48}
                 className="h-12 w-12 shrink-0 rounded-xl object-cover"

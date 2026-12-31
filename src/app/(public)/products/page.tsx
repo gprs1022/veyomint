@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OptimizedImage } from "@/components/shared/OptimizedImage";
 import Link from "next/link";
 import { getPublishedProducts } from "@/modules/cms/cms.repo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -71,9 +71,10 @@ export default async function ProductsPage({
               >
                 <div className="relative aspect-[2/1] overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
                   {cover ? (
-                    <Image
+                    <OptimizedImage
                       src={cover}
                       alt={`${product.name} preview`}
+                      imageType="product-thumbnail"
                       fill
                       sizes="(max-width: 768px) 100vw, 640px"
                       className={`transition-transform duration-700 group-hover:scale-[1.03] ${
@@ -86,9 +87,10 @@ export default async function ProductsPage({
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
                   <div className="flex items-start gap-4">
-                    <Image
+                    <OptimizedImage
                       src={product.iconUrl}
                       alt={`${product.name} preview`}
+                      imageType="product-thumbnail"
                       width={56}
                       height={56}
                       className="relative -mt-14 h-14 w-14 shrink-0 rounded-2xl border-4 border-[var(--bg-surface)] object-cover sm:-mt-16"
