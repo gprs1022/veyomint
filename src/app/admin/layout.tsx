@@ -38,6 +38,7 @@ export default async function AdminLayout({
         <>
           <AdminNavLink href="/admin" label="Overview" icon="layout" end />
           <AdminNavLink href="/admin/academy" label="Academy Manager" icon="graduation" />
+          <AdminNavLink href="/admin/payments" label="Payments" icon="rupee" />
           <AdminNavLink href="/admin/cms" label="Website CMS" icon="file" />
           {adminSession.user.role === UserRole.SUPER_ADMIN ? (
             <AdminNavLink href="/admin/store" label="Creative Store" icon="shop" />

@@ -4,6 +4,7 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { LoginForm, RegisterForm } from "@/components/auth/AuthForms";
 import { StoreCheckoutClient } from "@/components/store/StoreCheckoutClient";
+import { getRazorpayKeyMode, isRazorpayConfigured } from "@/modules/billing/payment-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,8 @@ export default async function StoreCheckoutPage({
               name: session.user.name,
               email: session.user.email,
             }}
+            paymentMode={getRazorpayKeyMode()}
+            gatewayConfigured={isRazorpayConfigured()}
           />
         )}
       </div>

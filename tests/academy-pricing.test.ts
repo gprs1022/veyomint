@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAnimationLeadInstructor,
+  resolveCourseInstructorName,
+} from "@/modules/academy/academy.instructor";
+import {
   academyCourseDiscountPercent,
   resolveCourseListPriceMinor,
 } from "@/modules/academy/academy-pricing";
@@ -23,5 +27,18 @@ describe("academyCourseDiscountPercent", () => {
 
   it("rounds percent off list price", () => {
     expect(academyCourseDiscountPercent(299900, 399900)).toBe(25);
+  });
+});
+
+describe("resolveCourseInstructorName", () => {
+  it("prefers custom instructor names over animation default", () => {
+    expect(resolveCourseInstructorName("animation", "Veyomint QA")).toBe("Veyomint QA");
+    expect(isAnimationLeadInstructor("Veyomint QA")).toBe(false);
+  });
+
+  it("falls back to lead animation instructor when DB name empty", () => {
+    const name = resolveCourseInstructorName("animation", "");
+    expect(name).toContain("Sandeep Singh");
+    expect(isAnimationLeadInstructor("")).toBe(true);
   });
 });

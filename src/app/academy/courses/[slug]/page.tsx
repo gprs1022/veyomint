@@ -13,7 +13,10 @@ import {
   getAcademyCourseMarketing,
   resolveAcademyCourseThumbnail,
 } from "@/modules/academy/academy-course.marketing";
-import { resolveCourseInstructorName } from "@/modules/academy/academy.instructor";
+import {
+  isAnimationLeadInstructor,
+  resolveCourseInstructorName,
+} from "@/modules/academy/academy.instructor";
 import { resolveCourseListPriceMinor } from "@/modules/academy/academy-pricing";
 import { AcademyCourseInstructorCard } from "@/components/academy/AcademyCourseInstructorCard";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -222,7 +225,7 @@ export default async function CourseDetailPage({
             <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
               Instructor &amp; class experience
             </h2>
-            {course.category === "animation" ? (
+            {course.category === "animation" && isAnimationLeadInstructor(course.instructorName) ? (
               <AcademyCourseInstructorCard note={marketing?.instructorNote} />
             ) : (
               <p className="mt-3 text-sm text-[var(--text-secondary)]">

@@ -1307,14 +1307,30 @@ model StoreOrder {
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
-  coupon   StoreCoupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
-  items    StoreOrderItem[]
-  licenses AssetLicense[]
+  coupon        StoreCoupon?         @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items         StoreOrderItem[]
+  licenses      AssetLicense[]
+  paymentEvents StorePaymentEvent[]
 
   @@index([buyerEmail, status], map: "idx_store_orders_email")
   @@index([userId, status], map: "idx_store_orders_user")
   @@index([status, createdAt(sort: Desc)], map: "idx_store_orders_status")
   @@map("store_orders")
+}
+
+model StorePaymentEvent {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeOrderId    String?  @map("store_order_id") @db.Uuid
+  provider        String
+  providerEventId String   @unique @map("provider_event_id")
+  eventType       String   @map("event_type")
+  payload         Json
+  processedAt     DateTime @default(now()) @map("processed_at") @db.Timestamptz
+
+  storeOrder StoreOrder? @relation(fields: [storeOrderId], references: [id], onDelete: SetNull)
+
+  @@index([storeOrderId], map: "idx_store_payment_events_order")
+  @@map("store_payment_events")
 }
 
 model StoreOrderItem {

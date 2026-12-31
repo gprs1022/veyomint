@@ -1,4 +1,4 @@
-import { OrderStatus, Prisma } from "@prisma/client";
+import { OrderStatus, Prisma, StoreOrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { UnauthorizedError, ValidationError } from "@/lib/http";
 import { logger } from "@/lib/logger";
@@ -13,6 +13,33 @@ import {
 } from "@/modules/billing/payment-provider";
 
 export const MAX_WEBHOOK_BYTES = 256 * 1024; // 256 KB
+
+async function resolveRefundProviderOrderId(params: {
+  paymentOrderId?: string;
+  refundPaymentId?: string;
+}): Promise<string | null> {
+  if (params.paymentOrderId) {
+    return params.paymentOrderId;
+  }
+  const refundPaymentId = params.refundPaymentId;
+  if (!refundPaymentId) {
+    return null;
+  }
+
+  const academy = await prisma.order.findFirst({
+    where: { providerPaymentId: refundPaymentId },
+    select: { providerOrderId: true },
+  });
+  if (academy?.providerOrderId) {
+    return academy.providerOrderId;
+  }
+
+  const store = await prisma.storeOrder.findFirst({
+    where: { providerPaymentId: refundPaymentId },
+    select: { providerOrderId: true },
+  });
+  return store?.providerOrderId ?? null;
+}
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -52,6 +79,10 @@ export async function handleRazorpayWebhook(params: {
 
   const provider = params.provider ?? new RazorpayPaymentProvider();
   if (!provider.verifyWebhookSignature(params.rawBody, params.signatureHeader)) {
+    logger.warn(
+      { eventIdHeader: params.eventIdHeader ?? null },
+      "payment_webhook_signature_invalid",
+    );
     throw new UnauthorizedError("Invalid webhook signature.");
   }
 
@@ -88,6 +119,11 @@ export async function handleRazorpayWebhook(params: {
           orderId: storeOrder.id,
           providerOrderId: paymentEntity.order_id,
           providerPaymentId: paymentEntity.id,
+          paidAmountMinor: paymentEntity.amount ?? -1,
+          paidCurrency: paymentEntity.currency ?? "",
+          providerEventId,
+          eventType,
+          rawPayload: parsed as Prisma.InputJsonValue,
         });
         return { handled: true, scope: "store", eventType };
       }
@@ -136,24 +172,41 @@ export async function handleRazorpayWebhook(params: {
           },
         });
       });
+    } else {
+      await prisma.storeOrder.updateMany({
+        where: {
+          providerOrderId: paymentEntity.order_id,
+          status: StoreOrderStatus.PENDING,
+        },
+        data: {
+          status: StoreOrderStatus.FAILED,
+          failureReason: paymentEntity.error_description ?? "Payment failed at gateway",
+        },
+      });
     }
 
     return { handled: true, eventType };
   }
 
-  if (
-    (eventType === "refund.created" || eventType === "refund.processed") &&
-    paymentEntity?.order_id
-  ) {
+  if (eventType === "refund.created" || eventType === "refund.processed") {
+    const refundPaymentId = parsed.payload?.refund?.entity?.payment_id;
+    const providerOrderId = await resolveRefundProviderOrderId({
+      paymentOrderId: paymentEntity?.order_id,
+      refundPaymentId,
+    });
+    if (!providerOrderId) {
+      return { handled: false, reason: "Refund missing order reference" };
+    }
+
     const academyRefund = await processOrderRefund({
-      providerOrderId: paymentEntity.order_id,
+      providerOrderId,
       providerEventId,
       rawPayload: parsed as Prisma.InputJsonValue,
     });
     if (!academyRefund.processed) {
       const { processStoreOrderRefund } = await import("@/modules/store/store.service");
       await processStoreOrderRefund({
-        providerOrderId: paymentEntity.order_id,
+        providerOrderId,
         providerEventId,
         rawPayload: parsed as Prisma.InputJsonValue,
       });

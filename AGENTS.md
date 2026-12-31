@@ -58,3 +58,5 @@ Skills: `.cursor/skills/unslop` → `vendor/unslop/skills/unslop`. Run `.agents/
 - [docs/19-TECHNOLOGY-LANDING-MASTER-PLAN.md](./docs/19-TECHNOLOGY-LANDING-MASTER-PLAN.md) — `/services/technology` CRO overhaul (IMP-019): scope, section order, assets
 - [docs/20-TECHNOLOGY-LANDING-IMPLEMENTATION-PLAN.md](./docs/20-TECHNOLOGY-LANDING-IMPLEMENTATION-PLAN.md) — IMP-019 execution: Sprint 0, PR-A→D, AC, tests, rollout
 - [docs/21-TECHNOLOGY-LANDING-VISUAL-PASS.md](./docs/21-TECHNOLOGY-LANDING-VISUAL-PASS.md) — IMP-019b hero/marquee refs; no product screenshots on landing
+- [docs/29-PAYMENT-SYSTEM-DESIGN-AND-BUG-AUDIT.md](./docs/29-PAYMENT-SYSTEM-DESIGN-AND-BUG-AUDIT.md) — Razorpay PAY-001–009 audit & phased payment roadmap
+- [docs/30-PAYMENT-LIVE-TEST-SCENARIOS.md](./docs/30-PAYMENT-LIVE-TEST-SCENARIOS.md) — Post-deploy live UPI / fail / refund QA (agent playbook)

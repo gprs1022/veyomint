@@ -15,9 +15,20 @@ export function formatAnimationInstructorName(): string {
   return `${ACADEMY_ANIMATION_INSTRUCTOR.name} (${ACADEMY_ANIMATION_INSTRUCTOR.brand})`;
 }
 
+export function isAnimationLeadInstructor(instructorNameFromDb: string): boolean {
+  const trimmed = instructorNameFromDb.trim();
+  if (!trimmed) return true;
+  const lead = formatAnimationInstructorName();
+  return trimmed === lead || trimmed.startsWith(`${ACADEMY_ANIMATION_INSTRUCTOR.name} (`);
+}
+
 export function resolveCourseInstructorName(category: string, instructorNameFromDb: string): string {
+  const trimmed = instructorNameFromDb.trim();
+  if (trimmed.length >= 2) {
+    return trimmed;
+  }
   if (category === "animation") {
     return formatAnimationInstructorName();
   }
-  return instructorNameFromDb;
+  return "Veyomint Academy";
 }

@@ -128,6 +128,8 @@ export function AdminAcademyClient({
   const [courseSchedule, setCourseSchedule] = useState("Mon, Wed, Fri • 8:00 PM IST");
   const [courseDurationLabel, setCourseDurationLabel] = useState("8 Weeks • Live + Recorded");
   const [courseInstructor, setCourseInstructor] = useState(DEFAULT_INSTRUCTOR);
+  const [courseCategory, setCourseCategory] = useState("animation");
+  const [courseLevel, setCourseLevel] = useState("Beginner to Intermediate");
   const [courseThumbnailUrl, setCourseThumbnailUrl] = useState("/banner.png");
   const [coursePublishOnCreate, setCoursePublishOnCreate] = useState(false);
   const [courseOpenEnrollOnCreate, setCourseOpenEnrollOnCreate] = useState(false);
@@ -160,17 +162,46 @@ export function AdminAcademyClient({
   const [enrollAction, setEnrollAction] = useState<"GRANT" | "REVOKE">("GRANT");
   const [enrollReason, setEnrollReason] = useState("");
 
-  async function runAction(fn: () => Promise<Response>, successMsg: string) {
+  function resetCreateCourseForm() {
+    setCourseSlug("");
+    setCourseTitle("");
+    setCourseSubtitle("");
+    setCourseDescriptionMd("");
+    setCoursePriceInr("2999");
+    setCourseSchedule("Mon, Wed, Fri • 8:00 PM IST");
+    setCourseDurationLabel("8 Weeks • Live + Recorded");
+    setCourseInstructor(DEFAULT_INSTRUCTOR);
+    setCourseCategory("animation");
+    setCourseLevel("Beginner to Intermediate");
+    setCourseThumbnailUrl("/banner.png");
+    setCoursePublishOnCreate(false);
+    setCourseOpenEnrollOnCreate(false);
+  }
+
+  async function runAction(
+    fn: () => Promise<Response>,
+    successMsg: string,
+    onSuccess?: () => void,
+  ) {
     setFeedback(null);
     setError(null);
     try {
       const res = await fn();
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setError(json?.error?.message ?? "Operation failed.");
+        const details = Array.isArray(json?.error?.details)
+          ? json.error.details
+              .map((d: { path?: string; message?: string }) =>
+                d.path ? `${d.path}: ${d.message}` : d.message,
+              )
+              .filter(Boolean)
+              .join(" · ")
+          : "";
+        setError(details || json?.error?.message || "Operation failed.");
         return;
       }
       setFeedback(successMsg);
+      onSuccess?.();
       router.refresh();
     } catch {
       setError("Network error while updating Academy.");
@@ -494,6 +525,8 @@ export function AdminAcademyClient({
                     title: courseTitle,
                     subtitle: courseSubtitle,
                     descriptionMd,
+                    category: courseCategory.trim(),
+                    level: courseLevel.trim(),
                     thumbnailUrl: courseThumbnailUrl.trim() || "/banner.png",
                     priceMinor: Math.round(Number(coursePriceInr) * 100),
                     currency: "INR",
@@ -507,6 +540,7 @@ export function AdminAcademyClient({
               coursePublishOnCreate
                 ? "Course created and published."
                 : "Course saved as draft.",
+              resetCreateCourseForm,
             );
           }}
           className="mt-4 grid gap-3 sm:grid-cols-2"
@@ -576,6 +610,32 @@ export function AdminAcademyClient({
               compactPreview
               onUploadMessage={setFeedback}
               onUploadError={setError}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-category" className="text-xs text-[var(--text-secondary)]">
+              Category
+            </label>
+            <input
+              id="academy-new-course-category"
+              required
+              value={courseCategory}
+              onChange={(e) => setCourseCategory(e.target.value)}
+              placeholder="animation"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="academy-new-course-level" className="text-xs text-[var(--text-secondary)]">
+              Level
+            </label>
+            <input
+              id="academy-new-course-level"
+              required
+              value={courseLevel}
+              onChange={(e) => setCourseLevel(e.target.value)}
+              placeholder="Beginner to Intermediate"
+              className={INPUT_CLASS}
             />
           </div>
           <div>

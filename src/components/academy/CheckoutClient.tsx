@@ -4,12 +4,19 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { trackConversionEvent } from "@/lib/analytics";
+import { pollPaymentOrderStatus } from "@/lib/payment-status-poll";
+
+type RazorpayCheckoutInstance = {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    handler: (response: { error?: { description?: string; reason?: string } }) => void,
+  ) => void;
+};
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-    };
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
   }
 }
 
@@ -129,6 +136,16 @@ export function CheckoutClient({
             });
             const verifyJson = await verifyRes.json();
             if (!verifyRes.ok || !verifyJson.ok) {
+              setError("Payment verify ho raha hai… Agar amount cut ho chuka hai, thoda wait karein.");
+              const polled = await pollPaymentOrderStatus({
+                orderId: order.orderId,
+                scope: "academy",
+              });
+              if (polled.paid) {
+                router.push(`/academy/dashboard/${courseSlug}`);
+                router.refresh();
+                return;
+              }
               setError(
                 verifyJson?.error?.message ??
                   "Payment verification failed. If charged, contact support with your receipt.",
@@ -148,6 +165,15 @@ export function CheckoutClient({
             setLoading(false);
           }
         },
+      });
+
+      rzp.on("payment.failed", (response) => {
+        setError(
+          response.error?.description ??
+            response.error?.reason ??
+            "Payment failed at the gateway. Please try again.",
+        );
+        setLoading(false);
       });
 
       rzp.open();

@@ -5,12 +5,19 @@ import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Tag, X } from "lucide-react";
 import { formatMinorCurrency } from "@/modules/cms/cms.types";
 import { useStoreCart } from "@/components/store/StoreCartProvider";
+import { pollPaymentOrderStatus } from "@/lib/payment-status-poll";
+
+type RazorpayCheckoutInstance = {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    handler: (response: { error?: { description?: string; reason?: string } }) => void,
+  ) => void;
+};
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-    };
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
   }
 }
 
@@ -31,8 +38,12 @@ const INPUT_CLASS =
 
 export function StoreCheckoutClient({
   initialUser,
+  paymentMode = "unconfigured",
+  gatewayConfigured = false,
 }: {
   initialUser: { name: string; email: string };
+  paymentMode?: "test" | "live" | "unconfigured";
+  gatewayConfigured?: boolean;
 }) {
   const { items, subtotalMinor, clearCart } = useStoreCart();
   const idempotencyKey = useMemo(
@@ -169,6 +180,30 @@ export function StoreCheckoutClient({
           });
           const verifyJson = await verifyRes.json();
           if (!verifyRes.ok || !verifyJson.ok) {
+            setError("Payment verify ho raha hai…");
+            const polled = await pollPaymentOrderStatus({
+              orderId: order.orderId,
+              scope: "store",
+            });
+            if (polled.paid) {
+              const retryRes = await fetch("/api/store/checkout/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  orderId: order.orderId,
+                  providerOrderId: result.razorpay_order_id,
+                  providerPaymentId: result.razorpay_payment_id,
+                  signature: result.razorpay_signature,
+                }),
+              });
+              const retryJson = await retryRes.json();
+              if (retryRes.ok && retryJson.ok) {
+                clearCart();
+                setCompleted(retryJson.data);
+                setBusy(false);
+                return;
+              }
+            }
             setError(verifyJson?.error?.message ?? "Payment verification failed.");
             setBusy(false);
             return;
@@ -177,6 +212,14 @@ export function StoreCheckoutClient({
           setCompleted(verifyJson.data);
           setBusy(false);
         },
+      });
+      rzp.on("payment.failed", (response) => {
+        setError(
+          response.error?.description ??
+            response.error?.reason ??
+            "Payment failed at the gateway. Please try again.",
+        );
+        setBusy(false);
       });
       rzp.open();
     } catch {
@@ -237,6 +280,22 @@ export function StoreCheckoutClient({
     <form onSubmit={handleCheckout} className="grid gap-8 lg:grid-cols-12">
       <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
         <h2 className="text-lg font-bold">Digital Billing Details</h2>
+        {paymentMode === "test" && gatewayConfigured && (
+          <div
+            role="status"
+            className="rounded-lg border border-[var(--border-tech)] bg-[var(--accent-tech-bg)] px-4 py-2.5 text-xs font-medium text-[var(--accent-tech-ink)]"
+          >
+            Razorpay Test Mode active (<code className="font-mono">rzp_test_*</code>) — use test UPI/card credentials only.
+          </div>
+        )}
+        {!gatewayConfigured && (
+          <div
+            role="status"
+            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-[var(--text-primary)]"
+          >
+            Online checkout is temporarily unavailable. Please contact support to complete your purchase.
+          </div>
+        )}
         {error && (
           <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-[var(--text-primary)]">
             {error}
@@ -365,10 +424,16 @@ export function StoreCheckoutClient({
 
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || !gatewayConfigured}
           className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-creative)] text-sm font-semibold text-[var(--text-inverse)] transition hover:opacity-90 disabled:opacity-50"
         >
-          {busy ? "Processing..." : `Pay ${formatMinorCurrency(totalMinor, "INR")}`}
+          {busy
+            ? "Processing..."
+            : !gatewayConfigured
+              ? "Configure Razorpay Keys to Pay"
+              : paymentMode === "test"
+                ? `Pay ${formatMinorCurrency(totalMinor, "INR")} (Test Mode)`
+                : `Pay ${formatMinorCurrency(totalMinor, "INR")}`}
         </button>
         <p className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
