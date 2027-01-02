@@ -1,0 +1,100 @@
+{
+  "preparedAt": "2027-01-01T20:21:59.204Z",
+  "databaseHost": "local",
+  "academyId": "be5a7a05-65c9-4f5f-b8e7-6abcaafda9f9",
+  "courseId": "8bce14d7-335c-4477-ace8-473dab1e8c66",
+  "users": {
+    "studentA": {
+      "id": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "email": "student@veyomint.local"
+    },
+    "studentB": {
+      "id": "71f42b55-3309-4289-badc-fe71fef6bc52",
+      "email": "both@veyomint.local"
+    },
+    "buyer": {
+      "id": "f9a62654-486c-49e7-adb4-3b6c6bcd50bb",
+      "email": "buyer@veyomint.local"
+    },
+    "passwordRotate": {
+      "id": "328413ec-85d2-481c-84d7-282bdf81176b",
+      "email": "qa-password-rotate@veyomint.local"
+    }
+  },
+  "academyOrder": {
+    "id": "c6e06989-758d-4715-ab77-d373dfef108b",
+    "receiptNumber": "VEY-2027-01005",
+    "ownerUserId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+    "totalAmountMinor": 299900
+  },
+  "enrollment": {
+    "id": "3b8f0d5a-b6a1-4bab-abb7-928734986be3",
+    "status": "ACTIVE",
+    "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+    "courseId": "8bce14d7-335c-4477-ace8-473dab1e8c66"
+  },
+  "invoices": [
+    {
+      "id": "12226046-1b8e-4499-a305-4b6fade38ce3",
+      "invoiceNumber": "QA-P4-INV-A-001",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PAID",
+      "amountMinor": 299900
+    },
+    {
+      "id": "280a5119-6f89-47ea-907c-e03e8133a578",
+      "invoiceNumber": "QA-P4-INV-A-002",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PENDING",
+      "amountMinor": 250000
+    },
+    {
+      "id": "54a7fda7-ee56-45b9-86d2-3f08b4bd97a9",
+      "invoiceNumber": "QA-P4-INV-A-003",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "OVERDUE",
+      "amountMinor": 150000
+    },
+    {
+      "id": "d4039909-6888-4daa-818e-a5d2ce2ed46b",
+      "invoiceNumber": "QA-P4-INV-A-004",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PENDING",
+      "amountMinor": 100000
+    },
+    {
+      "id": "78e5310b-b60f-4de6-8826-5e58a46b54cf",
+      "invoiceNumber": "QA-P4-INV-A-005",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PAID",
+      "amountMinor": 50000
+    },
+    {
+      "id": "18b5cf5b-f322-4048-9e79-28c635188a1c",
+      "invoiceNumber": "QA-P4-INV-A-006",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PENDING",
+      "amountMinor": 75000
+    },
+    {
+      "id": "d8ebc7df-fbd1-462f-90ae-b560e2b0852a",
+      "invoiceNumber": "QA-P4-INV-A-007",
+      "userId": "ed2ccac4-3937-4f17-8b02-1ca7331ef0e1",
+      "status": "PENDING",
+      "amountMinor": 125000
+    },
+    {
+      "id": "7623571a-4a77-4145-8a6b-1649e7f19d4b",
+      "invoiceNumber": "QA-P4-INV-B-001",
+      "userId": "71f42b55-3309-4289-badc-fe71fef6bc52",
+      "status": "PAID",
+      "amountMinor": 299900
+    }
+  ],
+  "storeLicense": {
+    "id": "c4d6e561-b2f4-4671-9842-fef5a9dee5f6",
+    "licenseCode": "QA-P4-LIC-BUYER-01",
+    "assetId": "d43ecf9a-06e8-42a1-8f6b-f368915750d8"
+  },
+  "passwordAccountNote": "Uses SEED_DEV_PASSWORD from .env — rotate only on qa-password-rotate@veyomint.local"
+}

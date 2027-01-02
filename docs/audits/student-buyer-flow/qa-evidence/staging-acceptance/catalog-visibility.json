@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:3101",
+  "timestamp": "2027-01-01T20:25:01.673Z",
+  "routes": {
+    "/academy": {
+      "status": 200,
+      "listsLiveTest": true,
+      "hasVeyomintLinkedIn": true,
+      "hasGprstechLinkedIn": false
+    },
+    "/store/shop": {
+      "status": 200,
+      "listsLiveTest": true,
+      "hasVeyomintLinkedIn": true,
+      "hasGprstechLinkedIn": false
+    },
+    "/academy/courses/razorpay-live-test-1-inr": {
+      "status": 200,
+      "listsLiveTest": true,
+      "hasVeyomintLinkedIn": true,
+      "hasGprstechLinkedIn": false
+    },
+    "/store/shop/razorpay-live-test-1-inr": {
+      "status": 200,
+      "listsLiveTest": true,
+      "hasVeyomintLinkedIn": true,
+      "hasGprstechLinkedIn": false
+    },
+    "/team": {
+      "status": 200,
+      "listsLiveTest": false,
+      "hasVeyomintLinkedIn": true,
+      "hasGprstechLinkedIn": true
+    }
+  }
+}

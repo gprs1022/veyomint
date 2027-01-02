@@ -1,0 +1,428 @@
+{
+  "timestamp": "2027-01-01T15:21:11.374Z",
+  "baseUrl": "http://localhost:3002",
+  "s01_dashboard": {
+    "hasSignedInAsEmail": false,
+    "showsStudentEmail": false,
+    "hasNextClassSection": false,
+    "progressBars": [
+      {
+        "ariaValueNow": "0",
+        "ariaValueMax": "100",
+        "ariaLabel": "0 of 6 lessons completed"
+      }
+    ],
+    "continueLinks": [
+      {
+        "text": "Continue learning",
+        "href": "/academy/dashboard/2d-character-animation-fundamentals#lesson-2f86f74b-e44a-4bdc-96b9-1817edc43d63"
+      }
+    ],
+    "joinLinksOnDashboard": 0,
+    "thumbImgs": [
+      {
+        "alt": "",
+        "complete": true,
+        "naturalWidth": 800
+      }
+    ],
+    "hasAuthWorkspace": true,
+    "nestedMains": 0,
+    "h1": "Welcome back, QA."
+  },
+  "s02_workspace": {
+    "progressBars": [
+      {
+        "ariaValueNow": "0",
+        "ariaValueMax": "100",
+        "ariaLabel": "0 of 6 lessons completed"
+      },
+      {
+        "ariaValueNow": "0",
+        "ariaValueMax": "100",
+        "ariaLabel": "0 of 6 lessons completed"
+      }
+    ],
+    "headingsOrder": [
+      "Course progress",
+      "Upcoming Regular Classes",
+      "Course Curriculum & Lessons",
+      "Contact Academy Support",
+      "Batch communities"
+    ],
+    "hasOldAttendanceCopy": false,
+    "hasAttendanceEmptyCopy": true,
+    "lessonAnchors": 6,
+    "containsPastScheduledSession": false,
+    "hasAuthWorkspace": true,
+    "nestedMains": 0
+  },
+  "ordersDownloadsRedirects": {
+    "/account/orders": {
+      "finalUrl": "/account/orders",
+      "h1": "Store purchases"
+    },
+    "/account/downloads": {
+      "finalUrl": "/account/downloads",
+      "h1": "Store purchases"
+    }
+  },
+  "responsiveMatrix": [
+    {
+      "vp": "320px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "768px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1024px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "vp": "1920px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "hydrationErrors": [],
+  "pageErrors": [],
+  "networkFailures": []
+}

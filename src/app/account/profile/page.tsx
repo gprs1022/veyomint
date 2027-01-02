@@ -26,8 +26,6 @@ export default async function AccountProfilePage({ searchParams }: Props) {
       country: true,
       companyName: true,
       socialLinksJson: true,
-      customerRole: true,
-      academy: { select: { name: true } },
     },
   });
 
@@ -50,8 +48,6 @@ export default async function AccountProfilePage({ searchParams }: Props) {
             companyName: user.companyName ?? "",
             website: social?.website ?? "",
           }}
-          customerRole={user.customerRole}
-          academyName={user.academy?.name ?? "Veyomint Academy"}
           interestsSaved={query.interests === "updated"}
         />
       </div>

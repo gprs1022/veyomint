@@ -166,6 +166,28 @@ export async function listActiveScriptWriters() {
   });
 }
 
+export async function getBuyerStoreOrders(email: string, userId?: string) {
+  if (!hasDb()) return [];
+  const emailNorm = email.toLowerCase();
+  return prisma.storeOrder.findMany({
+    where: userId
+      ? { OR: [{ buyerEmail: emailNorm }, { userId }] }
+      : { buyerEmail: emailNorm },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      orderNumber: true,
+      totalAmountMinor: true,
+      currency: true,
+      status: true,
+      paidAt: true,
+      createdAt: true,
+      items: { select: { titleSnapshot: true } },
+    },
+  });
+}
+
 export async function getBuyerStoreLicenses(email: string, userId?: string) {
   if (!hasDb()) return [];
   return prisma.assetLicense.findMany({

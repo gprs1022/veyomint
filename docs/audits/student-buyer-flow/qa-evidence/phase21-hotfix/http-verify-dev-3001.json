@@ -1,0 +1,12 @@
+{
+  "base": "http://localhost:3001",
+  "loginOk": true,
+  "path": "/academy/dashboard/2d-character-animation-fundamentals",
+  "httpStatus": 200,
+  "compileErrorInBody": false,
+  "dataAuthWorkspace": true,
+  "accountNavigation": true,
+  "courseTitle": true,
+  "upcomingSection": true,
+  "curriculumSection": false
+}

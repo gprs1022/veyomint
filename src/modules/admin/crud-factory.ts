@@ -4,7 +4,11 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/guards";
 import { apiOk, handleApiError, PRIVATE_NO_STORE_HEADERS } from "@/lib/http";
-import { invalidateCacheTags, recordAdminAudit } from "@/modules/admin/admin.service";
+import {
+  invalidateAcademyCourseCatalog,
+  invalidateCacheTags,
+  recordAdminAudit,
+} from "@/modules/admin/admin.service";
 import { paginationQuerySchema } from "@/modules/admin/admin.schema";
 
 const uuidParamSchema = z.string().uuid("Invalid resource ID");
@@ -32,6 +36,8 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
     input: TInput,
     adminId: string,
   ) => Promise<Record<string, unknown>>;
+  /** When set, revalidates academy course `unstable_cache` + public routes using `slug` from input. */
+  revalidateAcademyCourseCatalogSlug?: (input: TInput) => string | undefined;
 }) {
   const list = async (req: NextRequest) => {
     const requestId = req.headers.get("x-request-id") ?? undefined;
@@ -76,6 +82,9 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
       });
 
       invalidateCacheTags(config.cacheTags);
+      if (config.revalidateAcademyCourseCatalogSlug) {
+        invalidateAcademyCourseCatalog(config.revalidateAcademyCourseCatalogSlug(parsed));
+      }
       return apiOk({ item: created }, { status: 201, headers: PRIVATE_NO_STORE_HEADERS });
     } catch (err) {
       return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);
@@ -109,6 +118,9 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
       });
 
       invalidateCacheTags(config.cacheTags);
+      if (config.revalidateAcademyCourseCatalogSlug) {
+        invalidateAcademyCourseCatalog(config.revalidateAcademyCourseCatalogSlug(parsed));
+      }
       return apiOk({ item: updated }, { status: 200, headers: PRIVATE_NO_STORE_HEADERS });
     } catch (err) {
       return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);
@@ -125,6 +137,12 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
       const { id: rawId } = await context.params;
       const id = uuidParamSchema.parse(rawId);
 
+      let catalogSlug: string | undefined;
+      if (config.revalidateAcademyCourseCatalogSlug && config.modelName === "course") {
+        const existing = await prisma.course.findUnique({ where: { id }, select: { slug: true } });
+        catalogSlug = existing?.slug;
+      }
+
       await prisma.$transaction(async (tx) => {
         await config.getDelegate(tx).delete({ where: { id } });
         await recordAdminAudit(tx, {
@@ -136,6 +154,9 @@ export function createAdminCrudHandlers<TInput extends Record<string, unknown>>(
       });
 
       invalidateCacheTags(config.cacheTags);
+      if (config.revalidateAcademyCourseCatalogSlug) {
+        invalidateAcademyCourseCatalog(catalogSlug);
+      }
       return apiOk({ deleted: true, id }, { status: 200, headers: PRIVATE_NO_STORE_HEADERS });
     } catch (err) {
       return handleApiError(err, requestId, PRIVATE_NO_STORE_HEADERS);

@@ -1,0 +1,162 @@
+{
+  "timestamp": "2027-01-01T16:23:17.351Z",
+  "baseUrl": "http://localhost:3003",
+  "p4_001_billingClarity": {
+    "h1": "Fees & payment records",
+    "hasFeeInvoicesHeading": true,
+    "hasPaymentReceiptsHeading": true,
+    "hasExplainerCopy": true,
+    "hasAuthWorkspace": true,
+    "nestedMains": 0,
+    "preview": "WorkspaceQA Academy StudentBuyer · StudentWorkspaceOverviewAcademyMy coursesFees & receiptsStoreMy ordersDownloads & licensesAccountMy profileSettingsMy inquiriesAcademyStoreMy accountVeyomint Academy — Fees & Receipts← My CoursesFees & payment recordsFee invoices are amounts your academy bills you (installments, cohort fees, or manual invoices). Payment receipts confirm successful course checkout payments processed through the payment gateway. A receipt does not always have a separate fee invoi"
+  },
+  "p4_002_003_ownershipProbes": [
+    {
+      "path": "/academy/billing/invoices/00000000-0000-0000-0000-000000000000",
+      "httpStatus": 200,
+      "showsNotFound": true
+    },
+    {
+      "path": "/academy/billing/receipts/00000000-0000-0000-0000-000000000000",
+      "httpStatus": 200,
+      "showsNotFound": true
+    }
+  ],
+  "p4_004_billingPrint": {
+    "htmlBg": "rgb(255, 255, 255)",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(16, 16, 16)",
+    "authWorkspaceBg": "rgb(255, 255, 255)",
+    "headerDisplay": "none",
+    "sidebarDisplay": "none",
+    "bannerDisplay": "none",
+    "visibleFooters": 0,
+    "mainBg": "rgb(255, 255, 255)",
+    "mainColor": "rgb(16, 16, 16)"
+  },
+  "p4_005_006_passwordUx": {
+    "passwordInputCount": 3,
+    "toggleButtonCount": 4,
+    "inputIds": [
+      "veyomint-settings-current-password",
+      "veyomint-settings-new-password",
+      "veyomint-settings-confirm-password"
+    ],
+    "unlabeledPwInputs": 0,
+    "toggleWorked": true
+  },
+  "p4_008_dedupeProgress": {
+    "progressbarCount": 1,
+    "bars": [
+      {
+        "ariaValueNow": "0",
+        "ariaLabel": "0 of 6 lessons completed"
+      }
+    ],
+    "headings": [
+      "Upcoming Regular Classes",
+      "Course Curriculum & Lessons",
+      "Contact Academy Support",
+      "Batch communities"
+    ],
+    "nestedMains": 0
+  },
+  "p4_009_all4xx5xxUrls": [],
+  "p4_010_ordersDownloads": {
+    "/account/orders": {
+      "h1": "Store purchases"
+    },
+    "/account/downloads": {
+      "h1": "Store purchases"
+    }
+  },
+  "responsiveChecks": [
+    {
+      "vp": "320px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [
+    {
+      "context": "student",
+      "url": "/account/settings",
+      "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the serv"
+    }
+  ],
+  "hydrationErrors": [
+    {
+      "context": "student",
+      "url": "/account/settings",
+      "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the serv"
+    }
+  ],
+  "pageErrors": []
+}

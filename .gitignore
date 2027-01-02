@@ -17,7 +17,11 @@
 # Testing
 /coverage
 /playwright-report
+/playwright/.auth/
 /test-results
+/docs/audits/**/storage-*.json
+/docs/audits/**/playwright-student-auth.json
+/docs/audits/**/playwright-*-auth.json
 
 # Debug
 npm-debug.log*

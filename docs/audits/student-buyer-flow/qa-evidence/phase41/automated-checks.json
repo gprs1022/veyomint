@@ -1,0 +1,20 @@
+{
+  "date": "2027-01-01",
+  "vitest": {
+    "command": "npm run check",
+    "result": "PASS",
+    "testFiles": 40,
+    "tests": 160
+  },
+  "nextBuild": {
+    "command": "npx next build",
+    "result": "PASS"
+  },
+  "playwrightPhase41": {
+    "command": "npx playwright test --config=docs/audits/student-buyer-flow/qa-evidence/phase41/playwright.phase41.config.ts",
+    "baseURL": "http://127.0.0.1:3100",
+    "mode": "production (next start, NODE_ENV=production)",
+    "result": "5/5 PASS",
+    "outputFile": "playwright-results.json"
+  }
+}

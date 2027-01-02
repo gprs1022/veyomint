@@ -1,0 +1,323 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config=docs/audits/student-buyer-flow/qa-evidence/phase5/playwright.phase5.config.ts",
+      "--grep",
+      "consent banner|authorization smoke"
+    ],
+    "configFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase5\\playwright.phase5.config.ts",
+    "rootDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Pradeep Singh/Pictures/veyomint/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "phase5-final-regression.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "snapshotDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "testIgnore": [],
+        "testMatch": "phase5-final-regression.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3100",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase5\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "phase5-final-regression.spec.ts",
+      "file": "phase5-final-regression.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "P5-007 — mobile consent banner",
+          "file": "phase5-final-regression.spec.ts",
+          "line": 204,
+          "column": 6,
+          "specs": [
+            {
+              "title": "academy caption not covered by consent banner @ 375px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Analytics consent banner not rendered (GTM build/runtime)",
+                      "location": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                        "line": 216,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 12729,
+                      "errors": [],
+                      "stdout": [
+                        {
+                          "text": "[qa-phase5] Asset 5bed719a-e2fc-4cc7-b0f9-81162920d0c5 download URL → http://127.0.0.1:3100/logo.png\n"
+                        }
+                      ],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T18:58:50.179Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                            "line": 0,
+                            "column": 0
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Analytics consent banner not rendered (GTM build/runtime)",
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                            "line": 216,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d8994fe328f22ea85cba-165fcd5bbca7a86e0c75",
+              "file": "phase5-final-regression.spec.ts",
+              "line": 205,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "P5-002 — authorization smoke",
+          "file": "phase5-final-regression.spec.ts",
+          "line": 238,
+          "column": 6,
+          "specs": [
+            {
+              "title": "student A cannot open student B invoice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2038,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T18:59:04.730Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                            "line": 0,
+                            "column": 0
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d8994fe328f22ea85cba-74dc0acf92a624333116",
+              "file": "phase5-final-regression.spec.ts",
+              "line": 239,
+              "column": 3
+            },
+            {
+              "title": "combined account reaches academy dashboard and store downloads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1867,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T18:59:06.827Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase5-final-regression.spec.ts",
+                            "line": 0,
+                            "column": 0
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d8994fe328f22ea85cba-94a6ec646aea5204b639",
+              "file": "phase5-final-regression.spec.ts",
+              "line": 249,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2027-01-01T18:58:45.082Z",
+    "duration": 24834.044,
+    "expected": 2,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

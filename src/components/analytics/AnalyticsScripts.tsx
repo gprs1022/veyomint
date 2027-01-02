@@ -15,6 +15,7 @@ interface AnalyticsScriptsProps {
 export function AnalyticsScripts({ gtmId, gaId }: AnalyticsScriptsProps) {
   const pathname = usePathname() ?? "/";
   const [consent, setConsent] = useState<"granted" | "denied" | "unknown">("unknown");
+  const [consentReady, setConsentReady] = useState(false);
 
   const activeGtm = gtmId?.trim() || "";
   // Single analytics pipeline rule: prefer GTM if both are set; never load both concurrently.
@@ -32,6 +33,8 @@ export function AnalyticsScripts({ gtmId, gaId }: AnalyticsScriptsProps) {
       }
     } catch {
       setConsent("denied");
+    } finally {
+      setConsentReady(true);
     }
   }, []);
 
@@ -76,10 +79,10 @@ export function AnalyticsScripts({ gtmId, gaId }: AnalyticsScriptsProps) {
         </>
       )}
 
-      {consent === "unknown" && (
+      {consentReady && consent === "unknown" && (
         <aside
           aria-label="Analytics consent notice"
-          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-elevated)] p-4 text-xs shadow-xl"
+          className="analytics-consent-banner fixed z-50 max-w-sm rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-elevated)] p-4 text-xs shadow-xl print:hidden max-sm:inset-x-4 max-sm:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] max-sm:top-auto max-sm:right-auto max-sm:max-w-none sm:bottom-4 sm:right-4"
         >
           <p className="font-semibold text-[var(--text-primary)]">
             Privacy &amp; Analytics Preferences

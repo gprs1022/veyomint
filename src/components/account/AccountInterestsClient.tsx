@@ -92,6 +92,7 @@ export function AccountInterestsClient({
                 className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-creative)]"
                 checked={active}
                 onChange={() => setSelected(opt.value)}
+                suppressHydrationWarning
               />
               <span>
                 <span className="block text-sm font-medium text-[var(--text-primary)]">{opt.label}</span>

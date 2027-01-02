@@ -183,7 +183,7 @@ export function HeaderNav({ user }: HeaderNavProps) {
             width={34}
             height={34}
             className="h-8 w-8 rounded-full object-contain"
-            priority
+            priority={pathname === "/"}
           />
           <span>Veyomint</span>
         </Link>

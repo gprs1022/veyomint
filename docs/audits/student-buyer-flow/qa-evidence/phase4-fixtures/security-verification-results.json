@@ -1,0 +1,29 @@
+{
+  "timestamp": "2027-01-01T17:20:00.000Z",
+  "runtime": "production next start :3100",
+  "playwright": "9/9 PASS (phase4-fixture-security.spec.ts)",
+  "ownershipMatrix": [
+    { "actor": "studentA", "resource": "invoiceA", "expected": "200 document", "result": "PASS" },
+    { "actor": "studentA", "resource": "invoiceB", "expected": "not found UI", "result": "PASS" },
+    { "actor": "studentB", "resource": "invoiceB", "expected": "200 document", "result": "PASS" },
+    { "actor": "studentA", "resource": "receiptOrderA", "expected": "200 Course payment receipt", "result": "PASS" },
+    { "actor": "studentB", "resource": "receiptOrderA", "expected": "no receipt heading", "result": "PASS" },
+    { "actor": "buyer", "resource": "storeDownloads", "expected": "#store-downloads visible", "result": "PASS" },
+    { "actor": "studentA", "resource": "buyerLicenseApi", "expected": "4xx", "result": "PASS" },
+    { "actor": "unauthenticated", "resource": "billing", "expected": "login redirect", "result": "PASS (phase41 prior)" }
+  ],
+  "passwordRotation": {
+    "account": "qa-password-rotate@veyomint.local",
+    "oldPasswordRejectedAfterChange": true,
+    "newPasswordLogin": true,
+    "otherSessionRevokedOnMe": true,
+    "restoredToSeedDevPassword": true
+  },
+  "billingTotals": {
+    "studentAInvoiceRows": 7,
+    "pendingInvoiceTotalMinor": 500000,
+    "paidInvoiceTotalMinorExcludingLinked": 349900,
+    "paidReceiptTotalMinor": 299900,
+    "note": "Invoice and receipt totals displayed separately on billing page (no double-count)."
+  }
+}

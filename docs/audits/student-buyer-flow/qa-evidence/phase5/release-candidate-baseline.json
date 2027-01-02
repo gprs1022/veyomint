@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2027-01-02",
+  "gitRevision": "08a48972d6cc42119fad8983a21626b441cbbc06",
+  "branch": "feat/design",
+  "database": "localhost PostgreSQL (local only)",
+  "fixtures": "QA-P4-* retained; see phase4-fixtures/fixture-inventory.json",
+  "unrelatedWorkingTree": "docs/performance/*, docs/27-28 plans, agent tmp scripts — not Phase 5 scope",
+  "knownDebt": "ESLint 6 warnings (unchanged); Prisma EPERM on Windows if node locks engine during generate"
+}

@@ -68,7 +68,7 @@ Arjun adds a character rig on his phone. He has no account yet. Both checkouts (
 | --- | --- |
 | Correct password, email unverified | `403 EMAIL_NOT_VERIFIED` — “Verify your email to continue.” Shows **Resend verification email** button |
 | Incorrect credentials | `401 Unauthorized` — “Invalid email or password.” Keeps verification status private |
-| Forgot password | `200 OK` — “If an account exists for that email, a password reset link has been queued.” Single-use link revokes all active sessions |
+| Forgot password | `200 OK` — “If an account exists for that email, we sent a password reset link. Check your inbox.” Single-use link revokes all active sessions |
 | Link missing, expired, or used | Shows alert + **Request a new reset link** (`/forgot-password`) and **Back to Sign In** (`/login`) |
 | Too many attempts | `429 Rate Limited` with `Retry-After` header |
 | Email opened on another device | *(Suggested wording)* “Email verified. Return to the browser where you started checkout and sign in.” |

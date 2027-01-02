@@ -677,3 +677,87 @@ h2[class*="text-5xl"] {
 .auth-shell__scrim {
   background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.1));
 }
+
+/* Authenticated workspace: hide marketing chrome on Academy dashboard/billing when AccountShell is used. */
+body:has([data-auth-workspace]) .site-header,
+body:has([data-auth-workspace]) footer,
+body:has([data-auth-workspace]) .page-backdrop {
+  display: none;
+}
+
+/* Academy billing: print only fee/receipt content (scoped via data-academy-billing-print on main). */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html:has([data-academy-billing-print]),
+  body:has([data-academy-billing-print]) {
+    background: #fff !important;
+    color: #101010 !important;
+  }
+
+  body:has([data-academy-billing-print]) .auth-workspace,
+  body:has([data-academy-billing-print]) [data-auth-workspace],
+  body:has([data-academy-billing-print]) [data-auth-workspace] > div {
+    background: #fff !important;
+    color: #101010 !important;
+    box-shadow: none !important;
+  }
+
+  body:has([data-academy-billing-print]) {
+    background: #fff !important;
+    color: #101010 !important;
+  }
+
+  body:has([data-academy-billing-print]) .site-header,
+  body:has([data-academy-billing-print]) footer,
+  body:has([data-academy-billing-print]) .page-backdrop,
+  body:has([data-academy-billing-print]) .billing-screen-only,
+  body:has([data-academy-billing-print]) .print\:hidden,
+  body:has([data-academy-billing-print]) .analytics-consent-banner,
+  body:has([data-academy-billing-print]) [data-auth-workspace] aside,
+  body:has([data-academy-billing-print]) nav[aria-label="Workspace areas"],
+  body:has([data-academy-billing-print]) nav[aria-label="Account navigation"],
+  body:has([data-academy-billing-print]) .auth-workspace > div > footer {
+    display: none !important;
+  }
+
+  body:has([data-academy-billing-print]) [data-academy-billing-print] {
+    max-width: none !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #101010 !important;
+  }
+
+  body:has([data-academy-billing-print]) .academy-billing-print,
+  body:has([data-academy-billing-print]) .academy-billing-print * {
+    --text-primary: #101010;
+    --text-secondary: #333333;
+    --text-muted: #555555;
+    --accent-creative-ink: #0a6b4a;
+    --accent-tech-ink: #101010;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --border-subtle: #cccccc;
+    color: #101010;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body:has([data-academy-billing-print]) .academy-billing-print h1,
+  body:has([data-academy-billing-print]) .academy-billing-print h2,
+  body:has([data-academy-billing-print]) .academy-billing-print p,
+  body:has([data-academy-billing-print]) .academy-billing-print span {
+    color: #101010 !important;
+  }
+
+  body:has([data-academy-billing-print]) .billing-print-record {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #cccccc !important;
+    margin-bottom: 8px;
+    padding: 12px !important;
+  }
+}
