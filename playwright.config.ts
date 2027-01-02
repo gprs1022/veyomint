@@ -26,9 +26,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node node_modules/next/dist/bin/next start -p 3100",
+    command: "npx next start -p 3100",
     url: "http://127.0.0.1:3100/api/health/live",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    env: { ...process.env, NODE_ENV: "production" },
   },
 });
