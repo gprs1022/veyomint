@@ -1,0 +1,276 @@
+{
+  "timestamp": "2027-01-01T20:11:50.038Z",
+  "baseUrl": "http://127.0.0.1:3101",
+  "publicRoutes": [
+    {
+      "route": "/",
+      "status": 200,
+      "h1": "Engineering technology.Designing experiences.",
+      "styled": true,
+      "overflow": false,
+      "textLen": 105239
+    },
+    {
+      "route": "/login",
+      "status": 200,
+      "h1": "Welcome back.",
+      "styled": true,
+      "overflow": false,
+      "textLen": 37594
+    },
+    {
+      "route": "/academy",
+      "status": 200,
+      "h1": "Learn a skill.Make something with it.",
+      "styled": true,
+      "overflow": false,
+      "textLen": 79351
+    },
+    {
+      "route": "/store",
+      "status": 200,
+      "h1": "Animation assets for your next story.",
+      "styled": true,
+      "overflow": false,
+      "textLen": 51242
+    },
+    {
+      "route": "/store/shop",
+      "status": 200,
+      "h1": "Digital Asset Shop",
+      "styled": true,
+      "overflow": false,
+      "textLen": 35796
+    },
+    {
+      "route": "/team",
+      "status": 200,
+      "h1": "The people behind Veyomint.",
+      "styled": true,
+      "overflow": false,
+      "textLen": 51508
+    }
+  ],
+  "mimeAnomalies": [],
+  "chunkLoadErrors": [],
+  "hydrationErrors": [],
+  "pageErrors": [],
+  "unexpectedNetworkErrors": [],
+  "logoPreloadWarnings": [],
+  "academyMobile": [
+    {
+      "viewport": "320px",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "ctas": [
+        {
+          "text": "Explore CoursesExplore Courses",
+          "width": 288,
+          "height": 48,
+          "top": 589,
+          "clipped": false
+        },
+        {
+          "text": "Browse Learning TracksBrowse Learning Tr",
+          "width": 288,
+          "height": 48,
+          "top": 649,
+          "clipped": false
+        },
+        {
+          "text": "2 courses availableAnimation & Creative ",
+          "width": 288,
+          "height": 278,
+          "top": 1294,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "viewport": "375px",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "ctas": [
+        {
+          "text": "Explore CoursesExplore Courses",
+          "width": 343,
+          "height": 48,
+          "top": 544,
+          "clipped": false
+        },
+        {
+          "text": "Browse Learning TracksBrowse Learning Tr",
+          "width": 343,
+          "height": 48,
+          "top": 604,
+          "clipped": false
+        },
+        {
+          "text": "2 courses availableAnimation & Creative ",
+          "width": 343,
+          "height": 227,
+          "top": 1225,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "viewport": "390px",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "ctas": [
+        {
+          "text": "Explore CoursesExplore Courses",
+          "width": 358,
+          "height": 48,
+          "top": 544,
+          "clipped": false
+        },
+        {
+          "text": "Browse Learning TracksBrowse Learning Tr",
+          "width": 358,
+          "height": 48,
+          "top": 604,
+          "clipped": false
+        },
+        {
+          "text": "2 courses availableAnimation & Creative ",
+          "width": 358,
+          "height": 227,
+          "top": 1225,
+          "clipped": false
+        }
+      ]
+    }
+  ],
+  "unauthRedirects": [
+    {
+      "requested": "/academy/dashboard",
+      "landed": "/login?callbackUrl=%2Facademy%2Fdashboard",
+      "redirectedToLogin": true
+    },
+    {
+      "requested": "/academy/billing",
+      "landed": "/login?callbackUrl=%2Facademy%2Fbilling",
+      "redirectedToLogin": true
+    },
+    {
+      "requested": "/account/settings",
+      "landed": "/login?callbackUrl=%2Faccount%2Fsettings",
+      "redirectedToLogin": true
+    },
+    {
+      "requested": "/account/orders",
+      "landed": "/login?callbackUrl=%2Faccount%2Forders",
+      "redirectedToLogin": true
+    },
+    {
+      "requested": "/account/downloads",
+      "landed": "/login?callbackUrl=%2Faccount%2Fdownloads",
+      "redirectedToLogin": true
+    }
+  ],
+  "authenticatedRoutes": [
+    {
+      "route": "/academy/dashboard",
+      "status": 200,
+      "finalPath": "/academy/dashboard",
+      "h1": "Welcome back, QA.",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "status": 200,
+      "finalPath": "/academy/courses/2d-character-animation-fundamentals",
+      "h1": null,
+      "hasAuthWorkspace": false,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/academy/billing",
+      "status": 200,
+      "finalPath": "/academy/billing",
+      "h1": "Fees & payment records",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/account",
+      "status": 200,
+      "finalPath": "/account",
+      "h1": "Welcome back, QA",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/account/profile",
+      "status": 200,
+      "finalPath": "/account/profile",
+      "h1": "My profile",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/account/settings",
+      "status": 200,
+      "finalPath": "/account/settings",
+      "h1": "Settings",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    },
+    {
+      "route": "/store/account",
+      "status": 200,
+      "finalPath": "/store/account",
+      "h1": "Store purchases",
+      "hasAuthWorkspace": true,
+      "nestedMains": 0,
+      "overflow": false
+    }
+  ],
+  "catalogAndTeamChecks": {
+    "academyTestCourseVisible": true,
+    "storeTestAssetVisible": true,
+    "teamLinkedinLinks": [
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/company/gprstech"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/sandeep-singh-3a7297456/"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/satyamgarg13/"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/veerbahadur-sen-a70965221/"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/vikas-dwivedi-668328227/"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/in/nisha-chaurasiya-6a3097234/"
+      },
+      {
+        "text": "LinkedIn",
+        "href": "https://www.linkedin.com/company/veyomint"
+      }
+    ]
+  },
+  "studentLoginStatus": 200
+}

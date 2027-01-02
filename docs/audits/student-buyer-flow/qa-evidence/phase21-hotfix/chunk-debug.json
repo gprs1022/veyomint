@@ -1,0 +1,15 @@
+{
+  "loadingVisible": false,
+  "curriculumVisible": true,
+  "logs": [
+    {
+      "kind": "login",
+      "status": 200
+    },
+    {
+      "kind": "console",
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+    }
+  ]
+}

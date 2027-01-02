@@ -1,0 +1,8 @@
+{
+  "timestamp": "2027-01-02",
+  "procedure": "Deleted .next, npx next build, npx next start -p 3100",
+  "probe": "scripts/qa-gate-b-chunk-probe.mjs",
+  "healthLive": 200,
+  "result": "PASS",
+  "detail": "Public routes return 200; sample /_next/static/chunks/*.js returns 200 with application/javascript"
+}

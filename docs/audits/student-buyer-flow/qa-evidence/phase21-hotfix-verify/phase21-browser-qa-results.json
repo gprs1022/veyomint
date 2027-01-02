@@ -1,0 +1,345 @@
+{
+  "timestamp": "2027-01-01T14:58:15.424Z",
+  "baseUrl": "http://localhost:3001",
+  "p21_001_workspaceFrame": {
+    "S01": {
+      "label": "S01",
+      "path": "/academy/dashboard",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "none",
+      "hasSidebar": true,
+      "hasPillarNav": true,
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "My courses"
+      ],
+      "mainCount": 1,
+      "nestedMains": 0,
+      "visibleFooters": [],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "S02": {
+      "label": "S02",
+      "path": "/academy/dashboard/2d-character-animation-fundamentals",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "none",
+      "hasSidebar": true,
+      "hasPillarNav": true,
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "My courses"
+      ],
+      "mainCount": 1,
+      "nestedMains": 0,
+      "visibleFooters": [],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "S03": {
+      "label": "S03",
+      "path": "/academy/billing",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "none",
+      "hasSidebar": true,
+      "hasPillarNav": true,
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "Fees & receipts"
+      ],
+      "mainCount": 1,
+      "nestedMains": 0,
+      "visibleFooters": [],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    }
+  },
+  "p21_002_s02Hydration5Reloads": {
+    "reloads": [
+      {
+        "reload": 1,
+        "consoleErrorCount": 0,
+        "hydrationErrorCount": 0,
+        "hydrationSample": null
+      },
+      {
+        "reload": 2,
+        "consoleErrorCount": 0,
+        "hydrationErrorCount": 0,
+        "hydrationSample": null
+      },
+      {
+        "reload": 3,
+        "consoleErrorCount": 0,
+        "hydrationErrorCount": 0,
+        "hydrationSample": null
+      },
+      {
+        "reload": 4,
+        "consoleErrorCount": 0,
+        "hydrationErrorCount": 0,
+        "hydrationSample": null
+      },
+      {
+        "reload": 5,
+        "consoleErrorCount": 0,
+        "hydrationErrorCount": 0,
+        "hydrationSample": null
+      }
+    ],
+    "totalHydrationErrors": 0,
+    "totalConsoleErrors": 0
+  },
+  "p21_003_ordersDownloadsRedirects": {
+    "/account/orders": {
+      "httpStatus": 200,
+      "locationHeader": null,
+      "browserFinalUrl": "/account/orders"
+    },
+    "/account/downloads": {
+      "httpStatus": 200,
+      "locationHeader": null,
+      "browserFinalUrl": "/account/downloads"
+    },
+    "/academy/profile": {
+      "httpStatus": 307,
+      "locationHeader": "/account/profile",
+      "browserFinalUrl": "/account/profile"
+    }
+  },
+  "p21_004_academyHero375": {
+    "overflow": false,
+    "scrollWidth": 375,
+    "innerWidth": 375,
+    "ctas": [
+      {
+        "text": "Explore CoursesExplore Courses",
+        "top": 544,
+        "width": 343,
+        "height": 48,
+        "clipped": false
+      },
+      {
+        "text": "Browse Learning TracksBrowse Learning Tracks",
+        "top": 604,
+        "width": 343,
+        "height": 48,
+        "clipped": false
+      },
+      {
+        "text": "2 courses availableAnimation & Creative ProductionCreate character-driven 2D scenes or work through a Blender production pipeline with live classes and replays.Explore courses →",
+        "top": 1225,
+        "width": 343,
+        "height": 227,
+        "clipped": false
+      }
+    ]
+  },
+  "p21_billingPrint": {
+    "headerDisplay": "none",
+    "sidebarDisplay": "none",
+    "bannerDisplay": "none",
+    "backdropDisplay": "none",
+    "visibleFootersInPrint": 0,
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(16, 16, 16)",
+    "mainBg": "rgb(255, 255, 255)",
+    "mainColor": "rgb(16, 16, 16)"
+  },
+  "p1_01_upcomingRegression": {
+    "containsPastSession": false,
+    "containsEmptyCopy": true
+  },
+  "responsive320_375_1440": [
+    {
+      "vp": "320px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "320px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "375px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S06",
+      "route": "/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "vp": "1440px",
+      "sid": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [
+    {
+      "context": "student",
+      "url": "/academy/dashboard",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "pageErrors": [],
+  "networkFailures": []
+}

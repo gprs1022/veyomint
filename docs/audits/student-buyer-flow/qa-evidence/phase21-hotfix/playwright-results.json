@@ -1,0 +1,170 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config=docs/audits/student-buyer-flow/qa-evidence/phase21-hotfix/playwright.hotfix.config.ts"
+    ],
+    "configFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase21-hotfix\\playwright.hotfix.config.ts",
+    "rootDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Pradeep Singh/Pictures/veyomint/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "phase21-hotfix-workspace.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "snapshotDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "testIgnore": [],
+        "testMatch": "phase21-hotfix-workspace.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3001",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase21-hotfix\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 8,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "phase21-hotfix-workspace.spec.ts",
+      "file": "phase21-hotfix-workspace.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Phase 2.1 P0 — course workspace runtime",
+          "file": "phase21-hotfix-workspace.spec.ts",
+          "line": 73,
+          "column": 6,
+          "specs": [
+            {
+              "title": "consent variants, reload stress, client navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 41071,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T14:19:48.663Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "933d6de4f6871f8349a3-b8e28e58ec536a11a3c1",
+              "file": "phase21-hotfix-workspace.spec.ts",
+              "line": 76,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2027-01-01T14:19:47.966Z",
+    "duration": 42819.119,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

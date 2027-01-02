@@ -1,0 +1,20 @@
+{
+  "timestamp": "2027-01-01T13:20:00.000Z",
+  "automated": {
+    "npm_test": { "files": 36, "tests": 139, "status": "PASSED" },
+    "npm_run_check": { "status": "PASSED", "eslintErrors": 0 },
+    "npm_run_build": {
+      "status": "BLOCKED",
+      "error": "EPERM: operation not permitted, rename query_engine-windows.dll.node"
+    }
+  },
+  "fixes_applied": {
+    "TASK-P21-001": "Created src/app/academy/dashboard/layout.tsx and billing/layout.tsx; inner pages use div not nested main",
+    "TASK-P21-002": "Nested main removed; StudentWorkspaceInteractive loaded with next/dynamic ssr:false",
+    "TASK-P21-003": "No code change; redirects unchanged",
+    "TASK-P21-004": "AcademyStudioHero CTA stack on narrow viewports",
+    "TASK-P21-005": "Test count 137→136 was removed nav cases; restored to 139 with layout test",
+    "TASK-P21-006": "Build EPERM unchanged"
+  },
+  "browser_qa": "NOT RUN — re-run Antigravity/Playwright against localhost:3001 with student@veyomint.local"
+}

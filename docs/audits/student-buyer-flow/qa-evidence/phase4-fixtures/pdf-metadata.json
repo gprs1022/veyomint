@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2027-01-01",
+  "method": "Playwright page.pdf (A4, printBackground) on next start :3100",
+  "files": {
+    "invoice-a4.pdf": { "estimatedPages": 1, "bytes": 79075 },
+    "receipt-a4.pdf": { "estimatedPages": 1, "bytes": 61532 },
+    "billing-summary-multipage.pdf": { "estimatedPages": 2, "bytes": 127091 }
+  },
+  "note": "Page counts estimated via /Type /Page markers in PDF bytes; verify visually if needed."
+}

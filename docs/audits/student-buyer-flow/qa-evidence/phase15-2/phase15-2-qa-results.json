@@ -1,0 +1,540 @@
+{
+  "timestamp": "2027-01-01T13:06:35.261Z",
+  "baseUrl": "http://localhost:3001",
+  "newQa001_printConsent": {
+    "consentBannerPresent": true,
+    "consentBannerDisplay": "none",
+    "headerDisplay": "none",
+    "backdropDisplay": "none",
+    "visibleFootersInPrint": 0,
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(16, 16, 16)",
+    "mainBg": "rgb(255, 255, 255)",
+    "mainColor": "rgb(16, 16, 16)"
+  },
+  "newQa002_store320px": [
+    {
+      "route": "/store/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/store/account?section=orders",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/store/account?section=downloads",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    }
+  ],
+  "newQa003_profileSettingsA11y": [
+    {
+      "label": "S04-profile",
+      "path": "/account/profile",
+      "totalInputs": 9,
+      "unlabeledCount": 0,
+      "unlabeled": []
+    },
+    {
+      "label": "S07-settings",
+      "path": "/account/settings",
+      "totalInputs": 6,
+      "unlabeledCount": 0,
+      "unlabeled": []
+    }
+  ],
+  "newQa004_supportFormA11y": {
+    "label": "S02",
+    "path": "/academy/dashboard/2d-character-animation-fundamentals",
+    "totalInputs": 8,
+    "unlabeledCount": 0,
+    "unlabeled": []
+  },
+  "newQa005_hydrationErrors": [
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the serv"
+    }
+  ],
+  "phase1_regression": {
+    "P1_01_upcoming": {
+      "containsPastSession": false,
+      "containsEmptyCopy": true,
+      "preview": "Upcoming Regular ClassesNo upcoming classes scheduled."
+    }
+  },
+  "phase2_checks": {
+    "s01": {
+      "label": "S01",
+      "path": "/academy/dashboard",
+      "h1": "Welcome back, QA.",
+      "hasAuthWorkspace": false,
+      "siteHeaderDisplay": "block",
+      "allFooters": [
+        {
+          "cls": "overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
+          "display": "block",
+          "text": "VeyomintTechnology Company & Creator Studio. Idea, product, "
+        }
+      ],
+      "activeNavCount": 0,
+      "activeNavLinks": null,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s02": {
+      "label": "S02",
+      "path": "/academy/dashboard/2d-character-animation-fundamentals",
+      "h1": "2D Character Animation & Storytelling Mastery",
+      "hasAuthWorkspace": false,
+      "siteHeaderDisplay": "block",
+      "allFooters": [
+        {
+          "cls": "overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
+          "display": "block",
+          "text": "VeyomintTechnology Company & Creator Studio. Idea, product, "
+        }
+      ],
+      "activeNavCount": 0,
+      "activeNavLinks": null,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s03_screen": {
+      "label": "S03-screen",
+      "path": "/academy/billing",
+      "h1": "Fees, Invoices & Payment Receipts",
+      "hasAuthWorkspace": false,
+      "siteHeaderDisplay": "block",
+      "allFooters": [
+        {
+          "cls": "overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
+          "display": "block",
+          "text": "VeyomintTechnology Company & Creator Studio. Idea, product, "
+        }
+      ],
+      "activeNavCount": 0,
+      "activeNavLinks": null,
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s06": {
+      "label": "S06",
+      "path": "/account",
+      "h1": "Welcome back, QA",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "missing",
+      "allFooters": [
+        {
+          "cls": "mt-12 border-t border-[var(--border-subtle)] py-6 text-center text-xs text-[var(",
+          "display": "none",
+          "text": "© 2027 VeyomintPrivacy · Terms"
+        }
+      ],
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "Overview"
+      ],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s04": {
+      "label": "S04",
+      "path": "/account/profile",
+      "h1": "My profile",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "missing",
+      "allFooters": [
+        {
+          "cls": "mt-12 border-t border-[var(--border-subtle)] py-6 text-center text-xs text-[var(",
+          "display": "none",
+          "text": "© 2027 VeyomintPrivacy · Terms"
+        }
+      ],
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "My profile"
+      ],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s04_hasPasswordInput": 0,
+    "s07": {
+      "label": "S07",
+      "path": "/account/settings",
+      "h1": "Settings",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "missing",
+      "allFooters": [
+        {
+          "cls": "mt-12 border-t border-[var(--border-subtle)] py-6 text-center text-xs text-[var(",
+          "display": "none",
+          "text": "© 2027 VeyomintPrivacy · Terms"
+        }
+      ],
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "Settings"
+      ],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "s07_hasPasswordInput": 2,
+    "redirect_/account/orders": "/account/orders",
+    "redirect_/account/downloads": "/account/downloads",
+    "redirect_/academy/profile": "/account/profile",
+    "s05": {
+      "label": "S05",
+      "path": "/store/account",
+      "h1": "Store purchases",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "missing",
+      "allFooters": [
+        {
+          "cls": "mt-12 border-t border-[var(--border-subtle)] py-6 text-center text-xs text-[var(",
+          "display": "none",
+          "text": "© 2027 VeyomintPrivacy · Terms"
+        }
+      ],
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "Downloads & licenses"
+      ],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    },
+    "buyer_store_orders": {
+      "label": "BUYER-S05-orders",
+      "path": "/store/account?section=orders",
+      "h1": "Store purchases",
+      "hasAuthWorkspace": true,
+      "siteHeaderDisplay": "missing",
+      "allFooters": [
+        {
+          "cls": "mt-12 border-t border-[var(--border-subtle)] py-6 text-center text-xs text-[var(",
+          "display": "none",
+          "text": "© 2027 VeyomintPrivacy · Terms"
+        }
+      ],
+      "activeNavCount": 1,
+      "activeNavLinks": [
+        "My orders"
+      ],
+      "overflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "hasComingSoon": false
+    }
+  },
+  "responsiveMatrix": [
+    {
+      "viewport": "320px",
+      "screenId": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S05",
+      "route": "/store/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S06",
+      "route": "/account",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "320px",
+      "screenId": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S05",
+      "route": "/store/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S06",
+      "route": "/account",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "375px",
+      "screenId": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S05",
+      "route": "/store/account",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S06",
+      "route": "/account",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "768px",
+      "screenId": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S06",
+      "route": "/account",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1024px",
+      "screenId": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S01",
+      "route": "/academy/dashboard",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S02",
+      "route": "/academy/dashboard/2d-character-animation-fundamentals",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S03",
+      "route": "/academy/billing",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S04",
+      "route": "/account/profile",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S05",
+      "route": "/store/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S06",
+      "route": "/account",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": "1440px",
+      "screenId": "S07",
+      "route": "/account/settings",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [
+    {
+      "context": "student",
+      "url": "/academy/dashboard/2d-character-animation-fundamentals",
+      "text": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the serv"
+    }
+  ],
+  "pageErrors": [],
+  "networkFailures": []
+}

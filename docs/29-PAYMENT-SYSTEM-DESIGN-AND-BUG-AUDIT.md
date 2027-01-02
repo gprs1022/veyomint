@@ -199,7 +199,7 @@ stateDiagram-v2
 - [x] Admin **Payments** tab (`/admin/payments`) + `POST /api/admin/payments/sync` *(2026-12-31)*
 - [x] Alerting: structured log `payment_webhook_signature_invalid` + outbox alert on reconciliation auto-fulfill *(2026-12-31)*
 - [x] Monthly CSV: `GET /api/admin/payments/reconciliation?month=YYYY-MM` *(2026-12-31)*
-- [ ] Archive live-test catalog items after ₹1 verification completes *(operational — see [30-PAYMENT-LIVE-TEST-SCENARIOS.md](./30-PAYMENT-LIVE-TEST-SCENARIOS.md) §9)*:
+- [ ] Archive live-test catalog items after ₹1 verification completes *(operational — live UPI + store refund verified 2027-01-01; see [30-PAYMENT-LIVE-TEST-SCENARIOS.md](./30-PAYMENT-LIVE-TEST-SCENARIOS.md) §9 & §11)*:
   - Academy: `/academy/courses/razorpay-live-test-1-inr` → `DRAFT` / unlisted / delete per policy
   - Store: `/store/shop/razorpay-live-test-1-inr` (`VST-TEST-1INR`) → unpublish or remove
 

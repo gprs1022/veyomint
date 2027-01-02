@@ -1,0 +1,19 @@
+{
+  "timestamp": "2027-01-01T20:24:19.948Z",
+  "base": "http://127.0.0.1:3101",
+  "catalog": {
+    "academyListsLiveTest": true,
+    "storeListsLiveTest": true
+  },
+  "workspace": {
+    "status": 200,
+    "location": null,
+    "followStatus": 200,
+    "finalUrl": "http://127.0.0.1:3101/academy/dashboard/2d-character-animation-fundamentals",
+    "hasWorkspaceLoader": false
+  },
+  "unauthorizedWorkspace": {
+    "status": 403
+  },
+  "razorpayKeyMode": "live"
+}

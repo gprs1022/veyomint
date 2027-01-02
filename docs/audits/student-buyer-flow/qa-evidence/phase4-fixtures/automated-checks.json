@@ -1,0 +1,15 @@
+{
+  "timestamp": "2027-01-01",
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "PASS",
+      "detail": "160 tests (tsc + eslint + vitest) — same session as fixture E2E"
+    },
+    {
+      "command": "npx next build",
+      "result": "PASS",
+      "detail": "Production build used for next start :3100 fixture run"
+    }
+  ]
+}

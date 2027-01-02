@@ -1,0 +1,21 @@
+{
+  "date": "2027-01-01",
+  "vitest": {
+    "command": "npm run check",
+    "result": "PASS",
+    "testFiles": 39,
+    "tests": 155
+  },
+  "nextBuild": {
+    "command": "npx next build",
+    "result": "PASS",
+    "note": "Post–Phase 4 routes include /academy/billing/invoices/[invoiceId] and /academy/billing/receipts/[orderId]"
+  },
+  "playwright": {
+    "command": "npx playwright test --config=docs/audits/student-buyer-flow/qa-evidence/phase4/playwright.phase4.config.ts",
+    "baseURL": "http://localhost:3003",
+    "mode": "development (next dev)",
+    "result": "8/8 PASS",
+    "outputFile": "playwright-results.json"
+  }
+}

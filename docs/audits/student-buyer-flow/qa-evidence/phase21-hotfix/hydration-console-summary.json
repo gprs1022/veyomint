@@ -1,0 +1,19 @@
+{
+  "scenarios": [
+    {
+      "name": "empty-localStorage",
+      "criticalConsole": [],
+      "reloadCritical": []
+    },
+    {
+      "name": "consent-granted",
+      "criticalConsole": [],
+      "reloadCritical": []
+    },
+    {
+      "name": "consent-denied",
+      "criticalConsole": [],
+      "reloadCritical": []
+    }
+  ]
+}

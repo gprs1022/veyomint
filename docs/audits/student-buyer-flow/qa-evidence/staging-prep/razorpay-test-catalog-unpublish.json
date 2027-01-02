@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2027-01-01T20:21:57.858Z",
+  "slug": "razorpay-live-test-1-inr",
+  "mode": "apply-local-draft",
+  "course": {
+    "id": "0c2945ac-42b3-4419-8bda-738eb49b3707",
+    "title": "Razorpay Live Test Course (₹1)",
+    "status": "DRAFT",
+    "enrollmentCount": 0,
+    "orderCount": 0
+  },
+  "storeAsset": {
+    "id": "5bed719a-e2fc-4cc7-b0f9-81162920d0c5",
+    "title": "Razorpay Live Test Asset (₹1)",
+    "sku": "VST-TEST-1INR",
+    "status": "DRAFT",
+    "licenseCount": 2,
+    "orderItemCount": 2
+  },
+  "applied": {
+    "course": false,
+    "storeAsset": false
+  }
+}

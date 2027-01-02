@@ -1,0 +1,443 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/phase4-billing-security.spec.ts",
+      "e2e/phase3-academy-and-store.spec.ts",
+      "--config=docs/audits/student-buyer-flow/qa-evidence/phase3/playwright.phase3.config.ts",
+      "--workers=1"
+    ],
+    "configFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase3\\playwright.phase3.config.ts",
+    "rootDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Pradeep Singh/Pictures/veyomint/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/Pradeep Singh/Pictures/veyomint/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "phase3-academy-and-store.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "snapshotDir": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e",
+        "testIgnore": [],
+        "testMatch": "phase3-academy-and-store.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3002",
+          "trace": "retain-on-failure",
+          "screenshot": "on",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\docs\\audits\\student-buyer-flow\\qa-evidence\\phase3\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "phase3-academy-and-store.spec.ts",
+      "file": "phase3-academy-and-store.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Phase 3 — academy learning UX",
+          "file": "phase3-academy-and-store.spec.ts",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "dashboard shows welcome name, progress, and next class or empty state",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 9525,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:17:5",
+                        "location": {
+                          "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                          "column": 20,
+                          "line": 10
+                        },
+                        "snippet": "   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                            "column": 20,
+                            "line": 10
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:17:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T15:46:18.176Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-4dece-d-next-class-or-empty-state-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-4dece-d-next-class-or-empty-state-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-4dece-d-next-class-or-empty-state-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                        "column": 20,
+                        "line": 10
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1504712c5aef002446b6-93d61ed0d0b14b46a506",
+              "file": "phase3-academy-and-store.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "course workspace shows progress and attendance empty phrasing",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1338,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:29:5",
+                        "location": {
+                          "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                          "column": 20,
+                          "line": 10
+                        },
+                        "snippet": "   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                            "column": 20,
+                            "line": 10
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:29:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T15:46:29.189Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-faf67-d-attendance-empty-phrasing-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-faf67-d-attendance-empty-phrasing-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-faf67-d-attendance-empty-phrasing-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                        "column": 20,
+                        "line": 10
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1504712c5aef002446b6-19f79d0ecea8c51dcbdb",
+              "file": "phase3-academy-and-store.spec.ts",
+              "line": 28,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Phase 3 — store account redirects",
+          "file": "phase3-academy-and-store.spec.ts",
+          "line": 40,
+          "column": 6,
+          "specs": [
+            {
+              "title": "orders redirect lands on My orders",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1189,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:42:5",
+                        "location": {
+                          "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                          "column": 20,
+                          "line": 10
+                        },
+                        "snippet": "   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                            "column": 20,
+                            "line": 10
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:42:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T15:46:31.756Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-f8fe2-redirect-lands-on-My-orders-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-f8fe2-redirect-lands-on-My-orders-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-f8fe2-redirect-lands-on-My-orders-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                        "column": 20,
+                        "line": 10
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1504712c5aef002446b6-367cbbcc6a4d97c50f71",
+              "file": "phase3-academy-and-store.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "downloads redirect lands on Downloads section",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1223,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:49:5",
+                        "location": {
+                          "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                          "column": 20,
+                          "line": 10
+                        },
+                        "snippet": "   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                            "column": 20,
+                            "line": 10
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n   8 |     data: { email: STUDENT_EMAIL, password: STUDENT_PASSWORD },\n   9 |   });\n> 10 |   expect(res.ok()).toBeTruthy();\n     |                    ^\n  11 | }\n  12 |\n  13 | test.describe(\"Phase 3 — academy learning UX\", () => {\n    at loginAsStudent (C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:10:20)\n    at C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts:49:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2027-01-01T15:46:34.104Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-35d0e--lands-on-Downloads-section-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-35d0e--lands-on-Downloads-section-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\test-results\\phase3-academy-and-store-P-35d0e--lands-on-Downloads-section-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "C:\\Users\\Pradeep Singh\\Pictures\\veyomint\\e2e\\phase3-academy-and-store.spec.ts",
+                        "column": 20,
+                        "line": 10
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1504712c5aef002446b6-551bbb518f274bc61d4f",
+              "file": "phase3-academy-and-store.spec.ts",
+              "line": 48,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2027-01-01T15:46:17.661Z",
+    "duration": 18214.490999999998,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}
