@@ -1348,7 +1348,7 @@ async function seedTeamAndFaqs() {
       socialLinks: [
         { label: "Portfolio", url: "https://gprspradeep.netlify.app" },
         { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
-        { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
+        { label: "LinkedIn", url: "https://www.linkedin.com/company/veyomint" },
         { label: "X", url: "https://x.com/gprstech" },
       ],
       experience: [
@@ -1397,7 +1397,7 @@ async function seedTeamAndFaqs() {
       socialLinks: [
         { label: "Portfolio", url: "https://gprspradeep.netlify.app" },
         { label: "YouTube (@ToonAcharya)", url: "https://www.youtube.com/@ToonAcharya" },
-        { label: "LinkedIn", url: "https://www.linkedin.com/company/gprstech" },
+        { label: "LinkedIn", url: "https://www.linkedin.com/company/veyomint" },
         { label: "X", url: "https://x.com/gprstech" },
       ],
       experience: [
