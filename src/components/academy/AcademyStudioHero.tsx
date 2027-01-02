@@ -43,17 +43,17 @@ export function AcademyStudioHero({ afterHero }: { afterHero?: ReactNode }) {
                 Project-based courses in technology and creative skills — starting with 2D animation and Blender, taught
                 by Sandeep Singh and the ToonAcharya team.
               </p>
-              <div className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="#courses"
-                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] sm:px-6 sm:text-base"
+                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)] sm:w-auto sm:px-6 sm:text-base"
                 >
                   <RollingText>Explore Courses</RollingText>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
                 <Link
                   href="#tracks"
-                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border-medium)] bg-[color-mix(in_srgb,var(--bg-canvas)_55%,transparent)] px-4 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:border-[var(--text-primary)] sm:px-6 sm:text-base"
+                  className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-medium)] bg-[color-mix(in_srgb,var(--bg-canvas)_55%,transparent)] px-4 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:border-[var(--text-primary)] sm:w-auto sm:px-6 sm:text-base"
                 >
                   <RollingText>Browse Learning Tracks</RollingText>
                 </Link>

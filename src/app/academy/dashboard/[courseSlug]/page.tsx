@@ -5,8 +5,14 @@ import { Calendar, ExternalLink, FileDown, MessageCircle, PlayCircle, Send, Vide
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/http";
 import { toSafeExternalUrl } from "@/lib/url";
 import { getEnrolledCourseWorkspace } from "@/modules/academy/academy.repo";
+import { filterUpcomingClassSessions } from "@/modules/academy/class-session-upcoming";
+import { StudentWorkspaceInteractiveLoader } from "@/components/academy/StudentWorkspaceInteractiveLoader";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
-import { StudentWorkspaceInteractive } from "@/components/academy/StudentWorkspaceInteractive";
+import {
+  continueLearningHref,
+  continueLearningLabel,
+  pickContinueLearningTarget,
+} from "@/modules/academy/course-progress";
 
 export const dynamic = "force-dynamic";
 
@@ -61,16 +67,17 @@ export default async function EnrolledCourseWorkspacePage({
   } = workspace;
   const safeWhatsappUrl = toSafeExternalUrl(community.whatsappInviteUrl);
   const safeTelegramUrl = toSafeExternalUrl(community.telegramInviteUrl);
-  const upcomingSessions = classSessions.filter(
-    (s) => s.status === "SCHEDULED" || s.status === "LIVE",
-  );
+  const upcomingSessions = filterUpcomingClassSessions(classSessions, new Date());
   const pastSessions = classSessions.filter((s) => s.status === "COMPLETED");
   const presentCount = attendanceRecords.filter(
     (a) => a.status === "PRESENT" || a.status === "LATE",
   ).length;
+  const continueTarget = pickContinueLearningTarget(course.modules, completedLessonIds);
+  const continueHref = continueLearningHref(courseSlug, continueTarget);
+  const continueLabel = continueLearningLabel(continueTarget);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 sm:py-10">
       <Link
         href="/academy/dashboard"
         className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-creative-ink)] hover:underline"
@@ -92,80 +99,25 @@ export default async function EnrolledCourseWorkspacePage({
           Instructor: {batch?.instructorName ?? course.instructorName} •{" "}
           {batch?.scheduleSummary ?? course.scheduleSummary}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href={continueHref}
+            className="inline-flex h-10 items-center rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
+          >
+            {continueLabel}
+          </Link>
+        </div>
       </div>
 
-      {/* 1. Community Access Strip (WhatsApp + Telegram) */}
-      <section className="mt-8 grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-6">
-          <div className="flex items-center gap-3">
-            <MessageCircle className="h-6 w-6 text-[var(--accent-creative-ink)]" aria-hidden="true" />
-            <div>
-              <h2 className="text-lg font-bold">WhatsApp Community</h2>
-              <p className="text-xs text-[var(--text-muted)]">
-                Daily batch updates, critique, and direct peer support
-              </p>
-            </div>
-          </div>
-          {safeWhatsappUrl ? (
-            <a
-              href={safeWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-creative)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
-            >
-              Join WhatsApp Community <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          ) : (
-            <p className="mt-4 text-xs text-[var(--text-muted)]">
-              WhatsApp invite link will appear here once published by your instructor.
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-6">
-          <div className="flex items-center gap-3">
-            <Send className="h-6 w-6 text-[var(--accent-tech-ink)]" aria-hidden="true" />
-            <div>
-              <h2 className="text-lg font-bold">Telegram Community</h2>
-              <p className="text-xs text-[var(--text-muted)]">
-                Announcements, project asset packs, and community channel
-              </p>
-            </div>
-          </div>
-          {safeTelegramUrl ? (
-            <a
-              href={safeTelegramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-4 text-sm font-semibold text-[var(--bg-canvas)]"
-            >
-              Join Telegram Community <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          ) : (
-            <p className="mt-4 text-xs text-[var(--text-muted)]">
-              Telegram invite link will appear here once published by your instructor.
-            </p>
-          )}
-        </div>
-      </section>
-
-      {community.communityNotes &&
-        !community.communityNotes.includes("/admin/academy") && (
-          <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-            <strong>Batch note:</strong> {community.communityNotes}
-          </p>
-        )}
-
-      {/* 2. Regular Classes (Live Schedule & Recordings) */}
-      <section className="mt-10 space-y-6">
+      <section className="mt-8 space-y-6" aria-labelledby="upcoming-classes-heading">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold">
+          <h2 id="upcoming-classes-heading" className="flex items-center gap-2 text-xl font-bold">
             <Video className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
             Upcoming Regular Classes
           </h2>
           {upcomingSessions.length === 0 ? (
             <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-muted)]">
-              No upcoming live sessions scheduled right now. Check the WhatsApp/Telegram community for the next session announcement.
+              No upcoming classes scheduled.
             </p>
           ) : (
             <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -261,9 +213,8 @@ export default async function EnrolledCourseWorkspacePage({
         )}
       </section>
 
-      {/* 3. Interactive Progress, Materials, Assignments, Assessments & Certificate */}
-      <section className="mt-10">
-        <StudentWorkspaceInteractive
+      <section className="mt-8">
+        <StudentWorkspaceInteractiveLoader
           academyId={academy.id}
           modules={course.modules}
           initialCompletedIds={completedLessonIds}
@@ -274,6 +225,62 @@ export default async function EnrolledCourseWorkspacePage({
           certificate={certificate}
         />
       </section>
-    </main>
+
+      <section aria-labelledby="community-heading" className="mt-10">
+        <h2 id="community-heading" className="text-lg font-semibold">
+          Batch communities
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-[var(--border-creative)] bg-[var(--bg-surface)] p-5">
+          <div className="flex items-center gap-3">
+            <MessageCircle className="h-5 w-5 text-[var(--accent-creative-ink)]" aria-hidden="true" />
+            <div>
+              <h3 className="text-base font-bold">WhatsApp Community</h3>
+              <p className="text-xs text-[var(--text-muted)]">Batch updates and peer support</p>
+            </div>
+          </div>
+          {safeWhatsappUrl ? (
+            <a
+              href={safeWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent-creative)] px-3 text-xs font-semibold text-[var(--text-inverse)]"
+            >
+              Join WhatsApp <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="mt-3 text-xs text-[var(--text-muted)]">Invite link will appear when published.</p>
+          )}
+        </div>
+        <div className="rounded-2xl border border-[var(--border-tech)] bg-[var(--bg-surface)] p-5">
+          <div className="flex items-center gap-3">
+            <Send className="h-5 w-5 text-[var(--accent-tech-ink)]" aria-hidden="true" />
+            <div>
+              <h3 className="text-base font-bold">Telegram Community</h3>
+              <p className="text-xs text-[var(--text-muted)]">Announcements and asset packs</p>
+            </div>
+          </div>
+          {safeTelegramUrl ? (
+            <a
+              href={safeTelegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent-tech)] px-3 text-xs font-semibold text-[var(--bg-canvas)]"
+            >
+              Join Telegram <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : (
+            <p className="mt-3 text-xs text-[var(--text-muted)]">Invite link will appear when published.</p>
+          )}
+        </div>
+        </div>
+      </section>
+
+      {community.communityNotes && !community.communityNotes.includes("/admin/academy") ? (
+        <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+          <strong>Batch note:</strong> {community.communityNotes}
+        </p>
+      ) : null}
+    </div>
   );
 }

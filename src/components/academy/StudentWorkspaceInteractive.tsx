@@ -4,6 +4,12 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Award, BookOpen, CheckCircle2, FileText, HelpCircle } from "lucide-react";
 import { toSafeExternalUrl } from "@/lib/url";
+import { PROFILE_FIELD_IDS } from "@/lib/profile/profile-field-ids";
+import {
+  attendanceSummaryText,
+  computeCourseProgress,
+} from "@/modules/academy/course-progress";
+import { AcademyCourseProgress } from "@/components/academy/AcademyCourseProgress";
 
 interface LessonItem {
   id: string;
@@ -77,8 +83,11 @@ export function StudentWorkspaceInteractive({
   const [ticketForm, setTicketForm] = useState({ subject: "", message: "" });
   const [busy, setBusy] = useState(false);
 
-  const totalLessons = modules.reduce((acc, m) => acc + m.lessons.length, 0);
-  const progressPct = totalLessons > 0 ? Math.round((completedIds.length / totalLessons) * 100) : 0;
+  const progress = computeCourseProgress(modules, completedIds);
+  const attendanceLine = attendanceSummaryText({
+    present: attendanceCount.present,
+    totalRecords: attendanceCount.total,
+  });
 
   async function toggleLesson(lessonId: string, nextCompleted: boolean) {
     setError(null);
@@ -189,14 +198,18 @@ export function StudentWorkspaceInteractive({
       {/* Certificate + Attendance Strip */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-          <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">Learning Progress</p>
-          <p className="mt-1 text-2xl font-bold">{progressPct}% Complete</p>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
-            <div className="h-full bg-[var(--accent-creative)] transition-all" style={{ width: `${progressPct}%` }} />
-          </div>
-          <p className="mt-2 text-xs text-[var(--text-muted)]">
-            {completedIds.length} of {totalLessons} lessons checked • Attendance: {attendanceCount.present}/{attendanceCount.total} marked sessions
-          </p>
+          <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">Learning progress</p>
+          {progress.percent !== null ? (
+            <p className="mt-1 text-2xl font-bold">{progress.percent}% complete</p>
+          ) : (
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">No lessons in this course yet.</p>
+          )}
+          <AcademyCourseProgress
+            completedCount={progress.completedCount}
+            totalLessons={progress.totalLessons}
+            percent={progress.percent}
+          />
+          <p className="mt-3 text-xs text-[var(--text-muted)]">Attendance: {attendanceLine}</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
@@ -239,7 +252,11 @@ export function StudentWorkspaceInteractive({
                   const checked = completedIds.includes(lesson.id);
                   const videoHref = toSafeExternalUrl(lesson.videoUrl);
                   return (
-                    <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--bg-canvas)]/50 px-3 py-2">
+                    <li
+                      key={lesson.id}
+                      id={`lesson-${lesson.id}`}
+                      className="flex flex-wrap items-center justify-between gap-2 scroll-mt-24 rounded-lg bg-[var(--bg-canvas)]/50 px-3 py-2"
+                    >
                       <label className="flex cursor-pointer items-center gap-2.5 text-[var(--text-primary)]">
                         <input
                           type="checkbox"
@@ -414,22 +431,34 @@ export function StudentWorkspaceInteractive({
           <h2 className="text-base font-bold">Contact Academy Support</h2>
         </div>
         <form onSubmit={handleSupportSubmit} className="mt-3 space-y-2.5 text-xs">
-          <input
-            type="text"
-            required
-            placeholder="Subject (e.g. Doubt in Module 2 rig export)"
-            value={ticketForm.subject}
-            onChange={(e) => setTicketForm((p) => ({ ...p, subject: e.target.value }))}
-            className="block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2"
-          />
-          <textarea
-            rows={2}
-            required
-            placeholder="Describe how your Academy team can help..."
-            value={ticketForm.message}
-            onChange={(e) => setTicketForm((p) => ({ ...p, message: e.target.value }))}
-            className="block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2"
-          />
+          <div>
+            <label htmlFor={PROFILE_FIELD_IDS.supportSubject} className="sr-only">
+              Subject
+            </label>
+            <input
+              id={PROFILE_FIELD_IDS.supportSubject}
+              type="text"
+              required
+              placeholder="Subject (e.g. Doubt in Module 2 rig export)"
+              value={ticketForm.subject}
+              onChange={(e) => setTicketForm((p) => ({ ...p, subject: e.target.value }))}
+              className="block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2"
+            />
+          </div>
+          <div>
+            <label htmlFor={PROFILE_FIELD_IDS.supportMessage} className="sr-only">
+              Message
+            </label>
+            <textarea
+              id={PROFILE_FIELD_IDS.supportMessage}
+              rows={2}
+              required
+              placeholder="Describe how your Academy team can help..."
+              value={ticketForm.message}
+              onChange={(e) => setTicketForm((p) => ({ ...p, message: e.target.value }))}
+              className="block w-full rounded-lg border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3 py-2"
+            />
+          </div>
           <button
             type="submit"
             disabled={busy}
