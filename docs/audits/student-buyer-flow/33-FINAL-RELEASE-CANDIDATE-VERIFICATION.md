@@ -1,8 +1,11 @@
 # 33 — Final Release Candidate Verification
 
 **Date:** 2027-01-02  
-**Tagged revision:** `08a48972` (`feat/design`)  
-**Tested working tree:** Uncommitted changes present — Phase 4–5 student/buyer work + acceptance fixes (see §12). **Do not treat commit hash alone as the tested artifact.**
+**Prior baseline:** `08a48972` (`feat/design`) — IMP-028  
+**Verified release candidate (Git):** `535e3c6` on branch **`release/student-buyer-rc`**  
+**Repository:** `https://github.com/gprs1022/veyomint`  
+**Pushed:** 2027-01-02 (local SSH); remote `origin/release/student-buyer-rc` HEAD matches `535e3c6f681888603f63ca302565320cbdf51e0e`  
+**Production:** Push to RC branch only — **not** merged to `main`; production deploy **not** authorized by this step.
 
 ---
 

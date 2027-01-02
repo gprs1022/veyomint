@@ -10,12 +10,16 @@
 
 | Field | Value |
 |-------|--------|
-| Git commit (tagged) | `08a48972` — `feat(account): IMP-028 application status hub and super-admin users` |
-| Branch | `feat/design` (tracks `origin/feat/design`) |
-| Tested artifact | **Commit + large uncommitted tree** (Phase 4–5 student/buyer, audits, staging-prep fixes) — **not deployable via Git alone until committed and pushed** |
-| Local RC runtime (prior acceptance) | `http://127.0.0.1:3101` (`next start`, clean build) |
+| **GitHub RC branch** | **`release/student-buyer-rc`** → `origin/release/student-buyer-rc` |
+| **RC commit (HEAD)** | **`535e3c6`** — `docs: add student-buyer release audits and payment playbooks` (tip of 7-commit stack from `08a48972`) |
+| **Full SHA** | `535e3c6f681888603f63ca302565320cbdf51e0e` |
+| **Repository** | `https://github.com/gprs1022/veyomint` |
+| **Prior baseline** | `08a48972` — `feat(account): IMP-028…` on `feat/design` |
+| **Local RC runtime (prior acceptance)** | `http://127.0.0.1:3100` / `:3101` (`next start`, clean build) |
 
-**Separate approval still required (PO §3):** `git commit`, `git push`, Vercel project link, Neon staging branch creation, DNS, Razorpay **test** key rotation on workstation.
+**RC push (2027-01-02):** Seven commits pushed to **`release/student-buyer-rc`** only. **`main` not updated.** Production deploy **not** approved.
+
+**Separate approval still required:** merge/PR to `main`, Vercel **production** promotion, Neon production `migrate deploy`, live Razorpay keys on production URL.
 
 ---
 
