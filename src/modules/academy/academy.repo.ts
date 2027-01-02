@@ -172,8 +172,13 @@ export async function getStudentEnrollments(userId: string) {
           scheduleSummary: true,
           instructorName: true,
           modules: {
+            orderBy: { sortOrder: "asc" },
             select: {
-              _count: { select: { lessons: true } },
+              id: true,
+              lessons: {
+                orderBy: { sortOrder: "asc" },
+                select: { id: true },
+              },
             },
           },
         },

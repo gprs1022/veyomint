@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { apiOk, handleApiError, PRIVATE_NO_STORE_HEADERS } from "@/lib/http";
+import { invalidateStoreCatalog } from "@/modules/admin/admin.service";
 import { getAdminStoreWorkspaceData } from "@/modules/store/store.repo";
 import {
   adminCreateCouponSchema,
@@ -54,10 +55,18 @@ export async function POST(req: NextRequest) {
             badgeText: payload.data.badgeText || null,
           },
         });
+        invalidateStoreCatalog(asset.slug);
         return apiOk(asset, { status: 201, headers: PRIVATE_NO_STORE_HEADERS });
       }
       case "DELETE_ASSET": {
+        const existing = await prisma.storeAsset.findUnique({
+          where: { id: payload.id },
+          select: { slug: true },
+        });
         await prisma.storeAsset.delete({ where: { id: payload.id } });
+        if (existing?.slug) {
+          invalidateStoreCatalog(existing.slug);
+        }
         return apiOk({ deleted: true }, { headers: PRIVATE_NO_STORE_HEADERS });
       }
       case "CREATE_COUPON": {

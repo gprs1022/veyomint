@@ -78,6 +78,8 @@ export const adminCoursesCrud = createAdminCrudHandlers({
   getDelegate: (db) => db.course as never,
   schema: upsertCourseSchema,
   cacheTags: ["academy:courses", "cms:home"],
+  revalidateAcademyCourseCatalogSlug: (input) =>
+    typeof input.slug === "string" ? input.slug : undefined,
   orderBy: { sortOrder: "asc" },
   transformCreateAsync: async (db, input) => {
     const defaultAcademy = await db.academy.findFirst({

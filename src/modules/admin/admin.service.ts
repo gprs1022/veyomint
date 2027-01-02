@@ -40,6 +40,26 @@ export function invalidateCacheTags(tags: string[], paths: string[] = []) {
   }
 }
 
+const ACADEMY_CATALOG_TAGS = ["academy:courses", "cms:home"];
+
+/** Bust `unstable_cache` course catalog and public academy routes after publish/DRAFT changes. */
+export function invalidateAcademyCourseCatalog(courseSlug?: string) {
+  const paths = ["/academy"];
+  if (courseSlug) {
+    paths.push(`/academy/courses/${courseSlug}`, `/academy/checkout/${courseSlug}`);
+  }
+  invalidateCacheTags(ACADEMY_CATALOG_TAGS, paths);
+}
+
+/** Revalidate store listing and product detail routes (store catalog is uncached in repo). */
+export function invalidateStoreCatalog(assetSlug?: string) {
+  const paths = ["/store", "/store/shop"];
+  if (assetSlug) {
+    paths.push(`/store/shop/${assetSlug}`);
+  }
+  invalidateCacheTags(["cms:home"], paths);
+}
+
 export async function getAdminOverviewData() {
   if (!process.env.DATABASE_URL) {
     return {

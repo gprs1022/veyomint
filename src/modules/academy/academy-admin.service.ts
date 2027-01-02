@@ -11,7 +11,11 @@ import {
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/crypto";
 import { ConflictError, ForbiddenError, NotFoundError } from "@/lib/http";
-import { invalidateCacheTags, recordAdminAudit } from "@/modules/admin/admin.service";
+import {
+  invalidateAcademyCourseCatalog,
+  invalidateCacheTags,
+  recordAdminAudit,
+} from "@/modules/admin/admin.service";
 import type { z } from "zod";
 import type {
   assignStudentBatchSchema,
@@ -519,7 +523,7 @@ export async function createAcademyCourse(
       });
       return created;
     });
-    invalidateCacheTags(["academy:courses", "cms:home"]);
+    invalidateAcademyCourseCatalog(course.slug);
     return course;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
